@@ -325,16 +325,81 @@ const tr = key => translateKey(`admin_dashboard.devtools.${key}`) || key;
  * @return {string} Readable text.
  */
 const formatConsoleValue = value => {
+    const ancestors = new Set();
+
+    const withAncestor = (item, serialize) => {
+        ancestors.add(item);
+        try {
+            return serialize();
+        } finally {
+            ancestors.delete(item);
+        }
+    };
+
+    const serialize = item => {
+        if (item === null) return null;
+
+        switch (typeof item) {
+            case "string":
+            case "number":
+            case "boolean":
+                return item;
+            case "bigint":
+                return `${item}n`;
+            case "undefined":
+                return "undefined";
+            case "symbol":
+                return item.toString();
+            case "function":
+                return `[Function ${item.name || "anonymous"}]`;
+            default:
+                break;
+        }
+
+        if (item instanceof Error) {
+            return { name: item.name, message: item.message, stack: item.stack || null };
+        }
+
+        if (item instanceof Node) {
+            const id = item.id ? `#${item.id}` : "";
+            return `[${item.nodeName.toLowerCase()}${id}]`;
+        }
+
+        if (ancestors.has(item)) return "[Circular]";
+
+        if (item instanceof Date) return item.toISOString();
+
+        return withAncestor(item, () => {
+            if (item instanceof Map) {
+                return { Map: Array.from(item, ([key, entry]) => [String(key), serialize(entry)]) };
+            }
+
+            if (item instanceof Set) {
+                return { Set: Array.from(item, serialize) };
+            }
+
+            if (typeof Headers !== "undefined" && item instanceof Headers) {
+                return Object.fromEntries(item.entries());
+            }
+
+            if (Array.isArray(item)) {
+                return item.map(serialize);
+            }
+
+            const result = {};
+            for (const key of Object.keys(item)) {
+                result[key] = serialize(item[key]);
+            }
+            return result;
+        });
+    };
+
     if (typeof value === "string") return value;
+
     try {
-        const plain = value instanceof Headers
-            ? Object.fromEntries(value.entries())
-            : value instanceof Map
-                ? Object.fromEntries(value.entries())
-                : value;
-        return JSON.stringify(plain, null, 2) ?? String(value);
+        return JSON.stringify(serialize(value), null, 2);
     } catch {
-        return String(value);
+        return `[unserializable ${Object.prototype.toString.call(value)}]`;
     }
 };
 

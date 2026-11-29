@@ -24,9 +24,39 @@ const isLocalhost = [
 const isDebugEnabled =
     debugTag?.content.trim().toLowerCase() === 'true';
 
-if (!isDebugEnabled && !isLocalhost) {
+const COOKIE_NAME = 'DEBUG_CONSOLE';
+const isAdminPage = window.location.pathname.endsWith('/admin.html');
+
+/**
+ * Checks whether the activation cookie is set.
+ * @return {boolean}
+ */
+const readCookie = () =>
+    document.cookie.split('; ').includes(`${COOKIE_NAME}=1`);
+
+/**
+ * Sets or removes the activation cookie for the whole site.
+ * @param {boolean} enabled - True to keep the console on all pages.
+ * @return {void}
+ */
+const writeCookie = enabled => {
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = enabled
+        ? `${COOKIE_NAME}=1; path=/; max-age=31536000; SameSite=Lax${secure}`
+        : `${COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax${secure}`;
+};
+
+if (!isDebugEnabled && !isLocalhost && !isAdminPage && !readCookie()) {
     return null;
 }
+
+/**
+ * Pin button, shown only on the administration page.
+ * @type {string}
+ */
+const pinButtonHtml = isAdminPage
+    ? '<button id="pin" type="button" aria-label="Keep debug console on all pages" title="Keep debug console on all pages">&#128204;</button>'
+    : '';
 
     // --------------------------------------------------
     // Storage
@@ -58,37 +88,88 @@ if (!isDebugEnabled && !isLocalhost) {
      * @return {Object}
      */
     const stringify = (value) => {
-        if (value instanceof Error) {
-            return {
-                type: 'error',
-                name: value.name,
-                message: value.message,
-                stack: value.stack || null
-            };
-        }
+        // Ancestors of the value being serialized, to detect circular references.
+        const ancestors = new Set();
 
-        if (typeof value === 'string') {
-            return value;
-        }
+        const withAncestor = (item, serialize) => {
+            ancestors.add(item);
+            try {
+                return serialize();
+            } finally {
+                ancestors.delete(item);
+            }
+        };
 
-        if (typeof value === 'undefined') {
-            return 'undefined';
-        }
+        const serialize = (item) => {
+            if (item === null) return null;
 
-        try {
-            return JSON.stringify(value, (key, item) => {
-                if (item instanceof Error) {
+            switch (typeof item) {
+                case 'string':
+                case 'number':
+                case 'boolean':
+                    return item;
+                case 'bigint':
+                    return `${item}n`;
+                case 'undefined':
+                    return 'undefined';
+                case 'symbol':
+                    return item.toString();
+                case 'function':
+                    return `[Function ${item.name || 'anonymous'}]`;
+                default:
+                    break;
+            }
+
+            if (item instanceof Error) {
+                return {
+                    name: item.name,
+                    message: item.message,
+                    stack: item.stack || null
+                };
+            }
+
+            if (item instanceof Node) {
+                const id = item.id ? `#${item.id}` : '';
+                return `[${item.nodeName.toLowerCase()}${id}]`;
+            }
+
+            if (ancestors.has(item)) return '[Circular]';
+
+            if (item instanceof Date) return item.toISOString();
+
+            return withAncestor(item, () => {
+                if (item instanceof Map) {
                     return {
-                        name: item.name,
-                        message: item.message,
-                        stack: item.stack
+                        Map: Array.from(item, ([key, entry]) => [String(key), serialize(entry)])
                     };
                 }
 
-                return item;
-            }, 2);
+                if (item instanceof Set) {
+                    return { Set: Array.from(item, serialize) };
+                }
+
+                if (typeof Headers !== 'undefined' && item instanceof Headers) {
+                    return Object.fromEntries(item.entries());
+                }
+
+                if (Array.isArray(item)) {
+                    return item.map(serialize);
+                }
+
+                const result = {};
+                for (const key of Object.keys(item)) {
+                    result[key] = serialize(item[key]);
+                }
+                return result;
+            });
+        };
+
+        if (typeof value === 'string') return value;
+
+        try {
+            return JSON.stringify(serialize(value), null, 2);
         } catch {
-            return String(value);
+            return `[unserializable ${Object.prototype.toString.call(value)}]`;
         }
     };
 
@@ -231,7 +312,8 @@ if (!isDebugEnabled && !isLocalhost) {
                 <div>
                     <button id="clear" type="button">Clear</button>
                     <button id="copy" type="button">Copy</button>
-                    <button id="close" type="button">Fechar</button>
+                    ${pinButtonHtml}
+                    <button id="close" type="button">Close</button>
                 </div>
             </header>
 
@@ -420,9 +502,103 @@ if (!isDebugEnabled && !isLocalhost) {
     // Interface controls
     // --------------------------------------------------
 
+    // Drag: the button moves with the pointer; a short tap still opens the panel.
+    const POSITION_KEY = 'DEBUG_CONSOLE_FAB';
+    const DRAG_THRESHOLD = 5;
+    let dragging = false;
+    let suppressClick = false;
+    let startX = 0;
+    let startY = 0;
+    let originX = 0;
+    let originY = 0;
+
+    const savedPosition = (() => {
+        try {
+            return JSON.parse(localStorage.getItem(POSITION_KEY));
+        } catch {
+            return null;
+        }
+    })();
+
+    if (savedPosition) {
+        fab.style.left = `${savedPosition.x}px`;
+        fab.style.top = `${savedPosition.y}px`;
+        fab.style.transform = 'none';
+    }
+
+    fab.style.touchAction = 'none';
+
+    fab.addEventListener('pointerdown', (event) => {
+        const rect = fab.getBoundingClientRect();
+        startX = event.clientX;
+        startY = event.clientY;
+        originX = rect.left;
+        originY = rect.top;
+        dragging = false;
+        fab.setPointerCapture(event.pointerId);
+    });
+
+    fab.addEventListener('pointermove', (event) => {
+        if (!fab.hasPointerCapture(event.pointerId)) return;
+
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+        if (!dragging && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+
+        dragging = true;
+        const maxX = window.innerWidth - fab.offsetWidth;
+        const maxY = window.innerHeight - fab.offsetHeight;
+        const x = Math.min(Math.max(originX + dx, 0), maxX);
+        const y = Math.min(Math.max(originY + dy, 0), maxY);
+
+        fab.style.left = `${x}px`;
+        fab.style.top = `${y}px`;
+        fab.style.transform = 'none';
+    });
+
+    const endDrag = (event) => {
+        if (fab.hasPointerCapture(event.pointerId)) {
+            fab.releasePointerCapture(event.pointerId);
+        }
+
+        if (dragging) {
+            suppressClick = true;
+            const rect = fab.getBoundingClientRect();
+            try {
+                localStorage.setItem(POSITION_KEY, JSON.stringify({ x: rect.left, y: rect.top }));
+            } catch {
+                // Ignore storage errors.
+            }
+        }
+
+        dragging = false;
+    };
+
+    fab.addEventListener('pointerup', endDrag);
+    fab.addEventListener('pointercancel', endDrag);
+
     fab.addEventListener('click', () => {
+        if (suppressClick) {
+            suppressClick = false;
+            return;
+        }
+
         setOpen(true);
     });
+
+    // Pin: keeps the console on all pages through the cookie (administration page only).
+    const pin = shadow.querySelector('#pin');
+    if (pin) {
+        const refreshPin = () => {
+            pin.style.opacity = readCookie() ? '1' : '0.45';
+        };
+
+        refreshPin();
+        pin.addEventListener('click', () => {
+            writeCookie(!readCookie());
+            refreshPin();
+        });
+    }
 
     shadow.querySelector('#close').addEventListener('click', () => {
         setOpen(false);
