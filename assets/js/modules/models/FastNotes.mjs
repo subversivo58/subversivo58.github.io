@@ -709,7 +709,9 @@ const createAudioController = ({
 
     const controller = { load, pause, clear };
     return controller;
-};/**
+};
+
+/**
  * Mounts the rich notes editor, inline recording/image insertion at caret, and Saved Notes tab.
  * @description Looks for the notes form by its id and the controls marked with data attributes. Calling it more than once is safe.
  * @param {Object} [options={}]
@@ -1515,7 +1517,9 @@ export function initFastNotes({ database = null, locale = null, translate = null
         activeDeviceId = "";
         canFlipLive = false;
         isSwitchingCamera = false;
-    };    /**
+    };
+
+    /**
      * Stops the live video recording indicator UI and releases the camera preview stream.
      * @return {void}
      */
