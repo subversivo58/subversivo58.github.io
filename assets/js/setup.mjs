@@ -343,7 +343,7 @@ const SetupDOMReady = async evt => {
                 }
             });
 
-            const NotifyI18nStorage = i18n.dictionary().notify.storage;
+            const NotifyI18nStorage = i18n.getWord("notify.storage") || {};
             const DSNoticeTag = "ds-policy-notice";
 
             DSNotify.create({

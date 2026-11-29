@@ -446,16 +446,19 @@ const PERMISSION_LIST = [
 ];
 
 /**
- * Reads the permission state of one API. Returns a readable text when the browser cannot report it.
+ * Reads the real permission state from the browser. When the query fails, returns the error name and message
+ * the browser reports, without any substitute value.
  * @param {string} name - Permission name for navigator.permissions.query.
  * @return {Promise<string>}
  */
 const queryPermissionState = async name => {
     try {
-        const status = await navigator.permissions.query({ name });
+        // Chrome requires userVisibleOnly for the push permission query.
+        const descriptor = name === "push" ? { name, userVisibleOnly: true } : { name };
+        const status = await navigator.permissions.query(descriptor);
         return status.state;
-    } catch {
-        return "sem consulta";
+    } catch (error) {
+        return `erro: ${error?.name || "desconhecido"}${error?.message ? ` (${error.message})` : ""}`;
     }
 };
 

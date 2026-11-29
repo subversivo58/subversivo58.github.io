@@ -155,7 +155,7 @@ export const initPolicyRoute = ({ Policy, i18n }) => {
      */
     const GoToDisable = () => {
         AcceptCookiesBtn.innerHTML =
-            i18n.dictionary().pages.policy.cookies.disable;
+            i18n.getWord("pages.policy.cookies.disable");
         AcceptCookiesBtn.setAttribute("data-toggle", "modal");
         AcceptCookiesBtn.setAttribute("data-target", "#modal-clear-metadata");
 

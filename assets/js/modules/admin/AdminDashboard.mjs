@@ -301,10 +301,7 @@ export const initAdminDashboard = async ({
         repo: { owner, name },
         branch,
         analytics,
-        translate: path =>
-            path
-                .split(".")
-                .reduce((node, part) => node?.[part], i18n.dictionary())
+        translate: key => i18n.getWord(key),
     });
 
     await footoodles.mount({
