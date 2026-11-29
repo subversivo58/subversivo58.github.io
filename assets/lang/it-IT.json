@@ -800,7 +800,9 @@
             "clear_message": "Vuoi davvero svuotare tutto il contenuto di {type}?",
             "cookie_title": "Elimina cookie",
             "cookie_message": "Vuoi davvero eliminare questo cookie?",
-            "unregister_action": "Annulla registrazione"
+            "unregister_action": "Annulla registrazione",
+            "console_title": "Console",
+            "run": "Esegui"
         },
         "credentials": {
             "select_service": "Seleziona un servizio"
@@ -825,6 +827,26 @@
             "authenticated": "Autenticato come {0}.",
             "saving": "Salvataggio identità...",
             "save_failed": "Impossibile salvare l'identità. Riprova."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "Impossibile terminare l'autenticazione locale.",
+            "DIAGNOSTICS_UNAVAILABLE": "La diagnostica non è disponibile.",
+            "GITHUB_AUTHORIZATION_DENIED": "L'autorizzazione su GitHub è stata annullata o negata.",
+            "GITHUB_IDENTITY_FAILED": "Impossibile confermare l'account GitHub.",
+            "GITHUB_IDENTITY_INVALID": "GitHub ha restituito un'identità account non valida.",
+            "OAUTH_CALLBACK_FAILED": "Il ritorno da GitHub non è riuscito.",
+            "OAUTH_CALLBACK_INCOMPLETE": "Il ritorno da GitHub non contiene i parametri richiesti.",
+            "OAUTH_REQUEST_EXPIRED": "La richiesta OAuth è scaduta. Riprova.",
+            "OAUTH_REQUEST_NOT_FOUND": "Richiesta OAuth non trovata. Riprova.",
+            "OAUTH_START_FAILED": "Impossibile avviare l'autenticazione. Consulta la diagnostica.",
+            "OAUTH_STATE_MISMATCH": "La convalida di sicurezza del ritorno non è riuscita.",
+            "REFRESH_TOKEN_MISSING": "È necessario autenticarsi di nuovo su GitHub.",
+            "TOKEN_EXCHANGE_FAILED": "Impossibile scambiare il codice con un token.",
+            "TOKEN_REFRESH_EXCEPTION": "Errore imprevisto durante il rinnovo della sessione.",
+            "TOKEN_REFRESH_FAILED": "Impossibile rinnovare la sessione GitHub.",
+            "TOKEN_REFRESH_INVALID": "Risposta del proxy non valida durante il rinnovo.",
+            "TOKEN_RESPONSE_INVALID": "Il proxy ha restituito una risposta non valida.",
+            "invalid_request": "Richiesta non valida."
         }
     },
     "blog": {

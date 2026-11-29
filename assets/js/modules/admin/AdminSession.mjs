@@ -100,7 +100,9 @@ export const createAdminSession = async ({
     const showAuthError = error => {
         const message =
             error instanceof Error ? error.message : String(error);
-        statusElement.textContent = authMessage("github_auth_failed");
+        const codeKey = error?.code ? `error_${error.code}` : "";
+        statusElement.textContent =
+            (codeKey && authMessage(codeKey)) || authMessage("github_auth_failed");
         diagnosticsElement.textContent = message;
         errorElement.hidden = false;
         console.error("[ADMIN AUTH]:", error);
@@ -307,6 +309,7 @@ export const createAdminSession = async ({
             const err = new Error(
                 payload?.message || `HTTP ${response.status}`
             );
+            err.code = payload?.code || payload?.error || null;
             err.reauthRequired = Boolean(
                 payload?.reauth_required || response.status === 401
             );

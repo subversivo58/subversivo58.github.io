@@ -800,7 +800,9 @@
             "clear_message": "{type} の内容をすべて消去してもよろしいですか？",
             "cookie_title": "Cookie を削除",
             "cookie_message": "この Cookie を本当に削除しますか？",
-            "unregister_action": "登録解除"
+            "unregister_action": "登録解除",
+            "console_title": "コンソール",
+            "run": "実行"
         },
         "credentials": {
             "select_service": "サービスを選択"
@@ -825,6 +827,26 @@
             "authenticated": "{0} として認証されました。",
             "saving": "IDを保存中...",
             "save_failed": "IDを保存できませんでした。もう一度お試しください。"
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "ローカルの認証を終了できませんでした。",
+            "DIAGNOSTICS_UNAVAILABLE": "診断情報を利用できません。",
+            "GITHUB_AUTHORIZATION_DENIED": "GitHub での認可がキャンセルされたか、拒否されました。",
+            "GITHUB_IDENTITY_FAILED": "GitHub アカウントを確認できませんでした。",
+            "GITHUB_IDENTITY_INVALID": "GitHub から無効なアカウント情報が返されました。",
+            "OAUTH_CALLBACK_FAILED": "GitHub からのコールバックに失敗しました。",
+            "OAUTH_CALLBACK_INCOMPLETE": "GitHub からのコールバックに必要なパラメータがありません。",
+            "OAUTH_REQUEST_EXPIRED": "OAuth リクエストの有効期限が切れました。もう一度開始してください。",
+            "OAUTH_REQUEST_NOT_FOUND": "OAuth リクエストが見つかりません。もう一度開始してください。",
+            "OAUTH_START_FAILED": "認証を開始できませんでした。診断を確認してください。",
+            "OAUTH_STATE_MISMATCH": "コールバックのセキュリティ検証に失敗しました。",
+            "REFRESH_TOKEN_MISSING": "GitHub で再度認証する必要があります。",
+            "TOKEN_EXCHANGE_FAILED": "コードをトークンに交換できませんでした。",
+            "TOKEN_REFRESH_EXCEPTION": "セッションの更新中に予期しないエラーが発生しました。",
+            "TOKEN_REFRESH_FAILED": "GitHub セッションを更新できませんでした。",
+            "TOKEN_REFRESH_INVALID": "更新時にプロキシから無効な応答がありました。",
+            "TOKEN_RESPONSE_INVALID": "プロキシが無効な応答を返しました。",
+            "invalid_request": "無効なリクエストです。"
         }
     },
     "blog": {

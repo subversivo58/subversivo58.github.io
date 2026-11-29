@@ -800,7 +800,9 @@
             "clear_message": "确定要清空 {type} 的全部内容吗？",
             "cookie_title": "删除 Cookie",
             "cookie_message": "确定要删除此 Cookie 吗？",
-            "unregister_action": "注销"
+            "unregister_action": "注销",
+            "console_title": "控制台",
+            "run": "运行"
         },
         "credentials": {
             "select_service": "选择服务"
@@ -825,6 +827,26 @@
             "authenticated": "已认证为 {0}。",
             "saving": "正在保存身份信息...",
             "save_failed": "无法保存身份信息。请重试。"
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "无法结束本地身份验证。",
+            "DIAGNOSTICS_UNAVAILABLE": "诊断信息不可用。",
+            "GITHUB_AUTHORIZATION_DENIED": "GitHub 授权已取消或被拒绝。",
+            "GITHUB_IDENTITY_FAILED": "无法确认 GitHub 账户。",
+            "GITHUB_IDENTITY_INVALID": "GitHub 返回了无效的账户信息。",
+            "OAUTH_CALLBACK_FAILED": "GitHub 回调失败。",
+            "OAUTH_CALLBACK_INCOMPLETE": "GitHub 回调缺少必要参数。",
+            "OAUTH_REQUEST_EXPIRED": "OAuth 请求已过期，请重新开始。",
+            "OAUTH_REQUEST_NOT_FOUND": "找不到 OAuth 请求，请重新开始。",
+            "OAUTH_START_FAILED": "无法开始身份验证，请查看诊断信息。",
+            "OAUTH_STATE_MISMATCH": "回调的安全验证失败。",
+            "REFRESH_TOKEN_MISSING": "需要重新登录 GitHub。",
+            "TOKEN_EXCHANGE_FAILED": "无法将代码换取为令牌。",
+            "TOKEN_REFRESH_EXCEPTION": "续期会话时出现意外错误。",
+            "TOKEN_REFRESH_FAILED": "无法续期 GitHub 会话。",
+            "TOKEN_REFRESH_INVALID": "续期时代理返回了无效响应。",
+            "TOKEN_RESPONSE_INVALID": "代理返回了无效响应。",
+            "invalid_request": "无效请求。"
         }
     },
     "blog": {

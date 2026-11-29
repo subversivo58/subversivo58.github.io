@@ -800,7 +800,9 @@
             "clear_message": "Voulez-vous vraiment vider tout le contenu de {type} ?",
             "cookie_title": "Supprimer le cookie",
             "cookie_message": "Voulez-vous vraiment supprimer ce cookie ?",
-            "unregister_action": "Désenregistrer"
+            "unregister_action": "Désenregistrer",
+            "console_title": "Console",
+            "run": "Exécuter"
         },
         "credentials": {
             "select_service": "Sélectionnez un service"
@@ -825,6 +827,26 @@
             "authenticated": "Authentifié en tant que {0}.",
             "saving": "Enregistrement de l'identité...",
             "save_failed": "Impossible d'enregistrer l'identité. Veuillez réessayer."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "Impossible de terminer l'authentification locale.",
+            "DIAGNOSTICS_UNAVAILABLE": "Le diagnostic est indisponible.",
+            "GITHUB_AUTHORIZATION_DENIED": "L'autorisation GitHub a été annulée ou refusée.",
+            "GITHUB_IDENTITY_FAILED": "Impossible de confirmer le compte GitHub.",
+            "GITHUB_IDENTITY_INVALID": "GitHub a renvoyé une identité de compte non valide.",
+            "OAUTH_CALLBACK_FAILED": "Le retour de GitHub a échoué.",
+            "OAUTH_CALLBACK_INCOMPLETE": "Le retour de GitHub ne contient pas les paramètres requis.",
+            "OAUTH_REQUEST_EXPIRED": "La demande OAuth a expiré. Recommencez.",
+            "OAUTH_REQUEST_NOT_FOUND": "La demande OAuth est introuvable. Recommencez.",
+            "OAUTH_START_FAILED": "Impossible de démarrer l'authentification. Consultez le diagnostic.",
+            "OAUTH_STATE_MISMATCH": "La validation de sécurité du retour a échoué.",
+            "REFRESH_TOKEN_MISSING": "Une nouvelle authentification GitHub est nécessaire.",
+            "TOKEN_EXCHANGE_FAILED": "Impossible d'échanger le code contre un jeton.",
+            "TOKEN_REFRESH_EXCEPTION": "Erreur inattendue lors du renouvellement de la session.",
+            "TOKEN_REFRESH_FAILED": "Impossible de renouveler la session GitHub.",
+            "TOKEN_REFRESH_INVALID": "Réponse invalide du proxy lors du renouvellement.",
+            "TOKEN_RESPONSE_INVALID": "Le proxy a renvoyé une réponse invalide.",
+            "invalid_request": "Requête invalide."
         }
     },
     "blog": {

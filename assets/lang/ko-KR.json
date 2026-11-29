@@ -800,7 +800,9 @@
             "clear_message": "{type}의 모든 내용을 정말 비우시겠습니까?",
             "cookie_title": "쿠키 삭제",
             "cookie_message": "이 쿠키를 정말 삭제하시겠습니까?",
-            "unregister_action": "등록 해제"
+            "unregister_action": "등록 해제",
+            "console_title": "콘솔",
+            "run": "실행"
         },
         "credentials": {
             "select_service": "서비스 선택"
@@ -825,6 +827,26 @@
             "authenticated": "{0}(으)로 인증되었습니다.",
             "saving": "신원 정보 저장 중...",
             "save_failed": "신원 정보를 저장할 수 없습니다. 다시 시도해 주세요."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "로컬 인증을 종료하지 못했습니다.",
+            "DIAGNOSTICS_UNAVAILABLE": "진단 정보를 사용할 수 없습니다.",
+            "GITHUB_AUTHORIZATION_DENIED": "GitHub 인증이 취소되었거나 거부되었습니다.",
+            "GITHUB_IDENTITY_FAILED": "GitHub 계정을 확인하지 못했습니다.",
+            "GITHUB_IDENTITY_INVALID": "GitHub가 잘못된 계정 정보를 반환했습니다.",
+            "OAUTH_CALLBACK_FAILED": "GitHub 콜백이 실패했습니다.",
+            "OAUTH_CALLBACK_INCOMPLETE": "GitHub 콜백에 필요한 매개변수가 없습니다.",
+            "OAUTH_REQUEST_EXPIRED": "OAuth 요청이 만료되었습니다. 다시 시작하세요.",
+            "OAUTH_REQUEST_NOT_FOUND": "OAuth 요청을 찾을 수 없습니다. 다시 시작하세요.",
+            "OAUTH_START_FAILED": "인증을 시작하지 못했습니다. 진단을 확인하세요.",
+            "OAUTH_STATE_MISMATCH": "콜백 보안 검증에 실패했습니다.",
+            "REFRESH_TOKEN_MISSING": "GitHub에 다시 인증해야 합니다.",
+            "TOKEN_EXCHANGE_FAILED": "코드를 토큰으로 교환하지 못했습니다.",
+            "TOKEN_REFRESH_EXCEPTION": "세션을 갱신하는 중 예기치 않은 오류가 발생했습니다.",
+            "TOKEN_REFRESH_FAILED": "GitHub 세션을 갱신하지 못했습니다.",
+            "TOKEN_REFRESH_INVALID": "갱신 중 프록시 응답이 올바르지 않습니다.",
+            "TOKEN_RESPONSE_INVALID": "프록시가 올바르지 않은 응답을 반환했습니다.",
+            "invalid_request": "잘못된 요청입니다."
         }
     },
     "blog": {

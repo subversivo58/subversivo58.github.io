@@ -800,7 +800,9 @@
             "clear_message": "আপনি কি সত্যিই {type}-এর সমস্ত বিষয়বস্তু খালি করতে চান?",
             "cookie_title": "কুকি মুছুন",
             "cookie_message": "আপনি কি সত্যিই এই কুকি মুছতে চান?",
-            "unregister_action": "নিবন্ধন বাতিল"
+            "unregister_action": "নিবন্ধন বাতিল",
+            "console_title": "কনসোল",
+            "run": "চালান"
         },
         "credentials": {
             "select_service": "একটি সেবা বেছে নিন"
@@ -825,6 +827,26 @@
             "authenticated": "{0} হিসেবে প্রমাণীকৃত।",
             "saving": "পরিচয় সংরক্ষণ করা হচ্ছে...",
             "save_failed": "পরিচয় সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "স্থানীয় প্রমাণীকরণ শেষ করা যায়নি।",
+            "DIAGNOSTICS_UNAVAILABLE": "ডায়াগনস্টিক তথ্য পাওয়া যাচ্ছে না।",
+            "GITHUB_AUTHORIZATION_DENIED": "GitHub অনুমোদন বাতিল বা প্রত্যাখ্যান করা হয়েছে।",
+            "GITHUB_IDENTITY_FAILED": "GitHub অ্যাকাউন্ট নিশ্চিত করা যায়নি।",
+            "GITHUB_IDENTITY_INVALID": "GitHub একটি অবৈধ অ্যাকাউন্ট তথ্য ফেরত দিয়েছে।",
+            "OAUTH_CALLBACK_FAILED": "GitHub কলব্যাক ব্যর্থ হয়েছে।",
+            "OAUTH_CALLBACK_INCOMPLETE": "GitHub কলব্যাকে প্রয়োজনীয় প্যারামিটার নেই।",
+            "OAUTH_REQUEST_EXPIRED": "OAuth অনুরোধের মেয়াদ শেষ হয়েছে। আবার শুরু করুন।",
+            "OAUTH_REQUEST_NOT_FOUND": "OAuth অনুরোধ পাওয়া যায়নি। আবার শুরু করুন।",
+            "OAUTH_START_FAILED": "প্রমাণীকরণ শুরু করা যায়নি। ডায়াগনস্টিক দেখুন।",
+            "OAUTH_STATE_MISMATCH": "কলব্যাকের নিরাপত্তা যাচাই ব্যর্থ হয়েছে।",
+            "REFRESH_TOKEN_MISSING": "GitHub-এ আবার প্রমাণীকরণ প্রয়োজন।",
+            "TOKEN_EXCHANGE_FAILED": "কোডটিকে টোকেনে রূপান্তর করা যায়নি।",
+            "TOKEN_REFRESH_EXCEPTION": "সেশন নবায়নের সময় অপ্রত্যাশিত ত্রুটি।",
+            "TOKEN_REFRESH_FAILED": "GitHub সেশন নবায়ন করা যায়নি।",
+            "TOKEN_REFRESH_INVALID": "নবায়নের সময় প্রক্সির উত্তর অবৈধ ছিল।",
+            "TOKEN_RESPONSE_INVALID": "প্রক্সি একটি অবৈধ উত্তর ফেরত দিয়েছে।",
+            "invalid_request": "অবৈধ অনুরোধ।"
         }
     },
     "blog": {

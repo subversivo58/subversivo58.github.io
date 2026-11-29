@@ -800,7 +800,9 @@
             "clear_message": "तुम्हाला खरोखर {type} मधील सर्व सामग्री रिकामी करायची आहे का?",
             "cookie_title": "कुकी हटवा",
             "cookie_message": "तुम्हाला खरोखर ही कुकी हटवायची आहे का?",
-            "unregister_action": "नोंदणी रद्द करा"
+            "unregister_action": "नोंदणी रद्द करा",
+            "console_title": "कन्सोल",
+            "run": "चालवा"
         },
         "credentials": {
             "select_service": "सेवा निवडा"
@@ -825,6 +827,26 @@
             "authenticated": "{0} म्हणून प्रमाणित केले.",
             "saving": "ओळख जतन करत आहे...",
             "save_failed": "ओळख जतन करता आली नाही. पुन्हा प्रयत्न करा."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "स्थानिक प्रमाणीकरण संपवता आले नाही.",
+            "DIAGNOSTICS_UNAVAILABLE": "निदान माहिती उपलब्ध नाही.",
+            "GITHUB_AUTHORIZATION_DENIED": "GitHub वरील अधिकृतता रद्द केली किंवा नाकारली गेली.",
+            "GITHUB_IDENTITY_FAILED": "GitHub खात्याची पुष्टी करता आली नाही.",
+            "GITHUB_IDENTITY_INVALID": "GitHub ने अवैध खाते माहिती परत केली.",
+            "OAUTH_CALLBACK_FAILED": "GitHub कॉलबॅक अयशस्वी झाला.",
+            "OAUTH_CALLBACK_INCOMPLETE": "GitHub कॉलबॅकमध्ये आवश्यक पॅरामीटर्स नाहीत.",
+            "OAUTH_REQUEST_EXPIRED": "OAuth विनंती कालबाह्य झाली. पुन्हा सुरू करा.",
+            "OAUTH_REQUEST_NOT_FOUND": "OAuth विनंती सापडली नाही. पुन्हा सुरू करा.",
+            "OAUTH_START_FAILED": "प्रमाणीकरण सुरू करता आले नाही. निदान पहा.",
+            "OAUTH_STATE_MISMATCH": "कॉलबॅकची सुरक्षा पडताळणी अयशस्वी झाली.",
+            "REFRESH_TOKEN_MISSING": "GitHub वर पुन्हा प्रमाणीकरण आवश्यक आहे.",
+            "TOKEN_EXCHANGE_FAILED": "कोड टोकनमध्ये बदलता आला नाही.",
+            "TOKEN_REFRESH_EXCEPTION": "सत्र नूतनीकरणादरम्यान अनपेक्षित त्रुटी.",
+            "TOKEN_REFRESH_FAILED": "GitHub सत्र नूतनीकरण करता आले नाही.",
+            "TOKEN_REFRESH_INVALID": "नूतनीकरणादरम्यान प्रॉक्सीचा प्रतिसाद अवैध होता.",
+            "TOKEN_RESPONSE_INVALID": "प्रॉक्सीने अवैध प्रतिसाद परत केला.",
+            "invalid_request": "अवैध विनंती."
         }
     },
     "blog": {

@@ -800,7 +800,9 @@
             "clear_message": "Je, una uhakika unataka kufuta maudhui yote ya {type}?",
             "cookie_title": "Futa kidakuzi",
             "cookie_message": "Je, una uhakika unataka kufuta kidakuzi hiki?",
-            "unregister_action": "Ondoa usajili"
+            "unregister_action": "Ondoa usajili",
+            "console_title": "Konsoli",
+            "run": "Endesha"
         },
         "credentials": {
             "select_service": "Chagua huduma"
@@ -825,6 +827,26 @@
             "authenticated": "Imethibitishwa kama {0}.",
             "saving": "Inahifadhi utambulisho...",
             "save_failed": "Haikuwezekana kuhifadhi utambulisho. Jaribu tena."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "Uthibitishaji wa ndani haukuweza kukamilika.",
+            "DIAGNOSTICS_UNAVAILABLE": "Taarifa za uchunguzi hazipatikani.",
+            "GITHUB_AUTHORIZATION_DENIED": "Idhini ya GitHub imeghairiwa au imekataliwa.",
+            "GITHUB_IDENTITY_FAILED": "Haikuweza kuthibitisha akaunti ya GitHub.",
+            "GITHUB_IDENTITY_INVALID": "GitHub ilirudisha taarifa batili za akaunti.",
+            "OAUTH_CALLBACK_FAILED": "Kurudi kutoka GitHub kumeshindwa.",
+            "OAUTH_CALLBACK_INCOMPLETE": "Kurudi kutoka GitHub hakuna vigezo vinavyohitajika.",
+            "OAUTH_REQUEST_EXPIRED": "Ombi la OAuth limeisha muda. Anza tena.",
+            "OAUTH_REQUEST_NOT_FOUND": "Ombi la OAuth halikupatikana. Anza tena.",
+            "OAUTH_START_FAILED": "Haikuweza kuanzisha uthibitishaji. Angalia uchunguzi.",
+            "OAUTH_STATE_MISMATCH": "Uthibitishaji wa usalama wa kurudi umeshindwa.",
+            "REFRESH_TOKEN_MISSING": "Inahitajika kuthibitisha tena kwenye GitHub.",
+            "TOKEN_EXCHANGE_FAILED": "Haikuweza kubadilisha msimbo kuwa tokeni.",
+            "TOKEN_REFRESH_EXCEPTION": "Hitilafu isiyotarajiwa wakati wa kusasisha kipindi.",
+            "TOKEN_REFRESH_FAILED": "Haikuweza kusasisha kipindi cha GitHub.",
+            "TOKEN_REFRESH_INVALID": "Jibu la proksi si sahihi wakati wa kusasisha.",
+            "TOKEN_RESPONSE_INVALID": "Proksi ilirudisha jibu lisilo sahihi.",
+            "invalid_request": "Ombi si sahihi."
         }
     },
     "blog": {

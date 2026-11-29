@@ -800,7 +800,9 @@
             "clear_message": "Apakah Anda yakin ingin mengosongkan seluruh isi {type}?",
             "cookie_title": "Hapus cookie",
             "cookie_message": "Apakah Anda yakin ingin menghapus cookie ini?",
-            "unregister_action": "Batalkan pendaftaran"
+            "unregister_action": "Batalkan pendaftaran",
+            "console_title": "Konsol",
+            "run": "Jalankan"
         },
         "credentials": {
             "select_service": "Pilih layanan"
@@ -825,6 +827,26 @@
             "authenticated": "Diautentikasi sebagai {0}.",
             "saving": "Menyimpan identitas...",
             "save_failed": "Tidak dapat menyimpan identitas. Silakan coba lagi."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "Autentikasi lokal tidak dapat diakhiri.",
+            "DIAGNOSTICS_UNAVAILABLE": "Diagnostik tidak tersedia.",
+            "GITHUB_AUTHORIZATION_DENIED": "Otorisasi GitHub dibatalkan atau ditolak.",
+            "GITHUB_IDENTITY_FAILED": "Akun GitHub tidak dapat dikonfirmasi.",
+            "GITHUB_IDENTITY_INVALID": "GitHub mengembalikan identitas akun yang tidak valid.",
+            "OAUTH_CALLBACK_FAILED": "Callback dari GitHub gagal.",
+            "OAUTH_CALLBACK_INCOMPLETE": "Callback dari GitHub tidak memuat parameter yang diperlukan.",
+            "OAUTH_REQUEST_EXPIRED": "Permintaan OAuth sudah kedaluwarsa. Mulai lagi.",
+            "OAUTH_REQUEST_NOT_FOUND": "Permintaan OAuth tidak ditemukan. Mulai lagi.",
+            "OAUTH_START_FAILED": "Autentikasi tidak dapat dimulai. Lihat diagnostik.",
+            "OAUTH_STATE_MISMATCH": "Validasi keamanan callback gagal.",
+            "REFRESH_TOKEN_MISSING": "Perlu autentikasi ulang di GitHub.",
+            "TOKEN_EXCHANGE_FAILED": "Kode tidak dapat ditukar menjadi token.",
+            "TOKEN_REFRESH_EXCEPTION": "Terjadi kesalahan tak terduga saat memperbarui sesi.",
+            "TOKEN_REFRESH_FAILED": "Sesi GitHub tidak dapat diperbarui.",
+            "TOKEN_REFRESH_INVALID": "Respons proxy tidak valid saat pembaruan.",
+            "TOKEN_RESPONSE_INVALID": "Proxy mengembalikan respons yang tidak valid.",
+            "invalid_request": "Permintaan tidak valid."
         }
     },
     "blog": {

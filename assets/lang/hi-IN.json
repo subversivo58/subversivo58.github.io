@@ -800,7 +800,9 @@
             "clear_message": "क्या आप वाकई {type} की सारी सामग्री खाली करना चाहते हैं?",
             "cookie_title": "Cookie हटाएँ",
             "cookie_message": "क्या आप वाकई यह cookie हटाना चाहते हैं?",
-            "unregister_action": "पंजीकरण रद्द करें"
+            "unregister_action": "पंजीकरण रद्द करें",
+            "console_title": "कंसोल",
+            "run": "चलाएँ"
         },
         "credentials": {
             "select_service": "सेवा चुनें"
@@ -825,6 +827,26 @@
             "authenticated": "{0} के रूप में प्रमाणित।",
             "saving": "पहचान सहेजी जा रही है...",
             "save_failed": "पहचान सहेजी नहीं जा सकी। कृपया पुनः प्रयास करें।"
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "स्थानीय प्रमाणीकरण समाप्त नहीं हो सका।",
+            "DIAGNOSTICS_UNAVAILABLE": "डायग्नोस्टिक्स उपलब्ध नहीं हैं।",
+            "GITHUB_AUTHORIZATION_DENIED": "GitHub की अनुमति रद्द की गई या अस्वीकार की गई।",
+            "GITHUB_IDENTITY_FAILED": "GitHub खाते की पुष्टि नहीं हो सकी।",
+            "GITHUB_IDENTITY_INVALID": "GitHub ने अमान्य खाता जानकारी लौटाई।",
+            "OAUTH_CALLBACK_FAILED": "GitHub कॉलबैक विफल रहा।",
+            "OAUTH_CALLBACK_INCOMPLETE": "GitHub कॉलबैक में आवश्यक पैरामीटर नहीं हैं।",
+            "OAUTH_REQUEST_EXPIRED": "OAuth अनुरोध की समय-सीमा समाप्त हो गई। फिर से शुरू करें।",
+            "OAUTH_REQUEST_NOT_FOUND": "OAuth अनुरोध नहीं मिला। फिर से शुरू करें।",
+            "OAUTH_START_FAILED": "प्रमाणीकरण शुरू नहीं हो सका। डायग्नोस्टिक्स देखें।",
+            "OAUTH_STATE_MISMATCH": "कॉलबैक की सुरक्षा जाँच विफल रही।",
+            "REFRESH_TOKEN_MISSING": "GitHub पर फिर से प्रमाणीकरण आवश्यक है।",
+            "TOKEN_EXCHANGE_FAILED": "कोड को टोकन में नहीं बदला जा सका।",
+            "TOKEN_REFRESH_EXCEPTION": "सेशन नवीनीकरण के दौरान अप्रत्याशित त्रुटि।",
+            "TOKEN_REFRESH_FAILED": "GitHub सेशन नवीनीकृत नहीं हो सका।",
+            "TOKEN_REFRESH_INVALID": "नवीनीकरण के दौरान प्रॉक्सी का उत्तर अमान्य था।",
+            "TOKEN_RESPONSE_INVALID": "प्रॉक्सी ने अमान्य उत्तर लौटाया।",
+            "invalid_request": "अमान्य अनुरोध।"
         }
     },
     "blog": {

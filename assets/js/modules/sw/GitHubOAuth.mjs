@@ -56,7 +56,7 @@ async function authStorage(action, key, value) {
         });
     }
 
-    throw new Error("Operação de armazenamento inválida.");
+    throw new Error("Invalid storage operation.");
 }
 
 let oauthDiagnostics = [];
@@ -204,7 +204,7 @@ async function startGitHubOAuth(request) {
     try {
         oauthDiagnostics = [];
 
-        logOAuth("Início", "OK", "Solicitação de autenticação recebida.");
+        logOAuth("Start", "OK", "Authentication request received.");
 
         const state = randomOAuthValue(32);
         const verifier = randomOAuthValue(64);
@@ -219,7 +219,7 @@ async function startGitHubOAuth(request) {
         logOAuth(
             "PKCE",
             "OK",
-            "Parâmetros PKCE gerados e armazenados temporariamente."
+            "PKCE parameters generated and stored temporarily."
         );
 
         await saveDiagnostics();
@@ -236,18 +236,18 @@ async function startGitHubOAuth(request) {
         logOAuth(
             "Redirecionamento",
             "302",
-            "Redirecionando para autorização GitHub."
+            "Redirecting to GitHub authorization."
         );
 
         await saveDiagnostics();
 
         return Response.redirect(authorizationURL.toString(), 303);
     } catch (error) {
-        console.error("[SW] Falha ao iniciar OAuth:", error);
+        console.error("[SW] Failed to start OAuth:", error);
 
         safeFailure(
             "OAUTH_START_FAILED",
-            "Não foi possível iniciar a autenticação."
+            "Could not start authentication."
         );
 
         await saveDiagnostics().catch(() => {});
@@ -257,7 +257,7 @@ async function startGitHubOAuth(request) {
                 ok: false,
                 error: "OAUTH_START_FAILED",
                 message:
-                    "Não foi possível iniciar a autenticação. Consulte o diagnóstico."
+                    "Could not start authentication. Check the diagnostics."
             },
             500
         );
@@ -272,7 +272,7 @@ async function startGitHubOAuth(request) {
  * @throws {Error} If the exchange fails.
  */
 async function exchangeGitHubCode(code, verifier) {
-    logOAuth("Proxy", "ENVIANDO", "Solicitando troca do código OAuth.");
+    logOAuth("Proxy", "SENDING", "Requesting the OAuth code exchange.");
 
     const body = new URLSearchParams({
         client_id: GITHUB_CLIENT_ID,
@@ -306,7 +306,7 @@ async function exchangeGitHubCode(code, verifier) {
     logOAuth(
         "Proxy",
         `HTTP ${response.status}`,
-        "Resposta válida; token omitido."
+        "Valid response; token omitted."
     );
 
     return result;
@@ -319,7 +319,7 @@ async function exchangeGitHubCode(code, verifier) {
  * @throws {Error} With code GITHUB_IDENTITY_FAILED or GITHUB_IDENTITY_INVALID.
  */
 async function getGitHubUser(accessToken) {
-    logOAuth("GitHub /user", "ENVIANDO", "Consultando identidade da conta.");
+    logOAuth("GitHub /user", "SENDING", "Consultando identidade da conta.");
 
     const response = await fetch(GITHUB_API_USER, {
         method: "GET",
@@ -353,7 +353,7 @@ async function getGitHubUser(accessToken) {
  * @return {Promise<Response>}
  */
 async function handleGitHubCallback(url) {
-    logOAuth("Callback", "INÍCIO", "Retorno do GitHub recebido.");
+    logOAuth("Callback", "START", "GitHub callback received.");
     try {
         const oauthError = url.searchParams.get("error");
 
@@ -386,7 +386,7 @@ async function handleGitHubCallback(url) {
             throw new Error("OAUTH_STATE_MISMATCH");
         }
 
-        logOAuth("Validação state", "OK", "Correspondência confirmada.");
+        logOAuth("State validation", "OK", "State match confirmed.");
 
         await authStorage("delete", "oauth_pending");
 
@@ -397,7 +397,7 @@ async function handleGitHubCallback(url) {
         await saveStoredGitHubAuth(user, tokens);
 
         logOAuth(
-            "Autenticação",
+            "Authentication",
             "OK",
             "Identidade e credenciais OAuth gravadas no banco principal."
         );
@@ -409,26 +409,26 @@ async function handleGitHubCallback(url) {
 
         const knownMessages = {
             GITHUB_AUTHORIZATION_DENIED:
-                "A autorização no GitHub foi cancelada ou negada.",
+                "GitHub authorization was cancelled or denied.",
 
             OAUTH_CALLBACK_INCOMPLETE:
-                "O retorno do GitHub não contém os parâmetros necessários.",
+                "The GitHub callback does not contain the required parameters.",
 
             OAUTH_REQUEST_NOT_FOUND:
-                "A solicitação OAuth não foi encontrada. Inicie novamente.",
+                "The OAuth request was not found. Start again.",
 
             OAUTH_REQUEST_EXPIRED:
-                "A solicitação OAuth expirou. Inicie novamente.",
+                "The OAuth request expired. Start again.",
 
-            OAUTH_STATE_MISMATCH: "A validação de segurança do retorno falhou.",
+            OAUTH_STATE_MISMATCH: "The callback security validation failed.",
 
-            TOKEN_RESPONSE_INVALID: "O proxy retornou uma resposta inválida.",
+            TOKEN_RESPONSE_INVALID: "The proxy returned an invalid response.",
 
             TOKEN_EXCHANGE_FAILED:
-                "Não foi possível trocar o código por um token.",
+                "Could not exchange the code for a token.",
 
             GITHUB_IDENTITY_FAILED:
-                "O GitHub não confirmou a identidade da conta.",
+                "GitHub did not confirm the account identity.",
 
             GITHUB_IDENTITY_INVALID:
                 "O GitHub retornou dados de identidade incompletos."
@@ -479,7 +479,7 @@ async function logoutGitHub(request) {
             tbk: "user-github"
         });
 
-        logOAuth("Autenticação", "ENCERRADA", "Identidade local removida.");
+        logOAuth("Authentication", "ENDED", "Local identity removed.");
 
         await saveDiagnostics();
 
@@ -488,13 +488,13 @@ async function logoutGitHub(request) {
             status: "unauthenticated"
         });
     } catch (error) {
-        console.error("[SW] Falha ao encerrar autenticação:", error);
+        console.error("[SW] Failed to end authentication:", error);
 
         return jsonResponse(
             {
                 ok: false,
                 error: "AUTH_LOGOUT_FAILED",
-                message: "Não foi possível encerrar a autenticação local."
+                message: "Could not end the local authentication."
             },
             500
         );
@@ -530,7 +530,7 @@ async function refreshGitHubToken(request) {
         if (!refreshToken) {
             safeFailure(
                 "REFRESH_TOKEN_MISSING",
-                "Não há refresh_token disponível para renovar a sessão."
+                "No refresh_token available to renew the session."
             );
             await saveDiagnostics().catch(() => {});
 
@@ -539,7 +539,7 @@ async function refreshGitHubToken(request) {
                     ok: false,
                     reauth_required: true,
                     code: "REFRESH_TOKEN_MISSING",
-                    message: "É necessário autenticar novamente no GitHub."
+                    message: "Authentication with GitHub is required again."
                 },
                 401
             );
@@ -547,8 +547,8 @@ async function refreshGitHubToken(request) {
 
         logOAuth(
             "Refresh",
-            "ENVIANDO",
-            "Solicitando renovação do token OAuth."
+            "SENDING",
+            "Requesting OAuth token renewal."
         );
 
         const body = new URLSearchParams({
@@ -576,7 +576,7 @@ async function refreshGitHubToken(request) {
                     ok: false,
                     reauth_required: false,
                     code: "TOKEN_REFRESH_INVALID",
-                    message: "Resposta inválida do proxy durante a renovação."
+                    message: "Invalid proxy response during renewal."
                 },
                 502
             );
@@ -605,7 +605,7 @@ async function refreshGitHubToken(request) {
                     code,
                     message:
                         result?.error_description ||
-                        "Não foi possível renovar a sessão do GitHub."
+                        "Could not renew the GitHub session."
                 },
                 permanent ? 401 : 502
             );
@@ -635,7 +635,7 @@ async function refreshGitHubToken(request) {
                         ok: false,
                         reauth_required: true,
                         code: "GITHUB_IDENTITY_FAILED",
-                        message: "Não foi possível confirmar a conta no GitHub."
+                        message: "Could not confirm the GitHub account."
                     },
                     401
                 );
@@ -663,10 +663,10 @@ async function refreshGitHubToken(request) {
             }
         });
     } catch (error) {
-        console.error("[SW] Falha ao renovar token:", error);
+        console.error("[SW] Failed to renew token:", error);
         safeFailure(
             "TOKEN_REFRESH_EXCEPTION",
-            "Erro inesperado ao renovar sessão."
+            "Unexpected error while renewing the session."
         );
         await saveDiagnostics().catch(() => {});
 
@@ -675,7 +675,7 @@ async function refreshGitHubToken(request) {
                 ok: false,
                 reauth_required: false,
                 code: "TOKEN_REFRESH_EXCEPTION",
-                message: "Falha inesperada ao renovar a sessão."
+                message: "Unexpected failure while renewing the session."
             },
             500
         );
@@ -705,7 +705,7 @@ async function getAuthDiagnostics(request) {
             entries: await readDiagnostics()
         });
     } catch (error) {
-        console.error("[SW] Falha ao consultar diagnósticos:", error);
+        console.error("[SW] Failed to read diagnostics:", error);
 
         return jsonResponse(
             {

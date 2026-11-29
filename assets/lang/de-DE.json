@@ -800,7 +800,9 @@
             "clear_message": "Möchtest du wirklich den gesamten Inhalt von {type} leeren?",
             "cookie_title": "Cookie löschen",
             "cookie_message": "Möchtest du dieses Cookie wirklich löschen?",
-            "unregister_action": "Abmelden"
+            "unregister_action": "Abmelden",
+            "console_title": "Konsole",
+            "run": "Ausführen"
         },
         "credentials": {
             "select_service": "Dienst auswählen"
@@ -825,6 +827,26 @@
             "authenticated": "Authentifiziert als {0}.",
             "saving": "Identität wird gespeichert...",
             "save_failed": "Die Identität konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "Die lokale Anmeldung konnte nicht beendet werden.",
+            "DIAGNOSTICS_UNAVAILABLE": "Die Diagnose ist nicht verfügbar.",
+            "GITHUB_AUTHORIZATION_DENIED": "Die Autorisierung bei GitHub wurde abgebrochen oder verweigert.",
+            "GITHUB_IDENTITY_FAILED": "Das GitHub-Konto konnte nicht bestätigt werden.",
+            "GITHUB_IDENTITY_INVALID": "GitHub hat eine ungültige Kontoidentität zurückgegeben.",
+            "OAUTH_CALLBACK_FAILED": "Der Rückruf von GitHub ist fehlgeschlagen.",
+            "OAUTH_CALLBACK_INCOMPLETE": "Der Rückruf von GitHub enthält nicht die erforderlichen Parameter.",
+            "OAUTH_REQUEST_EXPIRED": "Die OAuth-Anfrage ist abgelaufen. Bitte erneut starten.",
+            "OAUTH_REQUEST_NOT_FOUND": "Die OAuth-Anfrage wurde nicht gefunden. Bitte erneut starten.",
+            "OAUTH_START_FAILED": "Die Anmeldung konnte nicht gestartet werden. Siehe Diagnose.",
+            "OAUTH_STATE_MISMATCH": "Die Sicherheitsprüfung des Rückrufs ist fehlgeschlagen.",
+            "REFRESH_TOKEN_MISSING": "Eine erneute Anmeldung bei GitHub ist erforderlich.",
+            "TOKEN_EXCHANGE_FAILED": "Der Code konnte nicht gegen ein Token getauscht werden.",
+            "TOKEN_REFRESH_EXCEPTION": "Unerwarteter Fehler beim Erneuern der Sitzung.",
+            "TOKEN_REFRESH_FAILED": "Die GitHub-Sitzung konnte nicht erneuert werden.",
+            "TOKEN_REFRESH_INVALID": "Ungültige Proxy-Antwort beim Erneuern.",
+            "TOKEN_RESPONSE_INVALID": "Der Proxy hat eine ungültige Antwort zurückgegeben.",
+            "invalid_request": "Ungültige Anfrage."
         }
     },
     "blog": {

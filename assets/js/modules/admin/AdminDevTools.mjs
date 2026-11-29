@@ -317,6 +317,56 @@ let translateKey = key => key;
  */
 const tr = key => translateKey(`admin_dashboard.devtools.${key}`) || key;
 
+/**
+ * Formats a value for the console output.
+ * @description Headers and Map instances are converted to plain objects so their content is visible.
+ * @param {*} value - Any value.
+ * @return {string} Readable text.
+ */
+const formatConsoleValue = value => {
+    if (typeof value === "string") return value;
+    try {
+        const plain = value instanceof Headers
+            ? Object.fromEntries(value.entries())
+            : value instanceof Map
+                ? Object.fromEntries(value.entries())
+                : value;
+        return JSON.stringify(plain, null, 2) ?? String(value);
+    } catch {
+        return String(value);
+    }
+};
+
+/**
+ * Runs the code typed in the DevTools console card and returns what it printed.
+ * @description Runs as an async function in the page, with the admin session. The code can read and change the page state, so only paste code you trust. While it runs, console.log, console.warn and console.error are captured into the output.
+ * @param {string} source - JavaScript code to run.
+ * @return {Promise<string>} The captured output, the returned value and any error.
+ */
+const runDevToolsCode = async source => {
+    const lines = [];
+    const original = { log: console.log, warn: console.warn, error: console.error };
+    const capture = level => (...args) => lines.push(`[${level}] ${args.map(formatConsoleValue).join(" ")}`);
+
+    console.log = capture("log");
+    console.warn = capture("warn");
+    console.error = capture("error");
+
+    try {
+        const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+        const result = await new AsyncFunction(source)();
+        if (result !== undefined) lines.push(`=> ${formatConsoleValue(result)}`);
+    } catch (error) {
+        lines.push(`[error] ${error?.message || String(error)}`);
+    } finally {
+        console.log = original.log;
+        console.warn = original.warn;
+        console.error = original.error;
+    }
+
+    return lines.join("\n");
+};
+
 export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools, translate }) => {
     if (translate) translateKey = translate;
     if (devToolsRoot) {
@@ -334,6 +384,28 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools, tran
         `;
 
         devToolsRoot.querySelector(".row")?.prepend(devToolsServiceWorkers);
+
+        const consoleCard = document.createElement("div");
+        consoleCard.className = "col-12 mb-4";
+        consoleCard.innerHTML = `
+            <div class="card rounded-0 border">
+                <div class="card-header bg-white py-2">
+                    <h3 class="h6 mb-0">${tr("console_title")}</h3>
+                </div>
+                <div class="card-body">
+                    <textarea class="form-control rounded-0 mb-2" rows="6" spellcheck="false" data-devtools-console-input></textarea>
+                    <button type="button" class="btn btn-sm btn-outline-info rounded-0" data-devtools-console-run>${tr("run")}</button>
+                    <pre class="small bg-dark text-white p-2 mt-2 mb-0 overflow-auto" style="max-height: 240px;" data-devtools-console-output></pre>
+                </div>
+            </div>
+        `;
+        devToolsRoot.querySelector(".row")?.appendChild(consoleCard);
+
+        const consoleInput = consoleCard.querySelector("[data-devtools-console-input]");
+        const consoleOutput = consoleCard.querySelector("[data-devtools-console-output]");
+        consoleCard.querySelector("[data-devtools-console-run]").addEventListener("click", async () => {
+            consoleOutput.textContent = await runDevToolsCode(consoleInput.value);
+        });
     }
 
     let devToolsLoading = false;

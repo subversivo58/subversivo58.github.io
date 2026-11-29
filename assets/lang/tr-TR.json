@@ -800,7 +800,9 @@
             "clear_message": "{type} içindeki tüm içeriği gerçekten temizlemek istiyor musunuz?",
             "cookie_title": "Çerezi sil",
             "cookie_message": "Bu çerezi gerçekten silmek istiyor musunuz?",
-            "unregister_action": "Kaydı kaldır"
+            "unregister_action": "Kaydı kaldır",
+            "console_title": "Konsol",
+            "run": "Çalıştır"
         },
         "credentials": {
             "select_service": "Bir hizmet seçin"
@@ -825,6 +827,26 @@
             "authenticated": "{0} olarak kimlik doğrulandı.",
             "saving": "Kimlik kaydediliyor...",
             "save_failed": "Kimlik kaydedilemedi. Lütfen tekrar deneyin."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "Yerel kimlik doğrulama sonlandırılamadı.",
+            "DIAGNOSTICS_UNAVAILABLE": "Tanılama bilgisi kullanılamıyor.",
+            "GITHUB_AUTHORIZATION_DENIED": "GitHub yetkilendirmesi iptal edildi veya reddedildi.",
+            "GITHUB_IDENTITY_FAILED": "GitHub hesabı doğrulanamadı.",
+            "GITHUB_IDENTITY_INVALID": "GitHub geçersiz hesap bilgisi döndürdü.",
+            "OAUTH_CALLBACK_FAILED": "GitHub geri dönüşü başarısız oldu.",
+            "OAUTH_CALLBACK_INCOMPLETE": "GitHub geri dönüşü gerekli parametreleri içermiyor.",
+            "OAUTH_REQUEST_EXPIRED": "OAuth isteğinin süresi doldu. Yeniden başlatın.",
+            "OAUTH_REQUEST_NOT_FOUND": "OAuth isteği bulunamadı. Yeniden başlatın.",
+            "OAUTH_START_FAILED": "Kimlik doğrulama başlatılamadı. Tanılamaya bakın.",
+            "OAUTH_STATE_MISMATCH": "Geri dönüşün güvenlik doğrulaması başarısız oldu.",
+            "REFRESH_TOKEN_MISSING": "GitHub ile yeniden kimlik doğrulaması gerekli.",
+            "TOKEN_EXCHANGE_FAILED": "Kod bir jetonla değiştirilemedi.",
+            "TOKEN_REFRESH_EXCEPTION": "Oturum yenilenirken beklenmeyen bir hata oluştu.",
+            "TOKEN_REFRESH_FAILED": "GitHub oturumu yenilenemedi.",
+            "TOKEN_REFRESH_INVALID": "Yenileme sırasında proxy yanıtı geçersizdi.",
+            "TOKEN_RESPONSE_INVALID": "Proxy geçersiz bir yanıt döndürdü.",
+            "invalid_request": "Geçersiz istek."
         }
     },
     "blog": {

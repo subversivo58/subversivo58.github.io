@@ -800,7 +800,9 @@
             "clear_message": "Sigurado ka bang gusto mong linisin ang lahat ng laman ng {type}?",
             "cookie_title": "Burahin ang cookie",
             "cookie_message": "Sigurado ka bang gusto mong burahin ang cookie na ito?",
-            "unregister_action": "I-unregister"
+            "unregister_action": "I-unregister",
+            "console_title": "Console",
+            "run": "Patakbuhin"
         },
         "credentials": {
             "select_service": "Pumili ng serbisyo"
@@ -825,6 +827,26 @@
             "authenticated": "Napatotohanan bilang {0}.",
             "saving": "Sine-save ang pagkakakilanlan...",
             "save_failed": "Hindi nai-save ang pagkakakilanlan. Pakisubukan muli."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "Hindi natapos ang lokal na pagpapatotoo.",
+            "DIAGNOSTICS_UNAVAILABLE": "Hindi available ang diagnostics.",
+            "GITHUB_AUTHORIZATION_DENIED": "Kinansela o tinanggihan ang pahintulot sa GitHub.",
+            "GITHUB_IDENTITY_FAILED": "Hindi makumpirma ang GitHub account.",
+            "GITHUB_IDENTITY_INVALID": "Nagbalik ang GitHub ng hindi wastong impormasyon ng account.",
+            "OAUTH_CALLBACK_FAILED": "Nabigo ang callback mula sa GitHub.",
+            "OAUTH_CALLBACK_INCOMPLETE": "Walang kinakailangang parameter ang callback mula sa GitHub.",
+            "OAUTH_REQUEST_EXPIRED": "Nag-expire na ang kahilingan ng OAuth. Magsimulang muli.",
+            "OAUTH_REQUEST_NOT_FOUND": "Hindi nahanap ang kahilingan ng OAuth. Magsimulang muli.",
+            "OAUTH_START_FAILED": "Hindi masimulan ang pagpapatotoo. Tingnan ang diagnostics.",
+            "OAUTH_STATE_MISMATCH": "Nabigo ang pagsusuri ng seguridad ng callback.",
+            "REFRESH_TOKEN_MISSING": "Kailangang muling magpatotoo sa GitHub.",
+            "TOKEN_EXCHANGE_FAILED": "Hindi mapalitan ang code ng token.",
+            "TOKEN_REFRESH_EXCEPTION": "Hindi inaasahang error habang nire-renew ang session.",
+            "TOKEN_REFRESH_FAILED": "Hindi ma-renew ang session ng GitHub.",
+            "TOKEN_REFRESH_INVALID": "Hindi wasto ang tugon ng proxy habang nire-renew.",
+            "TOKEN_RESPONSE_INVALID": "Nagbalik ang proxy ng hindi wastong tugon.",
+            "invalid_request": "Hindi wastong kahilingan."
         }
     },
     "blog": {

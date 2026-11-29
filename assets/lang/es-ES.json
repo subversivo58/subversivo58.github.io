@@ -800,7 +800,9 @@
             "clear_message": "¿Realmente deseas vaciar todo el contenido de {type}?",
             "cookie_title": "Eliminar cookie",
             "cookie_message": "¿Realmente deseas eliminar esta cookie?",
-            "unregister_action": "Anular registro"
+            "unregister_action": "Anular registro",
+            "console_title": "Consola",
+            "run": "Ejecutar"
         },
         "credentials": {
             "select_service": "Selecciona un servicio"
@@ -825,6 +827,26 @@
             "authenticated": "Autenticado como {0}.",
             "saving": "Guardando identidad...",
             "save_failed": "No se pudo guardar la identidad. Inténtalo de nuevo."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "No se pudo cerrar la autenticación local.",
+            "DIAGNOSTICS_UNAVAILABLE": "El diagnóstico no está disponible.",
+            "GITHUB_AUTHORIZATION_DENIED": "La autorización en GitHub fue cancelada o denegada.",
+            "GITHUB_IDENTITY_FAILED": "No se pudo confirmar la cuenta de GitHub.",
+            "GITHUB_IDENTITY_INVALID": "GitHub devolvió una identidad de cuenta no válida.",
+            "OAUTH_CALLBACK_FAILED": "Falló la respuesta de GitHub.",
+            "OAUTH_CALLBACK_INCOMPLETE": "La respuesta de GitHub no contiene los parámetros necesarios.",
+            "OAUTH_REQUEST_EXPIRED": "La solicitud OAuth expiró. Inicia de nuevo.",
+            "OAUTH_REQUEST_NOT_FOUND": "No se encontró la solicitud OAuth. Inicia de nuevo.",
+            "OAUTH_START_FAILED": "No se pudo iniciar la autenticación. Consulta el diagnóstico.",
+            "OAUTH_STATE_MISMATCH": "Falló la validación de seguridad de la respuesta.",
+            "REFRESH_TOKEN_MISSING": "Es necesario volver a autenticarse en GitHub.",
+            "TOKEN_EXCHANGE_FAILED": "No se pudo cambiar el código por un token.",
+            "TOKEN_REFRESH_EXCEPTION": "Error inesperado al renovar la sesión.",
+            "TOKEN_REFRESH_FAILED": "No se pudo renovar la sesión de GitHub.",
+            "TOKEN_REFRESH_INVALID": "Respuesta no válida del proxy durante la renovación.",
+            "TOKEN_RESPONSE_INVALID": "El proxy devolvió una respuesta no válida.",
+            "invalid_request": "Solicitud no válida."
         }
     },
     "blog": {

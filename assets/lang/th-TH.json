@@ -800,7 +800,9 @@
             "clear_message": "คุณต้องการล้างเนื้อหาทั้งหมดของ {type} จริงหรือไม่?",
             "cookie_title": "ลบคุกกี้",
             "cookie_message": "คุณต้องการลบคุกกี้นี้จริงหรือไม่?",
-            "unregister_action": "ยกเลิกการลงทะเบียน"
+            "unregister_action": "ยกเลิกการลงทะเบียน",
+            "console_title": "คอนโซล",
+            "run": "เรียกใช้"
         },
         "credentials": {
             "select_service": "เลือกบริการ"
@@ -825,6 +827,26 @@
             "authenticated": "ยืนยันตัวตนในชื่อ {0} แล้ว",
             "saving": "กำลังบันทึกตัวตน...",
             "save_failed": "ไม่สามารถบันทึกตัวตนได้ โปรดลองอีกครั้ง"
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "ไม่สามารถสิ้นสุดการยืนยันตัวตนในเครื่องได้",
+            "DIAGNOSTICS_UNAVAILABLE": "ไม่สามารถใช้ข้อมูลวินิจฉัยได้",
+            "GITHUB_AUTHORIZATION_DENIED": "การอนุญาตบน GitHub ถูกยกเลิกหรือถูกปฏิเสธ",
+            "GITHUB_IDENTITY_FAILED": "ไม่สามารถยืนยันบัญชี GitHub ได้",
+            "GITHUB_IDENTITY_INVALID": "GitHub ส่งข้อมูลบัญชีที่ไม่ถูกต้องกลับมา",
+            "OAUTH_CALLBACK_FAILED": "การรับกลับจาก GitHub ล้มเหลว",
+            "OAUTH_CALLBACK_INCOMPLETE": "การรับกลับจาก GitHub ไม่มีพารามิเตอร์ที่จำเป็น",
+            "OAUTH_REQUEST_EXPIRED": "คำขอ OAuth หมดอายุแล้ว กรุณาเริ่มใหม่",
+            "OAUTH_REQUEST_NOT_FOUND": "ไม่พบคำขอ OAuth กรุณาเริ่มใหม่",
+            "OAUTH_START_FAILED": "ไม่สามารถเริ่มการยืนยันตัวตนได้ กรุณาดูข้อมูลวินิจฉัย",
+            "OAUTH_STATE_MISMATCH": "การตรวจสอบความปลอดภัยของการรับกลับล้มเหลว",
+            "REFRESH_TOKEN_MISSING": "ต้องยืนยันตัวตนกับ GitHub อีกครั้ง",
+            "TOKEN_EXCHANGE_FAILED": "ไม่สามารถแลกรหัสเป็นโทเคนได้",
+            "TOKEN_REFRESH_EXCEPTION": "เกิดข้อผิดพลาดที่ไม่คาดคิดขณะต่ออายุเซสชัน",
+            "TOKEN_REFRESH_FAILED": "ไม่สามารถต่ออายุเซสชัน GitHub ได้",
+            "TOKEN_REFRESH_INVALID": "การตอบกลับจากพร็อกซีไม่ถูกต้องขณะต่ออายุ",
+            "TOKEN_RESPONSE_INVALID": "พร็อกซีส่งการตอบกลับที่ไม่ถูกต้อง",
+            "invalid_request": "คำขอไม่ถูกต้อง"
         }
     },
     "blog": {

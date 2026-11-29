@@ -800,7 +800,9 @@
             "clear_message": "Вы действительно хотите очистить все содержимое {type}?",
             "cookie_title": "Удалить cookie",
             "cookie_message": "Вы действительно хотите удалить этот cookie?",
-            "unregister_action": "Отменить регистрацию"
+            "unregister_action": "Отменить регистрацию",
+            "console_title": "Консоль",
+            "run": "Выполнить"
         },
         "credentials": {
             "select_service": "Выберите сервис"
@@ -825,6 +827,26 @@
             "authenticated": "Аутентифицирован как {0}.",
             "saving": "Сохранение учётной записи...",
             "save_failed": "Не удалось сохранить учётную запись. Попробуйте ещё раз."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "Не удалось завершить локальную аутентификацию.",
+            "DIAGNOSTICS_UNAVAILABLE": "Диагностика недоступна.",
+            "GITHUB_AUTHORIZATION_DENIED": "Авторизация в GitHub была отменена или отклонена.",
+            "GITHUB_IDENTITY_FAILED": "Не удалось подтвердить аккаунт GitHub.",
+            "GITHUB_IDENTITY_INVALID": "GitHub вернул некорректные данные аккаунта.",
+            "OAUTH_CALLBACK_FAILED": "Ошибка при возврате из GitHub.",
+            "OAUTH_CALLBACK_INCOMPLETE": "Ответ GitHub не содержит необходимых параметров.",
+            "OAUTH_REQUEST_EXPIRED": "Запрос OAuth истёк. Начните заново.",
+            "OAUTH_REQUEST_NOT_FOUND": "Запрос OAuth не найден. Начните заново.",
+            "OAUTH_START_FAILED": "Не удалось начать аутентификацию. Посмотрите диагностику.",
+            "OAUTH_STATE_MISMATCH": "Проверка безопасности при возврате не пройдена.",
+            "REFRESH_TOKEN_MISSING": "Нужно снова войти в GitHub.",
+            "TOKEN_EXCHANGE_FAILED": "Не удалось обменять код на токен.",
+            "TOKEN_REFRESH_EXCEPTION": "Неожиданная ошибка при обновлении сессии.",
+            "TOKEN_REFRESH_FAILED": "Не удалось обновить сессию GitHub.",
+            "TOKEN_REFRESH_INVALID": "Некорректный ответ прокси при обновлении.",
+            "TOKEN_RESPONSE_INVALID": "Прокси вернул некорректный ответ.",
+            "invalid_request": "Некорректный запрос."
         }
     },
     "blog": {

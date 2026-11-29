@@ -800,7 +800,9 @@
             "clear_message": "Do you really want to clear all content of {type}?",
             "cookie_title": "Delete cookie",
             "cookie_message": "Do you really want to delete this cookie?",
-            "unregister_action": "Unregister"
+            "unregister_action": "Unregister",
+            "console_title": "Console",
+            "run": "Run"
         },
         "credentials": {
             "select_service": "Select a service"
@@ -825,6 +827,26 @@
             "authenticated": "Authenticated as {0}.",
             "saving": "Saving identity...",
             "save_failed": "Could not save identity. Please try again."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "Could not end the local authentication.",
+            "DIAGNOSTICS_UNAVAILABLE": "The diagnostics are unavailable.",
+            "GITHUB_AUTHORIZATION_DENIED": "GitHub authorization was cancelled or denied.",
+            "GITHUB_IDENTITY_FAILED": "Could not confirm the GitHub account.",
+            "GITHUB_IDENTITY_INVALID": "GitHub returned an invalid account identity.",
+            "OAUTH_CALLBACK_FAILED": "The GitHub callback failed.",
+            "OAUTH_CALLBACK_INCOMPLETE": "The GitHub callback does not contain the required parameters.",
+            "OAUTH_REQUEST_EXPIRED": "The OAuth request expired. Start again.",
+            "OAUTH_REQUEST_NOT_FOUND": "The OAuth request was not found. Start again.",
+            "OAUTH_START_FAILED": "Could not start authentication. Check the diagnostics.",
+            "OAUTH_STATE_MISMATCH": "The callback security validation failed.",
+            "REFRESH_TOKEN_MISSING": "Authentication with GitHub is required again.",
+            "TOKEN_EXCHANGE_FAILED": "Could not exchange the code for a token.",
+            "TOKEN_REFRESH_EXCEPTION": "Unexpected error while renewing the session.",
+            "TOKEN_REFRESH_FAILED": "Could not renew the GitHub session.",
+            "TOKEN_REFRESH_INVALID": "Invalid proxy response during renewal.",
+            "TOKEN_RESPONSE_INVALID": "The proxy returned an invalid response.",
+            "invalid_request": "Invalid request."
         }
     },
     "blog": {

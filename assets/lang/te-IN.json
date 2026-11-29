@@ -800,7 +800,9 @@
             "clear_message": "మీరు నిజంగా {type} లోని మొత్తం కంటెంట్‌ను ఖాళీ చేయాలనుకుంటున్నారా?",
             "cookie_title": "కుకీ తొలగించు",
             "cookie_message": "మీరు నిజంగా ఈ కుకీని తొలగించాలనుకుంటున్నారా?",
-            "unregister_action": "నమోదు రద్దు"
+            "unregister_action": "నమోదు రద్దు",
+            "console_title": "కన్సోల్",
+            "run": "రన్ చేయి"
         },
         "credentials": {
             "select_service": "సేవను ఎంచుకోండి"
@@ -825,6 +827,26 @@
             "authenticated": "{0} గా ప్రామాణీకరించబడింది.",
             "saving": "గుర్తింపును సేవ్ చేస్తోంది...",
             "save_failed": "గుర్తింపును సేవ్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి."
+        },
+        "errors": {
+            "AUTH_LOGOUT_FAILED": "స్థానిక ప్రామాణీకరణను ముగించలేకపోయాము.",
+            "DIAGNOSTICS_UNAVAILABLE": "డయాగ్నస్టిక్స్ అందుబాటులో లేవు.",
+            "GITHUB_AUTHORIZATION_DENIED": "GitHub అధికారం రద్దు చేయబడింది లేదా తిరస్కరించబడింది.",
+            "GITHUB_IDENTITY_FAILED": "GitHub ఖాతాను నిర్ధారించలేకపోయాము.",
+            "GITHUB_IDENTITY_INVALID": "GitHub చెల్లని ఖాతా వివరాలను తిరిగి ఇచ్చింది.",
+            "OAUTH_CALLBACK_FAILED": "GitHub కాల్‌బ్యాక్ విఫలమైంది.",
+            "OAUTH_CALLBACK_INCOMPLETE": "GitHub కాల్‌బ్యాక్‌లో అవసరమైన పారామీటర్లు లేవు.",
+            "OAUTH_REQUEST_EXPIRED": "OAuth అభ్యర్థన గడువు ముగిసింది. మళ్లీ ప్రారంభించండి.",
+            "OAUTH_REQUEST_NOT_FOUND": "OAuth అభ్యర్థన కనుగొనబడలేదు. మళ్లీ ప్రారంభించండి.",
+            "OAUTH_START_FAILED": "ప్రామాణీకరణ ప్రారంభించలేకపోయాము. డయాగ్నస్టిక్స్ చూడండి.",
+            "OAUTH_STATE_MISMATCH": "కాల్‌బ్యాక్ భద్రతా ధృవీకరణ విఫలమైంది.",
+            "REFRESH_TOKEN_MISSING": "GitHubలో మళ్లీ ప్రామాణీకరణ అవసరం.",
+            "TOKEN_EXCHANGE_FAILED": "కోడ్‌ను టోకెన్‌గా మార్చలేకపోయాము.",
+            "TOKEN_REFRESH_EXCEPTION": "సెషన్ రీన్యూవల్ సమయంలో అనుకోని లోపం.",
+            "TOKEN_REFRESH_FAILED": "GitHub సెషన్‌ను రీన్యూ చేయలేకపోయాము.",
+            "TOKEN_REFRESH_INVALID": "రీన్యూవల్ సమయంలో ప్రాక్సీ స్పందన చెల్లలేదు.",
+            "TOKEN_RESPONSE_INVALID": "ప్రాక్సీ చెల్లని స్పందనను ఇచ్చింది.",
+            "invalid_request": "చెల్లని అభ్యర్థన."
         }
     },
     "blog": {
