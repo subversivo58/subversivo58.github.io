@@ -91,7 +91,7 @@ export class JWToken {
     extractable = true
   } = {}) {
     if (keyId && this.keys.has(keyId)) {
-      throw new Error(`O keyId "${keyId}" já existe.`);
+      throw new Error(`The keyId "${keyId}" already exists.`);
     }
 
     const pair = await crypto.subtle.generateKey(
@@ -124,11 +124,11 @@ export class JWToken {
     extractable = false
   }) {
     if (!keyId) {
-      throw new Error("keyId é obrigatório.");
+      throw new Error("keyId is required.");
     }
 
     if (!["public", "private"].includes(type)) {
-      throw new Error("Tipo de chave inválido.");
+      throw new Error("Invalid key type.");
     }
 
     const expectedFormat = type === "private"
@@ -136,7 +136,7 @@ export class JWToken {
       : ["spki", "jwk"];
 
     if (!expectedFormat.includes(format)) {
-      throw new Error("Formato incompatível com o tipo de chave.");
+      throw new Error("Format does not match the key type.");
     }
 
     const key = await crypto.subtle.importKey(
@@ -166,15 +166,15 @@ export class JWToken {
     format
   }) {
     if (!key) {
-      throw new Error("Chave não informada.");
+      throw new Error("Key not provided.");
     }
 
     if (!key.extractable) {
-      throw new Error("A chave não permite exportação.");
+      throw new Error("The key does not allow export.");
     }
 
     if (!["pkcs8", "spki", "jwk"].includes(format)) {
-      throw new Error("Formato de exportação inválido.");
+      throw new Error("Invalid export format.");
     }
 
     const exported = await crypto.subtle.exportKey(
@@ -199,11 +199,11 @@ export class JWToken {
     privateKey
   }) {
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-      throw new Error("Payload JWT inválido.");
+      throw new Error("Invalid JWT payload.");
     }
 
     if (!keyId) {
-      throw new Error("keyId é obrigatório.");
+      throw new Error("keyId is required.");
     }
 
     const key = privateKey ||
@@ -211,7 +211,7 @@ export class JWToken {
 
     if (!key || key.type !== "private" ||
         key.algorithm?.name !== ALGORITHM) {
-      throw new Error("Chave privada Ed25519 inválida.");
+      throw new Error("Invalid Ed25519 private key.");
     }
 
     const header = {
@@ -246,13 +246,13 @@ export class JWToken {
    */
   decode(token) {
     if (typeof token !== "string") {
-      throw new Error("JWT inválido.");
+      throw new Error("Invalid JWT.");
     }
 
     const parts = token.split(".");
 
     if (parts.length !== 3) {
-      throw new Error("Estrutura JWT inválida.");
+      throw new Error("Invalid JWT structure.");
     }
 
     try {
@@ -261,7 +261,7 @@ export class JWToken {
         payload: JWToken.decodeJSON(parts[1])
       };
     } catch {
-      throw new Error("Não foi possível decodificar o JWT.");
+      throw new Error("Could not decode the JWT.");
     }
   }
 
@@ -277,11 +277,11 @@ export class JWToken {
     const { header, payload } = this.decode(token);
 
     if (header.alg !== JWT_ALGORITHM || header.typ !== "JWT") {
-      throw new Error("Algoritmo ou tipo de JWT inválido.");
+      throw new Error("Invalid JWT algorithm or type.");
     }
 
     if (!header.kid) {
-      throw new Error("JWT sem identificação de chave (kid).");
+      throw new Error("JWT has no key identifier (kid).");
     }
 
     const key = publicKey ||
@@ -289,7 +289,7 @@ export class JWToken {
 
     if (!key || key.type !== "public" ||
         key.algorithm?.name !== ALGORITHM) {
-      throw new Error("Chave pública Ed25519 não encontrada.");
+      throw new Error("Ed25519 public key not found.");
     }
 
     if (typeof payload.iss !== "string" ||
@@ -297,11 +297,11 @@ export class JWToken {
         typeof payload.aud !== "string" && !Array.isArray(payload.aud) ||
         typeof payload.iat !== "number" ||
         typeof payload.exp !== "number") {
-      throw new Error("Claims obrigatórios ausentes ou inválidos.");
+      throw new Error("Required claims are missing or invalid.");
     }
 
     if (issuer && payload.iss !== issuer) {
-      throw new Error("Issuer inválido.");
+      throw new Error("Invalid issuer.");
     }
 
     if (audience) {
@@ -310,7 +310,7 @@ export class JWToken {
         : [payload.aud];
 
       if (!audiences.includes(audience)) {
-        throw new Error("Audience inválida.");
+        throw new Error("Invalid audience.");
       }
     }
 
@@ -327,11 +327,11 @@ export class JWToken {
 
     if (payload.nbf !== undefined) {
       if (typeof payload.nbf !== "number") {
-        throw new Error("Claim nbf inválida.");
+        throw new Error("Invalid nbf claim.");
       }
 
       if (payload.nbf > nowSeconds + skew) {
-        throw new Error("JWT ainda não está válido.");
+        throw new Error("JWT is not valid yet.");
       }
     }
 
@@ -350,7 +350,7 @@ export class JWToken {
     );
 
     if (!valid) {
-      throw new Error("Assinatura JWT inválida.");
+      throw new Error("Invalid JWT signature.");
     }
 
     return true;
@@ -365,7 +365,7 @@ export class JWToken {
     const { payload } = this.decode(token);
 
     if (typeof payload.exp !== "number") {
-      throw new Error("JWT sem claim exp válida.");
+      throw new Error("JWT has no valid exp claim.");
     }
 
     let currentTime;
@@ -395,7 +395,7 @@ export class JWToken {
     fetchOptions = {}
   }) {
     if (!url) {
-      throw new Error("URL de renovação não informada.");
+      throw new Error("Renewal URL not provided.");
     }
 
     if (!token) {

@@ -775,6 +775,35 @@
             "reauth_needed": "আপনার GitHub সেশনের মেয়াদ শেষ হয়েছে। চালিয়ে যেতে আবার প্রমাণীকরণ করুন।",
             "diagnostics_empty": "কোনো ডায়াগনস্টিক্স উপলব্ধ নেই।",
             "diagnostics_error": "ডায়াগনস্টিক্স লোড করতে ত্রুটি।"
+        },
+        "devtools": {
+            "no_sw": "কোনো Service Worker নিবন্ধিত নেই।",
+            "no_idb": "কোনো IndexedDB ডাটাবেস পাওয়া যায়নি।",
+            "delete_db": "ডাটাবেস মুছুন",
+            "no_cache": "কোনো ক্যাশে পাওয়া যায়নি।",
+            "delete_cache": "ক্যাশে মুছুন",
+            "no_records": "কোনো রেকর্ড নেই।",
+            "no_cookies": "কোনো অ্যাক্সেসযোগ্য কুকি পাওয়া যায়নি।",
+            "delete_cookie": "কুকি মুছুন",
+            "confirm_title": "মোছা নিশ্চিত করুন",
+            "confirm_action": "আপনি কি সত্যিই এই কাজটি করতে চান?",
+            "submit_delete": "মুছুন",
+            "unregister_title": "Service Worker নিবন্ধন বাতিল করুন",
+            "unregister_message": "আপনি কি এই Service Worker-এর নিবন্ধন বাতিল করতে চান?",
+            "main_db_title": "অ্যাপের প্রধান ডাটাবেস মুছুন",
+            "idb_title": "IndexedDB ডাটাবেস মুছুন",
+            "main_db_message": "আপনি কি সত্যিই অ্যাপের প্রধান ডাটাবেস মুছতে চান?",
+            "idb_message": "আপনি কি সত্যিই এই IndexedDB ডাটাবেস মুছতে চান?",
+            "cache_title": "ক্যাশে মুছুন",
+            "cache_message": "আপনি কি সত্যিই এই ক্যাশে মুছতে চান?",
+            "clear_title": "স্টোরেজ খালি করুন",
+            "clear_message": "আপনি কি সত্যিই {type}-এর সমস্ত বিষয়বস্তু খালি করতে চান?",
+            "cookie_title": "কুকি মুছুন",
+            "cookie_message": "আপনি কি সত্যিই এই কুকি মুছতে চান?",
+            "unregister_action": "নিবন্ধন বাতিল"
+        },
+        "credentials": {
+            "select_service": "একটি সেবা বেছে নিন"
         }
     },
     "github_auth": {

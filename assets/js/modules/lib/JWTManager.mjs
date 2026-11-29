@@ -89,7 +89,7 @@ export default class JWTManager {
             : `K_${kid}`;
 
         if (!/^K_[a-f0-9]{32}$/i.test(normalized)) {
-            throw new Error("Formato de KID inválido.");
+            throw new Error("Invalid KID format.");
         }
 
         return normalized;
@@ -246,7 +246,7 @@ export default class JWTManager {
                 typeof credential.kid !== "string" ||
                 !credential.keyPair
             ) {
-                throw new Error("Registro de credencial inválido.");
+                throw new Error("Invalid credential record.");
             }
 
             const publicKey = credential.keyPair.publicKey;
@@ -576,7 +576,7 @@ export default class JWTManager {
         const kid = this._generateKeyId();
 
         if (this.credentials.some(item => item.kid === kid)) {
-            throw new Error(`O identificador "${kid}" já existe.`);
+            throw new Error(`The identifier "${kid}" already exists.`);
         }
 
         const pair = await this.jwt.generateKeys({
@@ -929,7 +929,7 @@ export default class JWTManager {
         const currentRecord = credential.tokens[tokenIndex];
 
         if (!currentRecord.token) {
-            throw new Error("JWT original não encontrado.");
+            throw new Error("Original JWT not found.");
         }
 
         const accessToken = await this._getGitHubAccessToken();
@@ -1242,7 +1242,7 @@ export default class JWTManager {
      */
     _normalizeImportedCredential(raw) {
         if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-            throw new TypeError("Registro de credencial inválido.");
+            throw new TypeError("Invalid credential record.");
         }
 
         const storedKid = this._getStoredKid(raw.kid);

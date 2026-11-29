@@ -145,7 +145,7 @@ export const saveDraft = async editor => {
         cleanupImages(editor)
         return true
     } catch (error) {
-        console.error('[WysiwygEditor]: Erro ao salvar rascunho:', error)
+        console.error('[WysiwygEditor]: Failed to save draft:', error)
         editor.setStatus('draft_save_error')
         return false
     }
@@ -169,7 +169,7 @@ export const restoreAutoSave = async editor => {
         editor.setStatus('changes_recovered')
         return true
     } catch (error) {
-        console.error('[WysiwygEditor]: Erro ao recuperar autosave:', error)
+        console.error('[WysiwygEditor]: Failed to restore autosave:', error)
         return false
     }
 }
@@ -198,7 +198,7 @@ export const loadDraftList = async (editor, selected = '') => {
 
         select.value = selected || editor.currentDraftKey || ''
     } catch (error) {
-        console.error('[WysiwygEditor]: Erro ao carregar rascunhos:', error)
+        console.error('[WysiwygEditor]: Failed to load drafts:', error)
     }
 }
 
@@ -225,7 +225,7 @@ export const loadSelectedDraft = async editor => {
         editor.setStatus('draft_opened')
         return true
     } catch (error) {
-        console.error('[WysiwygEditor]: Erro ao abrir rascunho:', error)
+        console.error('[WysiwygEditor]: Failed to open draft:', error)
         editor.setStatus('draft_open_error')
         return false
     }
@@ -250,7 +250,7 @@ export const deleteSelectedDraft = async editor => {
         editor.setStatus('draft_deleted')
         return true
     } catch (error) {
-        console.error('[WysiwygEditor]: Erro ao remover rascunho:', error)
+        console.error('[WysiwygEditor]: Failed to remove draft:', error)
         return false
     }
 }
@@ -295,7 +295,7 @@ export const cleanupImages = async editor => {
             return stale.length
         })
     } catch (error) {
-        console.error('[WysiwygEditor]: Erro na limpeza de imagens:', error)
+        console.error('[WysiwygEditor]: Failed to clean up images:', error)
         return 0
     }
 }

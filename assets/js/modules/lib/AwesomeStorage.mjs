@@ -165,7 +165,7 @@ export const Cookies = {
      * Clear all cookies
      * @param  {String}  domain - cookie domain (default: `loation.hostname`)
      * @param  {String}    path - path of this cookie (default: base domain "/")
-     * @return {Object}:Promise - [cookie.lenght define success or failure... Find a better way to do this]
+     * @return {Promise<boolean>} True when the cookie is removed. The check relies on cookie.length, so a better method should replace it.
      */
     clear(domain, path) {
         return new Promise(resolve => {

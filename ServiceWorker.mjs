@@ -77,7 +77,7 @@ async function handlePost(request) {
             200
         );
     } catch (error) {
-        console.error("[SW] Falha ao guardar o envio:", error);
+        console.error("[SW] Failed to store the submission:", error);
 
         return jsonResponse(
             {
@@ -125,10 +125,10 @@ self.addEventListener("fetch", event => {
     event.waitUntil(
         Promise.allSettled([
             syncPendingRecords().catch(error => {
-                console.error("[SW] Verificação da fila falhou:", error);
+                console.error("[SW] Queue check failed:", error);
             }),
             syncPendingAnalytics().catch(error => {
-                console.error("[SW] Verificação do analytics falhou:", error);
+                console.error("[SW] Analytics check failed:", error);
             })
         ])
     );

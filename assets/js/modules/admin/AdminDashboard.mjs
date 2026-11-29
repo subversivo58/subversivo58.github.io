@@ -55,7 +55,7 @@ export const initAdminDashboard = async ({
 
     try {
         if (!database) {
-            throw new Error("Conexão com IndexedDB indisponível.");
+            throw new Error("IndexedDB connection unavailable.");
         }
 
         jwtManager = new JWTManager({
@@ -139,12 +139,13 @@ export const initAdminDashboard = async ({
         devtools: dc.getElementById("admin-view-devtools")
     };
 
-    initAdminCredentials({ settings, jwtManager, getLanguage });
+    initAdminCredentials({ settings, jwtManager, getLanguage, translate: key => i18n.getWord(key) });
 
     const { loadDevTools } = initAdminDevTools({
         root: views.devtools,
         settings,
-        devTools
+        devTools,
+        translate: key => i18n.getWord(key)
     });
 
     /**
@@ -225,7 +226,7 @@ export const initAdminDashboard = async ({
                 const sessionOk = await adminSession.ensureValidSession(false);
                 const api = adminSession.getApi();
                 if (!sessionOk || !api) {
-                    throw new Error("Autenticação do GitHub indisponível.");
+                    throw new Error("GitHub authentication unavailable.");
                 }
 
                 if (
@@ -286,7 +287,7 @@ export const initAdminDashboard = async ({
 
                 return { published: true, post, response };
             } catch (error) {
-                console.error("[ADMIN]: Falha ao publicar postagem.", error);
+                console.error("[ADMIN]: Failed to publish post.", error);
                 throw error;
             }
         }

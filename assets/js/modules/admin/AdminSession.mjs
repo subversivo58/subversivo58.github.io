@@ -84,7 +84,7 @@ export const createAdminSession = async ({
         !copyDiagnosticsButton
     ) {
         throw new Error(
-            "[ADMIN]: Elementos do modal de autenticação do GitHub não encontrados."
+            "[ADMIN]: GitHub authentication modal elements not found."
         );
     }
 
@@ -113,7 +113,7 @@ export const createAdminSession = async ({
             await navigator.clipboard.writeText(diagnostics);
         } catch (error) {
             console.error(
-                "[ADMIN AUTH]: Não foi possível copiar o diagnóstico.",
+                "[ADMIN AUTH]: Could not copy the diagnostics.",
                 error
             );
         }
@@ -320,7 +320,7 @@ export const createAdminSession = async ({
 
         if (!updatedAuth?.user || !updatedAuth?.tokens?.access_token) {
             const err = new Error(
-                "Credenciais renovadas não encontradas no IndexedDB."
+                "Renewed credentials not found in IndexedDB."
             );
             err.reauthRequired = true;
             throw err;
@@ -432,7 +432,7 @@ export const createAdminSession = async ({
     const loadAdminGitHubAuth = async () => {
         if (!database) {
             throw new Error(
-                "IndexedDB indisponível. Não foi possível recuperar a autenticação."
+                "IndexedDB unavailable. Could not restore authentication."
             );
         }
 
@@ -480,7 +480,7 @@ export const createAdminSession = async ({
 
         if (!database) {
             console.error(
-                "[ADMIN]: IndexedDB indisponível; não foi possível limpar as credenciais."
+                "[ADMIN]: IndexedDB unavailable; could not clear the credentials."
             );
             return;
         }
@@ -502,7 +502,7 @@ export const createAdminSession = async ({
         } catch (error) {
             button.disabled = false;
             console.error(
-                "[ADMIN]: Não foi possível limpar as credenciais do GitHub.",
+                "[ADMIN]: Could not clear the GitHub credentials.",
                 error
             );
         }

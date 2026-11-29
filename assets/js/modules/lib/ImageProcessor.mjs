@@ -100,7 +100,7 @@ class ImageProcessor {
                 quality: this.options.quality
             })
         } catch (error) {
-            console.warn('[ImageProcessor]: Falha ao redimensionar.', error)
+            console.warn('[ImageProcessor]: Failed to resize.', error)
             return file
         }
     }
@@ -131,7 +131,7 @@ class ImageProcessor {
                 quality: this.options.quality
             })
         } catch (error) {
-            console.warn('[ImageProcessor]: Falha ao comprimir.', error)
+            console.warn('[ImageProcessor]: Failed to compress.', error)
             return file
         }
     }
@@ -167,7 +167,7 @@ class ImageProcessor {
                 quality: this.options.quality
             })
         } catch (error) {
-            console.warn('[ImageProcessor]: Falha na conversão.', error)
+            console.warn('[ImageProcessor]: Conversion failed.', error)
             return file
         }
     }

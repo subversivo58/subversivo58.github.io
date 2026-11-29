@@ -44,7 +44,7 @@ const downloadJSONFile = (filename, data) => {
  * @param {Function} options.getLanguage - Returns active language tag.
  * @return {{ renderCredentials: Function }}
  */
-export const initAdminCredentials = ({ settings, jwtManager, getLanguage }) => {
+export const initAdminCredentials = ({ settings, jwtManager, getLanguage, translate }) => {
     const credentialsList = dc.getElementById("admin-credentials-list");
     const credentialsCount = dc.getElementById("admin-credentials-count");
     const credentialsEmpty = dc.getElementById("admin-credentials-empty");
@@ -360,7 +360,7 @@ export const initAdminCredentials = ({ settings, jwtManager, getLanguage }) => {
 
         const placeholder = dc.createElement("option");
         placeholder.value = "";
-        placeholder.textContent = "Selecione um serviço";
+        placeholder.textContent = translate?.("admin_dashboard.credentials.select_service") || "Select a service";
         placeholder.disabled = true;
         placeholder.selected = true;
 
@@ -726,7 +726,7 @@ export const initAdminCredentials = ({ settings, jwtManager, getLanguage }) => {
                 renderCredentials();
                 showCredentialsFeedback("JWT criado com sucesso.");
             } catch (error) {
-                console.error("[JWT]: Não foi possível gerar o JWT.", error);
+                console.error("[JWT]: Could not generate the JWT.", error);
                 showCredentialsFeedback(
                     error?.message || String(error),
                     "danger"
@@ -777,7 +777,7 @@ export const initAdminCredentials = ({ settings, jwtManager, getLanguage }) => {
                         description
                     });
                 } else {
-                    throw new Error("Tipo de metadado inválido.");
+                    throw new Error("Invalid metadata type.");
                 }
 
                 metadataModal?.hide();
@@ -1012,7 +1012,7 @@ export const initAdminCredentials = ({ settings, jwtManager, getLanguage }) => {
                             break;
 
                         default:
-                            throw new Error("Tipo de cópia inválido.");
+                            throw new Error("Invalid copy type.");
                     }
 
                     await navigator.clipboard.writeText(value);

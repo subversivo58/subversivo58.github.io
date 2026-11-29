@@ -775,6 +775,35 @@
             "reauth_needed": "Your GitHub session has expired. Authenticate again to continue.",
             "diagnostics_empty": "No diagnostics available.",
             "diagnostics_error": "Error loading diagnostics."
+        },
+        "devtools": {
+            "no_sw": "No Service Worker registered.",
+            "no_idb": "No IndexedDB database found.",
+            "delete_db": "Delete database",
+            "no_cache": "No cache found.",
+            "delete_cache": "Delete cache",
+            "no_records": "No records.",
+            "no_cookies": "No accessible cookies found.",
+            "delete_cookie": "Delete cookie",
+            "confirm_title": "Confirm deletion",
+            "confirm_action": "Do you really want to perform this action?",
+            "submit_delete": "Delete",
+            "unregister_title": "Unregister Service Worker",
+            "unregister_message": "Do you want to unregister this Service Worker?",
+            "main_db_title": "Delete the application's main database",
+            "idb_title": "Delete IndexedDB database",
+            "main_db_message": "Do you really want to delete the application's main database?",
+            "idb_message": "Do you really want to delete this IndexedDB database?",
+            "cache_title": "Delete cache",
+            "cache_message": "Do you really want to delete this cache?",
+            "clear_title": "Clear storage",
+            "clear_message": "Do you really want to clear all content of {type}?",
+            "cookie_title": "Delete cookie",
+            "cookie_message": "Do you really want to delete this cookie?",
+            "unregister_action": "Unregister"
+        },
+        "credentials": {
+            "select_service": "Select a service"
         }
     },
     "github_auth": {

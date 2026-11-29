@@ -115,7 +115,7 @@ function audienceFromEndpoint(endpoint) {
   return u.protocol + '//' + u.host;
 }
 
-// ---------- Criptografia do payload (RFC 8291 / aes128gcm) ----------
+// ---------- Payload encryption (RFC 8291 / aes128gcm) ----------
 
 /**
  * Derives a key with HKDF (SHA-256).

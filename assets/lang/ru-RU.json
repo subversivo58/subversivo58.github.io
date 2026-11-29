@@ -775,6 +775,35 @@
             "reauth_needed": "Ваша сессия GitHub истекла. Пройдите аутентификацию снова, чтобы продолжить.",
             "diagnostics_empty": "Диагностика недоступна.",
             "diagnostics_error": "Ошибка при загрузке диагностики."
+        },
+        "devtools": {
+            "no_sw": "Service Worker не зарегистрирован.",
+            "no_idb": "Базы IndexedDB не найдены.",
+            "delete_db": "Удалить базу",
+            "no_cache": "Кэш не найден.",
+            "delete_cache": "Удалить кэш",
+            "no_records": "Записей нет.",
+            "no_cookies": "Доступных cookie не найдено.",
+            "delete_cookie": "Удалить cookie",
+            "confirm_title": "Подтвердите удаление",
+            "confirm_action": "Вы действительно хотите выполнить это действие?",
+            "submit_delete": "Удалить",
+            "unregister_title": "Отменить регистрацию Service Worker",
+            "unregister_message": "Отменить регистрацию этого Service Worker?",
+            "main_db_title": "Удалить основную базу приложения",
+            "idb_title": "Удалить базу IndexedDB",
+            "main_db_message": "Вы действительно хотите удалить основную базу приложения?",
+            "idb_message": "Вы действительно хотите удалить эту базу IndexedDB?",
+            "cache_title": "Удалить кэш",
+            "cache_message": "Вы действительно хотите удалить этот кэш?",
+            "clear_title": "Очистить хранилище",
+            "clear_message": "Вы действительно хотите очистить все содержимое {type}?",
+            "cookie_title": "Удалить cookie",
+            "cookie_message": "Вы действительно хотите удалить этот cookie?",
+            "unregister_action": "Отменить регистрацию"
+        },
+        "credentials": {
+            "select_service": "Выберите сервис"
         }
     },
     "github_auth": {

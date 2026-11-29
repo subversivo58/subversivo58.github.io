@@ -775,6 +775,35 @@
             "reauth_needed": "Ihre GitHub-Sitzung ist abgelaufen. Bitte melden Sie sich erneut an, um fortzufahren.",
             "diagnostics_empty": "Keine Diagnose verfügbar.",
             "diagnostics_error": "Fehler beim Laden der Diagnose."
+        },
+        "devtools": {
+            "no_sw": "Kein Service Worker registriert.",
+            "no_idb": "Keine IndexedDB-Datenbank gefunden.",
+            "delete_db": "Datenbank löschen",
+            "no_cache": "Kein Cache gefunden.",
+            "delete_cache": "Cache löschen",
+            "no_records": "Keine Einträge.",
+            "no_cookies": "Keine zugänglichen Cookies gefunden.",
+            "delete_cookie": "Cookie löschen",
+            "confirm_title": "Löschen bestätigen",
+            "confirm_action": "Möchtest du diese Aktion wirklich ausführen?",
+            "submit_delete": "Löschen",
+            "unregister_title": "Service Worker abmelden",
+            "unregister_message": "Möchtest du diesen Service Worker abmelden?",
+            "main_db_title": "Haupt-Datenbank der Anwendung löschen",
+            "idb_title": "IndexedDB-Datenbank löschen",
+            "main_db_message": "Möchtest du die Haupt-Datenbank der Anwendung wirklich löschen?",
+            "idb_message": "Möchtest du diese IndexedDB-Datenbank wirklich löschen?",
+            "cache_title": "Cache löschen",
+            "cache_message": "Möchtest du diesen Cache wirklich löschen?",
+            "clear_title": "Speicher leeren",
+            "clear_message": "Möchtest du wirklich den gesamten Inhalt von {type} leeren?",
+            "cookie_title": "Cookie löschen",
+            "cookie_message": "Möchtest du dieses Cookie wirklich löschen?",
+            "unregister_action": "Abmelden"
+        },
+        "credentials": {
+            "select_service": "Dienst auswählen"
         }
     },
     "github_auth": {

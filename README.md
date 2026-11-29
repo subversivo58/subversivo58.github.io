@@ -82,6 +82,8 @@ Rather than relying on a conventional CMS, the blog uses its own modules, data m
 - Handling of pending record submissions.
 - Temporary persistence of pending operations.
 - Background synchronization of records with the backend.
+- Optional offline copy of the site, installed by the user in one operation and kept up to date by a network-first strategy.
+- Installable as an application: the install prompt is offered after the offline copy is installed.
 
 ## Architecture
 
@@ -89,7 +91,7 @@ The project follows a distributed architecture:
 
 - **Frontend:** static website hosted on GitHub Pages.
 - **Application logic:** native JavaScript ES Modules and custom libraries.
-- **Local persistence:** IndexedDB.
+- **Local persistence:** IndexedDB, plus Cache Storage for the optional offline copy.
 - **Authentication:** GitHub OAuth and JWT-based mechanisms.
 - **Backend services:** Cloudflare Workers.
 - **Data storage:** Cloudflare D1 for backend record persistence.
@@ -128,8 +130,6 @@ This approach separates backend responsibilities into dedicated services, allowi
 
 The project continues to evolve. Planned improvements include:
 
-- Progressive Web App (PWA) capabilities.
-- A more complete offline experience.
 - Further improvements to application architecture and internal modules.
 - Additional backend integrations and administrative capabilities.
 

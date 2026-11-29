@@ -99,7 +99,7 @@ class WysiwygEditor {
      */
     mount(root = this.root) {
         if (!root) {
-            console.error('[WysiwygEditor]: Elemento raiz não informado.')
+            console.error('[WysiwygEditor]: Root element not provided.')
             return false
         }
 
@@ -180,7 +180,7 @@ class WysiwygEditor {
 
         this.adminPosts = new AdminPosts(this)
         this.adminPosts.mount().catch(error => {
-            console.error('[WysiwygEditor]: Erro ao inicializar gerenciamento de postagens:', error)
+            console.error('[WysiwygEditor]: Failed to initialize post management:', error)
             this.analytics?.trackError?.('admin-posts', error)?.catch?.(() => {})
         })
 
@@ -837,7 +837,7 @@ class WysiwygEditor {
             try {
                 await this._enqueue(() => this.db.delete({ tbn: DRAFTS_STORE, tbk: AUTOSAVE_KEY }))
             } catch (error) {
-                console.error('[WysiwygEditor]: Erro ao limpar autosave:', error)
+                console.error('[WysiwygEditor]: Failed to clear autosave:', error)
             }
         }
 
@@ -931,7 +931,7 @@ class WysiwygEditor {
             } catch (error) {
                 const errorName = error?.name || 'Error'
                 const errorMessage = error?.message || String(error)
-                console.error('[WysiwygEditor] Falha na publicação:', { stage, errorName, errorMessage })
+                console.error('[WysiwygEditor] Publish failed:', { stage, errorName, errorMessage })
                 this.setStatus('publish_stage_error', this.message(stage), `${errorName}: ${errorMessage}`)
                 return false
             }

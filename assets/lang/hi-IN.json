@@ -775,6 +775,35 @@
             "reauth_needed": "आपका GitHub सत्र समाप्त हो गया है। जारी रखने के लिए पुनः प्रमाणित करें।",
             "diagnostics_empty": "कोई निदान उपलब्ध नहीं है।",
             "diagnostics_error": "निदान लोड करने में त्रुटि।"
+        },
+        "devtools": {
+            "no_sw": "कोई Service Worker पंजीकृत नहीं है।",
+            "no_idb": "कोई IndexedDB डेटाबेस नहीं मिला।",
+            "delete_db": "डेटाबेस हटाएँ",
+            "no_cache": "कोई कैश नहीं मिला।",
+            "delete_cache": "कैश हटाएँ",
+            "no_records": "कोई रिकॉर्ड नहीं।",
+            "no_cookies": "कोई accessible cookie नहीं मिली।",
+            "delete_cookie": "Cookie हटाएँ",
+            "confirm_title": "हटाने की पुष्टि करें",
+            "confirm_action": "क्या आप वाकई यह कार्रवाई करना चाहते हैं?",
+            "submit_delete": "हटाएँ",
+            "unregister_title": "Service Worker का पंजीकरण रद्द करें",
+            "unregister_message": "क्या आप इस Service Worker का पंजीकरण रद्द करना चाहते हैं?",
+            "main_db_title": "एप्लिकेशन का मुख्य डेटाबेस हटाएँ",
+            "idb_title": "IndexedDB डेटाबेस हटाएँ",
+            "main_db_message": "क्या आप वाकई एप्लिकेशन का मुख्य डेटाबेस हटाना चाहते हैं?",
+            "idb_message": "क्या आप वाकई यह IndexedDB डेटाबेस हटाना चाहते हैं?",
+            "cache_title": "कैश हटाएँ",
+            "cache_message": "क्या आप वाकई यह कैश हटाना चाहते हैं?",
+            "clear_title": "स्टोरेज खाली करें",
+            "clear_message": "क्या आप वाकई {type} की सारी सामग्री खाली करना चाहते हैं?",
+            "cookie_title": "Cookie हटाएँ",
+            "cookie_message": "क्या आप वाकई यह cookie हटाना चाहते हैं?",
+            "unregister_action": "पंजीकरण रद्द करें"
+        },
+        "credentials": {
+            "select_service": "सेवा चुनें"
         }
     },
     "github_auth": {

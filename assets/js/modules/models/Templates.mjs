@@ -224,9 +224,9 @@ const RenderTemplate = (cfg, replace, i18n, analytics = null) => {
  */
 export default class Templates {
     /**
-     * @param  {Array}  templates configurações dos templates
-     * @param  {Object} replace   regras de substituição
-     * @param  {Object} iLib      instância do IlibJS
+     * @param  {Array}  templates template settings
+     * @param  {Object} replace   replacement rules
+     * @param  {Object} iLib      IlibJS instance
      */
     constructor(templates = [], replace = false, iLib = false, analytics = null) {
         this.templates = templates;

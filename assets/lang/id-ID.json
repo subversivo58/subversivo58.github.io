@@ -775,6 +775,35 @@
             "reauth_needed": "Sesi GitHub Anda telah kedaluwarsa. Autentikasi ulang untuk melanjutkan.",
             "diagnostics_empty": "Tidak ada diagnostik tersedia.",
             "diagnostics_error": "Kesalahan saat memuat diagnostik."
+        },
+        "devtools": {
+            "no_sw": "Tidak ada Service Worker yang terdaftar.",
+            "no_idb": "Tidak ditemukan database IndexedDB.",
+            "delete_db": "Hapus database",
+            "no_cache": "Tidak ditemukan cache.",
+            "delete_cache": "Hapus cache",
+            "no_records": "Tidak ada catatan.",
+            "no_cookies": "Tidak ditemukan cookie yang dapat diakses.",
+            "delete_cookie": "Hapus cookie",
+            "confirm_title": "Konfirmasi penghapusan",
+            "confirm_action": "Apakah Anda yakin ingin menjalankan tindakan ini?",
+            "submit_delete": "Hapus",
+            "unregister_title": "Batalkan pendaftaran Service Worker",
+            "unregister_message": "Apakah Anda ingin membatalkan pendaftaran Service Worker ini?",
+            "main_db_title": "Hapus database utama aplikasi",
+            "idb_title": "Hapus database IndexedDB",
+            "main_db_message": "Apakah Anda yakin ingin menghapus database utama aplikasi?",
+            "idb_message": "Apakah Anda yakin ingin menghapus database IndexedDB ini?",
+            "cache_title": "Hapus cache",
+            "cache_message": "Apakah Anda yakin ingin menghapus cache ini?",
+            "clear_title": "Kosongkan penyimpanan",
+            "clear_message": "Apakah Anda yakin ingin mengosongkan seluruh isi {type}?",
+            "cookie_title": "Hapus cookie",
+            "cookie_message": "Apakah Anda yakin ingin menghapus cookie ini?",
+            "unregister_action": "Batalkan pendaftaran"
+        },
+        "credentials": {
+            "select_service": "Pilih layanan"
         }
     },
     "github_auth": {

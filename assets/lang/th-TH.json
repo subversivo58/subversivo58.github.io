@@ -775,6 +775,35 @@
             "reauth_needed": "เซสชัน GitHub ของคุณหมดอายุแล้ว โปรดยืนยันตัวตนใหม่อีกครั้งเพื่อดำเนินการต่อ",
             "diagnostics_empty": "ไม่มีข้อมูลการวินิจฉัย",
             "diagnostics_error": "เกิดข้อผิดพลาดขณะโหลดข้อมูลการวินิจฉัย"
+        },
+        "devtools": {
+            "no_sw": "ไม่มี Service Worker ที่ลงทะเบียนไว้",
+            "no_idb": "ไม่พบฐานข้อมูล IndexedDB",
+            "delete_db": "ลบฐานข้อมูล",
+            "no_cache": "ไม่พบแคช",
+            "delete_cache": "ลบแคช",
+            "no_records": "ไม่มีบันทึก",
+            "no_cookies": "ไม่พบคุกกี้ที่เข้าถึงได้",
+            "delete_cookie": "ลบคุกกี้",
+            "confirm_title": "ยืนยันการลบ",
+            "confirm_action": "คุณต้องการดำเนินการนี้จริงหรือไม่?",
+            "submit_delete": "ลบ",
+            "unregister_title": "ยกเลิกการลงทะเบียน Service Worker",
+            "unregister_message": "คุณต้องการยกเลิกการลงทะเบียน Service Worker นี้หรือไม่?",
+            "main_db_title": "ลบฐานข้อมูลหลักของแอปพลิเคชัน",
+            "idb_title": "ลบฐานข้อมูล IndexedDB",
+            "main_db_message": "คุณต้องการลบฐานข้อมูลหลักของแอปพลิเคชันจริงหรือไม่?",
+            "idb_message": "คุณต้องการลบฐานข้อมูล IndexedDB นี้จริงหรือไม่?",
+            "cache_title": "ลบแคช",
+            "cache_message": "คุณต้องการลบแคชนี้จริงหรือไม่?",
+            "clear_title": "ล้างพื้นที่จัดเก็บ",
+            "clear_message": "คุณต้องการล้างเนื้อหาทั้งหมดของ {type} จริงหรือไม่?",
+            "cookie_title": "ลบคุกกี้",
+            "cookie_message": "คุณต้องการลบคุกกี้นี้จริงหรือไม่?",
+            "unregister_action": "ยกเลิกการลงทะเบียน"
+        },
+        "credentials": {
+            "select_service": "เลือกบริการ"
         }
     },
     "github_auth": {

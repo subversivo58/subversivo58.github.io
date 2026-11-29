@@ -775,6 +775,35 @@
             "reauth_needed": "तुमचे GitHub सत्र कालबाह्य झाले आहे. सुरू ठेवण्यासाठी पुन्हा प्रमाणित करा.",
             "diagnostics_empty": "कोणतेही निदान उपलब्ध नाही.",
             "diagnostics_error": "निदान लोड करताना त्रुटी."
+        },
+        "devtools": {
+            "no_sw": "कोणताही Service Worker नोंदणीकृत नाही.",
+            "no_idb": "कोणताही IndexedDB डेटाबेस सापडला नाही.",
+            "delete_db": "डेटाबेस हटवा",
+            "no_cache": "कोणतीही कॅश सापडली नाही.",
+            "delete_cache": "कॅश हटवा",
+            "no_records": "कोणत्याही नोंदी नाहीत.",
+            "no_cookies": "प्रवेशयोग्य कुकी सापडल्या नाहीत.",
+            "delete_cookie": "कुकी हटवा",
+            "confirm_title": "हटवण्याची पुष्टी करा",
+            "confirm_action": "तुम्हाला खरोखर ही कृती करायची आहे का?",
+            "submit_delete": "हटवा",
+            "unregister_title": "Service Worker ची नोंदणी रद्द करा",
+            "unregister_message": "तुम्हाला हा Service Worker रद्द करायचा आहे का?",
+            "main_db_title": "अॅपचा मुख्य डेटाबेस हटवा",
+            "idb_title": "IndexedDB डेटाबेस हटवा",
+            "main_db_message": "तुम्हाला खरोखर अॅपचा मुख्य डेटाबेस हटवायचा आहे का?",
+            "idb_message": "तुम्हाला खरोखर हा IndexedDB डेटाबेस हटवायचा आहे का?",
+            "cache_title": "कॅश हटवा",
+            "cache_message": "तुम्हाला खरोखर ही कॅश हटवायची आहे का?",
+            "clear_title": "स्टोरेज रिकामे करा",
+            "clear_message": "तुम्हाला खरोखर {type} मधील सर्व सामग्री रिकामी करायची आहे का?",
+            "cookie_title": "कुकी हटवा",
+            "cookie_message": "तुम्हाला खरोखर ही कुकी हटवायची आहे का?",
+            "unregister_action": "नोंदणी रद्द करा"
+        },
+        "credentials": {
+            "select_service": "सेवा निवडा"
         }
     },
     "github_auth": {

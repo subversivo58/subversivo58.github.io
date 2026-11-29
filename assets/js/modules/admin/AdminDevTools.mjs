@@ -48,7 +48,7 @@ const renderServiceWorkers = result => {
     if (!root) return;
 
     if (!result.registrations.length) {
-        root.textContent = "Nenhum Service Worker registrado.";
+        root.textContent = tr("no_sw");
         return;
     }
 
@@ -80,7 +80,7 @@ const renderServiceWorkers = result => {
 
             ${devToolsButton(
                 "unregister-sw",
-                "Desregistrar",
+                tr("unregister_action"),
                 `data-scope="${escHTML(registration.scope)}"`
             )}
         </article>
@@ -98,7 +98,7 @@ const renderIndexedDB = result => {
     if (!root) return;
 
     if (!result.databases.length) {
-        root.textContent = "Nenhum banco IndexedDB encontrado.";
+        root.textContent = tr("no_idb");
         return;
     }
 
@@ -135,14 +135,14 @@ const renderIndexedDB = result => {
 
                 ${devToolsButton(
                     "delete-db",
-                    "Excluir banco",
+                    tr("delete_db"),
                     `data-name="${escHTML(database.name)}" data-app-db="true"`
                 )}
             `
                     : `
                 ${devToolsButton(
                     "delete-db",
-                    "Excluir banco",
+                    tr("delete_db"),
                     `data-name="${escHTML(database.name)}"`
                 )}
             `
@@ -162,7 +162,7 @@ const renderCaches = result => {
     if (!root) return;
 
     if (!result.caches.length) {
-        root.textContent = "Nenhum cache encontrado.";
+        root.textContent = tr("no_cache");
         return;
     }
 
@@ -190,7 +190,7 @@ const renderCaches = result => {
 
             ${devToolsButton(
                 "delete-cache",
-                "Excluir cache",
+                tr("delete_cache"),
                 `data-name="${escHTML(cache.name)}"`
             )}
         </article>
@@ -233,7 +233,7 @@ const renderWebStorage = result => {
                     .join("")}
             `
                     : `
-                <p class="text-muted">Nenhum registro.</p>
+                <p class="text-muted">${tr("no_records")}</p>
             `
             }
 
@@ -259,7 +259,7 @@ const renderCookies = result => {
     if (!root) return;
 
     if (!result.cookies.length) {
-        root.textContent = "Nenhum cookie acessível encontrado.";
+        root.textContent = tr("no_cookies");
         return;
     }
 
@@ -285,7 +285,7 @@ const renderCookies = result => {
 
             ${devToolsButton(
                 "delete-cookie",
-                "Excluir cookie",
+                tr("delete_cookie"),
                 `data-name="${escHTML(cookie.name)}"
                  data-domain="${escHTML(cookie.domain || "")}"
                  data-path="${escHTML(cookie.path || "/")}"`
@@ -304,7 +304,21 @@ const renderCookies = result => {
  * @param {Object} options.devTools - DeveloperTools instance.
  * @return {{ loadDevTools: Function }}
  */
-export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools }) => {
+/**
+ * Translator set by initAdminDevTools. Defaults to returning the key.
+ * @type {Function}
+ */
+let translateKey = key => key;
+
+/**
+ * Returns the translated text of a dev tools message.
+ * @param {string} key - Key under admin_dashboard.devtools, such as "no_sw".
+ * @return {string} The translated text, or the key when it is missing.
+ */
+const tr = key => translateKey(`admin_dashboard.devtools.${key}`) || key;
+
+export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools, translate }) => {
+    if (translate) translateKey = translate;
     if (devToolsRoot) {
         const devToolsServiceWorkers = document.createElement("div");
         devToolsServiceWorkers.className = "col-12 mb-4";
@@ -416,12 +430,12 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools }) =>
 
         if (devToolsConfirmTitle) {
             devToolsConfirmTitle.textContent =
-                operation.title || "Confirmar exclusão";
+                operation.title || tr("confirm_title");
         }
 
         if (devToolsConfirmMessage) {
             devToolsConfirmMessage.textContent =
-                operation.message || "Deseja realmente executar esta ação?";
+                operation.message || tr("confirm_action");
         }
 
         if (devToolsConfirmTarget) {
@@ -441,7 +455,7 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools }) =>
 
         if (devToolsConfirmSubmitButton) {
             devToolsConfirmSubmitButton.textContent =
-                operation.submitLabel || "Excluir";
+                operation.submitLabel || tr("submit_delete");
             devToolsConfirmSubmitButton.disabled = false;
         }
 
@@ -549,10 +563,10 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools }) =>
                     openDevToolsConfirmModal({
                         action,
                         scope,
-                        title: "Desregistrar Service Worker",
-                        message: "Deseja desregistrar este Service Worker?",
+                        title: tr("unregister_title"),
+                        message: tr("unregister_message"),
                         target: scope,
-                        submitLabel: "Desregistrar"
+                        submitLabel: tr("unregister_action")
                     });
                     break;
                 }
@@ -568,13 +582,13 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools }) =>
                         name,
                         isAppDb,
                         title: isAppDb
-                            ? "Excluir banco principal da aplicação"
-                            : "Excluir banco IndexedDB",
+                            ? tr("main_db_title")
+                            : tr("idb_title"),
                         message: isAppDb
-                            ? "Deseja realmente excluir o banco de dados principal da aplicação?"
-                            : "Deseja realmente excluir este banco IndexedDB?",
+                            ? tr("main_db_message")
+                            : tr("idb_message"),
                         target: name,
-                        submitLabel: "Excluir banco"
+                        submitLabel: tr("delete_db")
                     });
                     break;
                 }
@@ -584,10 +598,10 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools }) =>
                     openDevToolsConfirmModal({
                         action,
                         name,
-                        title: "Excluir cache",
-                        message: "Deseja realmente excluir este cache?",
+                        title: tr("cache_title"),
+                        message: tr("cache_message"),
                         target: name,
-                        submitLabel: "Excluir cache"
+                        submitLabel: tr("delete_cache")
                     });
                     break;
                 }
@@ -597,8 +611,8 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools }) =>
                     openDevToolsConfirmModal({
                         action,
                         type,
-                        title: "Limpar armazenamento",
-                        message: `Deseja realmente limpar todo o conteúdo de ${type}?`,
+                        title: tr("clear_title"),
+                        message: tr("clear_message").replace("{type}", type),
                         target: type,
                         submitLabel: "Limpar"
                     });
@@ -615,10 +629,10 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools }) =>
                         name,
                         domain,
                         path,
-                        title: "Excluir cookie",
-                        message: "Deseja realmente excluir este cookie?",
+                        title: tr("cookie_title"),
+                        message: tr("cookie_message"),
                         target: name,
-                        submitLabel: "Excluir cookie"
+                        submitLabel: tr("delete_cookie")
                     });
                     break;
                 }

@@ -775,6 +775,35 @@
             "reauth_needed": "Tu sesión de GitHub ha expirado. Autentícate de nuevo para continuar.",
             "diagnostics_empty": "Ningún diagnóstico disponible.",
             "diagnostics_error": "Error al cargar diagnóstico."
+        },
+        "devtools": {
+            "no_sw": "No hay ningún Service Worker registrado.",
+            "no_idb": "No se encontró ninguna base de datos IndexedDB.",
+            "delete_db": "Eliminar base de datos",
+            "no_cache": "No se encontró ninguna caché.",
+            "delete_cache": "Eliminar caché",
+            "no_records": "No hay registros.",
+            "no_cookies": "No se encontraron cookies accesibles.",
+            "delete_cookie": "Eliminar cookie",
+            "confirm_title": "Confirmar eliminación",
+            "confirm_action": "¿Realmente deseas realizar esta acción?",
+            "submit_delete": "Eliminar",
+            "unregister_title": "Anular registro del Service Worker",
+            "unregister_message": "¿Deseas anular el registro de este Service Worker?",
+            "main_db_title": "Eliminar la base de datos principal de la aplicación",
+            "idb_title": "Eliminar base de datos IndexedDB",
+            "main_db_message": "¿Realmente deseas eliminar la base de datos principal de la aplicación?",
+            "idb_message": "¿Realmente deseas eliminar esta base de datos IndexedDB?",
+            "cache_title": "Eliminar caché",
+            "cache_message": "¿Realmente deseas eliminar esta caché?",
+            "clear_title": "Vaciar almacenamiento",
+            "clear_message": "¿Realmente deseas vaciar todo el contenido de {type}?",
+            "cookie_title": "Eliminar cookie",
+            "cookie_message": "¿Realmente deseas eliminar esta cookie?",
+            "unregister_action": "Anular registro"
+        },
+        "credentials": {
+            "select_service": "Selecciona un servicio"
         }
     },
     "github_auth": {

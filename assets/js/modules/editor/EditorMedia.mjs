@@ -340,7 +340,7 @@ export const insertImages = async (editor, files) => {
             editor.setStatus('images_added')
         }
     } catch (error) {
-        console.error('[WysiwygEditor]: Erro ao guardar imagem:', error)
+        console.error('[WysiwygEditor]: Failed to save image:', error)
         editor.setStatus('image_save_error')
     } finally {
         editor._pendingInserts--
@@ -419,7 +419,7 @@ export const prepareImages = async (editor, rawHtml) => {
 
         if (hash) {
             if (!editor.db) {
-                throw new Error('Banco de dados indisponível para recuperar as imagens.')
+                throw new Error('Database unavailable to retrieve the images.')
             }
 
             const record = await editor.db.read({
@@ -428,7 +428,7 @@ export const prepareImages = async (editor, rawHtml) => {
             })
 
             if (!record || !record.blob) {
-                throw new Error(`A imagem ${hash} não foi encontrada no armazenamento local.`)
+                throw new Error(`Image ${hash} was not found in local storage.`)
             }
 
             const type = record.type || record.blob.type || ''

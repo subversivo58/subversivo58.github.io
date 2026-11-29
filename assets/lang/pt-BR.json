@@ -775,6 +775,35 @@
             "reauth_needed": "Sua sessão do GitHub expirou. Autentique-se novamente para continuar.",
             "diagnostics_empty": "Nenhum diagnóstico disponível.",
             "diagnostics_error": "Erro ao carregar diagnóstico."
+        },
+        "devtools": {
+            "no_sw": "Nenhum Service Worker registrado.",
+            "no_idb": "Nenhum banco IndexedDB encontrado.",
+            "delete_db": "Excluir banco",
+            "no_cache": "Nenhum cache encontrado.",
+            "delete_cache": "Excluir cache",
+            "no_records": "Nenhum registro.",
+            "no_cookies": "Nenhum cookie acessível encontrado.",
+            "delete_cookie": "Excluir cookie",
+            "confirm_title": "Confirmar exclusão",
+            "confirm_action": "Deseja realmente executar esta ação?",
+            "submit_delete": "Excluir",
+            "unregister_title": "Desregistrar Service Worker",
+            "unregister_message": "Deseja desregistrar este Service Worker?",
+            "main_db_title": "Excluir banco principal da aplicação",
+            "idb_title": "Excluir banco IndexedDB",
+            "main_db_message": "Deseja realmente excluir o banco de dados principal da aplicação?",
+            "idb_message": "Deseja realmente excluir este banco IndexedDB?",
+            "cache_title": "Excluir cache",
+            "cache_message": "Deseja realmente excluir este cache?",
+            "clear_title": "Limpar armazenamento",
+            "clear_message": "Deseja realmente limpar todo o conteúdo de {type}?",
+            "cookie_title": "Excluir cookie",
+            "cookie_message": "Deseja realmente excluir este cookie?",
+            "unregister_action": "Desregistrar"
+        },
+        "credentials": {
+            "select_service": "Selecione um serviço"
         }
     },
     "github_auth": {

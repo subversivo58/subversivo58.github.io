@@ -775,6 +775,35 @@
             "reauth_needed": "GitHub 세션이 만료되었습니다. 계속하려면 다시 인증하세요.",
             "diagnostics_empty": "사용 가능한 진단 정보가 없습니다.",
             "diagnostics_error": "진단 정보를 불러오는 중 오류가 발생했습니다."
+        },
+        "devtools": {
+            "no_sw": "등록된 Service Worker가 없습니다.",
+            "no_idb": "IndexedDB 데이터베이스를 찾을 수 없습니다.",
+            "delete_db": "데이터베이스 삭제",
+            "no_cache": "캐시를 찾을 수 없습니다.",
+            "delete_cache": "캐시 삭제",
+            "no_records": "레코드가 없습니다.",
+            "no_cookies": "접근 가능한 쿠키가 없습니다.",
+            "delete_cookie": "쿠키 삭제",
+            "confirm_title": "삭제 확인",
+            "confirm_action": "이 작업을 정말 실행하시겠습니까?",
+            "submit_delete": "삭제",
+            "unregister_title": "Service Worker 등록 해제",
+            "unregister_message": "이 Service Worker의 등록을 해제하시겠습니까?",
+            "main_db_title": "애플리케이션 기본 데이터베이스 삭제",
+            "idb_title": "IndexedDB 데이터베이스 삭제",
+            "main_db_message": "애플리케이션 기본 데이터베이스를 정말 삭제하시겠습니까?",
+            "idb_message": "이 IndexedDB 데이터베이스를 정말 삭제하시겠습니까?",
+            "cache_title": "캐시 삭제",
+            "cache_message": "이 캐시를 정말 삭제하시겠습니까?",
+            "clear_title": "저장소 비우기",
+            "clear_message": "{type}의 모든 내용을 정말 비우시겠습니까?",
+            "cookie_title": "쿠키 삭제",
+            "cookie_message": "이 쿠키를 정말 삭제하시겠습니까?",
+            "unregister_action": "등록 해제"
+        },
+        "credentials": {
+            "select_service": "서비스 선택"
         }
     },
     "github_auth": {

@@ -775,6 +775,35 @@
             "reauth_needed": "GitHub oturumunuzun süresi doldu. Devam etmek için yeniden kimlik doğrulaması yapın.",
             "diagnostics_empty": "Kullanılabilir tanılama yok.",
             "diagnostics_error": "Tanılama yüklenirken hata oluştu."
+        },
+        "devtools": {
+            "no_sw": "Kayıtlı bir Service Worker yok.",
+            "no_idb": "IndexedDB veritabanı bulunamadı.",
+            "delete_db": "Veritabanını sil",
+            "no_cache": "Önbellek bulunamadı.",
+            "delete_cache": "Önbelleği sil",
+            "no_records": "Kayıt yok.",
+            "no_cookies": "Erişilebilir çerez bulunamadı.",
+            "delete_cookie": "Çerezi sil",
+            "confirm_title": "Silmeyi onayla",
+            "confirm_action": "Bu işlemi gerçekten yapmak istiyor musunuz?",
+            "submit_delete": "Sil",
+            "unregister_title": "Service Worker kaydını kaldır",
+            "unregister_message": "Bu Service Worker kaydını kaldırmak istiyor musunuz?",
+            "main_db_title": "Uygulamanın ana veritabanını sil",
+            "idb_title": "IndexedDB veritabanını sil",
+            "main_db_message": "Uygulamanın ana veritabanını gerçekten silmek istiyor musunuz?",
+            "idb_message": "Bu IndexedDB veritabanını gerçekten silmek istiyor musunuz?",
+            "cache_title": "Önbelleği sil",
+            "cache_message": "Bu önbelleği gerçekten silmek istiyor musunuz?",
+            "clear_title": "Depolamayı temizle",
+            "clear_message": "{type} içindeki tüm içeriği gerçekten temizlemek istiyor musunuz?",
+            "cookie_title": "Çerezi sil",
+            "cookie_message": "Bu çerezi gerçekten silmek istiyor musunuz?",
+            "unregister_action": "Kaydı kaldır"
+        },
+        "credentials": {
+            "select_service": "Bir hizmet seçin"
         }
     },
     "github_auth": {

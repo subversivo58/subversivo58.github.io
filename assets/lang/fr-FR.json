@@ -775,6 +775,35 @@
             "reauth_needed": "Votre session GitHub a expiré. Authentifiez-vous à nouveau pour continuer.",
             "diagnostics_empty": "Aucun diagnostic disponible.",
             "diagnostics_error": "Erreur lors du chargement des diagnostics."
+        },
+        "devtools": {
+            "no_sw": "Aucun Service Worker enregistré.",
+            "no_idb": "Aucune base IndexedDB trouvée.",
+            "delete_db": "Supprimer la base",
+            "no_cache": "Aucun cache trouvé.",
+            "delete_cache": "Supprimer le cache",
+            "no_records": "Aucun enregistrement.",
+            "no_cookies": "Aucun cookie accessible trouvé.",
+            "delete_cookie": "Supprimer le cookie",
+            "confirm_title": "Confirmer la suppression",
+            "confirm_action": "Voulez-vous vraiment effectuer cette action ?",
+            "submit_delete": "Supprimer",
+            "unregister_title": "Désenregistrer le Service Worker",
+            "unregister_message": "Voulez-vous désenregistrer ce Service Worker ?",
+            "main_db_title": "Supprimer la base principale de l'application",
+            "idb_title": "Supprimer la base IndexedDB",
+            "main_db_message": "Voulez-vous vraiment supprimer la base principale de l'application ?",
+            "idb_message": "Voulez-vous vraiment supprimer cette base IndexedDB ?",
+            "cache_title": "Supprimer le cache",
+            "cache_message": "Voulez-vous vraiment supprimer ce cache ?",
+            "clear_title": "Vider le stockage",
+            "clear_message": "Voulez-vous vraiment vider tout le contenu de {type} ?",
+            "cookie_title": "Supprimer le cookie",
+            "cookie_message": "Voulez-vous vraiment supprimer ce cookie ?",
+            "unregister_action": "Désenregistrer"
+        },
+        "credentials": {
+            "select_service": "Sélectionnez un service"
         }
     },
     "github_auth": {

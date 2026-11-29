@@ -181,7 +181,7 @@ async function syncRecordRoute(settings, routeName) {
             cache: "no-store"
         });
     } catch (error) {
-        console.error(`[SW] Falha de rede ao sincronizar ${routeName}:`, error);
+        console.error(`[SW] Network failure while syncing ${routeName}:`, error);
         return;
     }
 
@@ -354,7 +354,7 @@ async function syncAnalytics(settings) {
             cache: "no-store"
         });
     } catch (error) {
-        console.error("[SW] Falha de rede ao sincronizar analytics:", error);
+        console.error("[SW] Network failure while syncing analytics:", error);
         return;
     }
 

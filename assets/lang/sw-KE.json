@@ -775,6 +775,35 @@
             "reauth_needed": "Kipindi chako cha GitHub kimeisha muda. Thibitisha tena ili kuendelea.",
             "diagnostics_empty": "Hakuna uchunguzi unaopatikana.",
             "diagnostics_error": "Hitilafu wakati wa kupakia uchunguzi."
+        },
+        "devtools": {
+            "no_sw": "Hakuna Service Worker iliyosajiliwa.",
+            "no_idb": "Hakuna hifadhidata ya IndexedDB iliyopatikana.",
+            "delete_db": "Futa hifadhidata",
+            "no_cache": "Hakuna kache iliyopatikana.",
+            "delete_cache": "Futa kache",
+            "no_records": "Hakuna rekodi.",
+            "no_cookies": "Hakuna vidakuzi vinavyoweza kufikiwa.",
+            "delete_cookie": "Futa kidakuzi",
+            "confirm_title": "Thibitisha kufuta",
+            "confirm_action": "Je, una uhakika unataka kutekeleza kitendo hiki?",
+            "submit_delete": "Futa",
+            "unregister_title": "Ondoa usajili wa Service Worker",
+            "unregister_message": "Je, unataka kuondoa usajili wa Service Worker hii?",
+            "main_db_title": "Futa hifadhidata kuu ya programu",
+            "idb_title": "Futa hifadhidata ya IndexedDB",
+            "main_db_message": "Je, una uhakika unataka kufuta hifadhidata kuu ya programu?",
+            "idb_message": "Je, una uhakika unataka kufuta hifadhidata hii ya IndexedDB?",
+            "cache_title": "Futa kache",
+            "cache_message": "Je, una uhakika unataka kufuta kache hii?",
+            "clear_title": "Safisha hifadhi",
+            "clear_message": "Je, una uhakika unataka kufuta maudhui yote ya {type}?",
+            "cookie_title": "Futa kidakuzi",
+            "cookie_message": "Je, una uhakika unataka kufuta kidakuzi hiki?",
+            "unregister_action": "Ondoa usajili"
+        },
+        "credentials": {
+            "select_service": "Chagua huduma"
         }
     },
     "github_auth": {

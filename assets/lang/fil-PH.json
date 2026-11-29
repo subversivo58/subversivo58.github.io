@@ -775,6 +775,35 @@
             "reauth_needed": "Nag-expire na ang iyong sesyon sa GitHub. Magpatotoo muli upang magpatuloy.",
             "diagnostics_empty": "Walang available na diagnostics.",
             "diagnostics_error": "Error sa pag-load ng diagnostics."
+        },
+        "devtools": {
+            "no_sw": "Walang nakarehistrong Service Worker.",
+            "no_idb": "Walang nakitang IndexedDB database.",
+            "delete_db": "Burahin ang database",
+            "no_cache": "Walang nakitang cache.",
+            "delete_cache": "Burahin ang cache",
+            "no_records": "Walang rekord.",
+            "no_cookies": "Walang nakitang accessible na cookie.",
+            "delete_cookie": "Burahin ang cookie",
+            "confirm_title": "Kumpirmahin ang pagbura",
+            "confirm_action": "Sigurado ka bang gusto mong gawin ang aksyong ito?",
+            "submit_delete": "Burahin",
+            "unregister_title": "I-unregister ang Service Worker",
+            "unregister_message": "Gusto mo bang i-unregister ang Service Worker na ito?",
+            "main_db_title": "Burahin ang pangunahing database ng aplikasyon",
+            "idb_title": "Burahin ang IndexedDB database",
+            "main_db_message": "Sigurado ka bang gusto mong burahin ang pangunahing database ng aplikasyon?",
+            "idb_message": "Sigurado ka bang gusto mong burahin ang IndexedDB database na ito?",
+            "cache_title": "Burahin ang cache",
+            "cache_message": "Sigurado ka bang gusto mong burahin ang cache na ito?",
+            "clear_title": "Linisin ang storage",
+            "clear_message": "Sigurado ka bang gusto mong linisin ang lahat ng laman ng {type}?",
+            "cookie_title": "Burahin ang cookie",
+            "cookie_message": "Sigurado ka bang gusto mong burahin ang cookie na ito?",
+            "unregister_action": "I-unregister"
+        },
+        "credentials": {
+            "select_service": "Pumili ng serbisyo"
         }
     },
     "github_auth": {

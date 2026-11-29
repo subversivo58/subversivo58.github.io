@@ -775,6 +775,35 @@
             "reauth_needed": "La tua sessione GitHub è scaduta. Autenticati nuovamente per continuare.",
             "diagnostics_empty": "Nessuna diagnostica disponibile.",
             "diagnostics_error": "Errore durante il caricamento della diagnostica."
+        },
+        "devtools": {
+            "no_sw": "Nessun Service Worker registrato.",
+            "no_idb": "Nessun database IndexedDB trovato.",
+            "delete_db": "Elimina database",
+            "no_cache": "Nessuna cache trovata.",
+            "delete_cache": "Elimina cache",
+            "no_records": "Nessun record.",
+            "no_cookies": "Nessun cookie accessibile trovato.",
+            "delete_cookie": "Elimina cookie",
+            "confirm_title": "Conferma eliminazione",
+            "confirm_action": "Vuoi davvero eseguire questa operazione?",
+            "submit_delete": "Elimina",
+            "unregister_title": "Annulla registrazione del Service Worker",
+            "unregister_message": "Vuoi annullare la registrazione di questo Service Worker?",
+            "main_db_title": "Elimina il database principale dell'applicazione",
+            "idb_title": "Elimina database IndexedDB",
+            "main_db_message": "Vuoi davvero eliminare il database principale dell'applicazione?",
+            "idb_message": "Vuoi davvero eliminare questo database IndexedDB?",
+            "cache_title": "Elimina cache",
+            "cache_message": "Vuoi davvero eliminare questa cache?",
+            "clear_title": "Svuota archiviazione",
+            "clear_message": "Vuoi davvero svuotare tutto il contenuto di {type}?",
+            "cookie_title": "Elimina cookie",
+            "cookie_message": "Vuoi davvero eliminare questo cookie?",
+            "unregister_action": "Annulla registrazione"
+        },
+        "credentials": {
+            "select_service": "Seleziona un servizio"
         }
     },
     "github_auth": {

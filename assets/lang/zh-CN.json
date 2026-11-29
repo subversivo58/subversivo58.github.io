@@ -775,6 +775,35 @@
             "reauth_needed": "您的 GitHub 会话已过期。请重新认证以继续。",
             "diagnostics_empty": "无可用诊断信息。",
             "diagnostics_error": "加载诊断信息时出错。"
+        },
+        "devtools": {
+            "no_sw": "没有已注册的 Service Worker。",
+            "no_idb": "未找到 IndexedDB 数据库。",
+            "delete_db": "删除数据库",
+            "no_cache": "未找到缓存。",
+            "delete_cache": "删除缓存",
+            "no_records": "没有记录。",
+            "no_cookies": "未找到可访问的 Cookie。",
+            "delete_cookie": "删除 Cookie",
+            "confirm_title": "确认删除",
+            "confirm_action": "确定要执行此操作吗？",
+            "submit_delete": "删除",
+            "unregister_title": "注销 Service Worker",
+            "unregister_message": "确定要注销此 Service Worker 吗？",
+            "main_db_title": "删除应用的主数据库",
+            "idb_title": "删除 IndexedDB 数据库",
+            "main_db_message": "确定要删除应用的主数据库吗？",
+            "idb_message": "确定要删除此 IndexedDB 数据库吗？",
+            "cache_title": "删除缓存",
+            "cache_message": "确定要删除此缓存吗？",
+            "clear_title": "清空存储",
+            "clear_message": "确定要清空 {type} 的全部内容吗？",
+            "cookie_title": "删除 Cookie",
+            "cookie_message": "确定要删除此 Cookie 吗？",
+            "unregister_action": "注销"
+        },
+        "credentials": {
+            "select_service": "选择服务"
         }
     },
     "github_auth": {

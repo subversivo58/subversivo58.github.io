@@ -775,6 +775,35 @@
             "reauth_needed": "GitHubセッションの有効期限が切れました。続行するには再認証してください。",
             "diagnostics_empty": "利用可能な診断情報はありません。",
             "diagnostics_error": "診断情報の読み込みエラー。"
+        },
+        "devtools": {
+            "no_sw": "登録済みの Service Worker はありません。",
+            "no_idb": "IndexedDB データベースが見つかりません。",
+            "delete_db": "データベースを削除",
+            "no_cache": "キャッシュが見つかりません。",
+            "delete_cache": "キャッシュを削除",
+            "no_records": "レコードはありません。",
+            "no_cookies": "アクセス可能な Cookie が見つかりません。",
+            "delete_cookie": "Cookie を削除",
+            "confirm_title": "削除の確認",
+            "confirm_action": "この操作を実行してもよろしいですか？",
+            "submit_delete": "削除",
+            "unregister_title": "Service Worker の登録解除",
+            "unregister_message": "この Service Worker の登録を解除しますか？",
+            "main_db_title": "アプリケーションのメインデータベースを削除",
+            "idb_title": "IndexedDB データベースを削除",
+            "main_db_message": "アプリケーションのメインデータベースを本当に削除しますか？",
+            "idb_message": "この IndexedDB データベースを本当に削除しますか？",
+            "cache_title": "キャッシュを削除",
+            "cache_message": "このキャッシュを本当に削除しますか？",
+            "clear_title": "ストレージを消去",
+            "clear_message": "{type} の内容をすべて消去してもよろしいですか？",
+            "cookie_title": "Cookie を削除",
+            "cookie_message": "この Cookie を本当に削除しますか？",
+            "unregister_action": "登録解除"
+        },
+        "credentials": {
+            "select_service": "サービスを選択"
         }
     },
     "github_auth": {

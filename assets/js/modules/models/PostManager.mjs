@@ -245,7 +245,7 @@ export default class PostManager {
         })
 
         if (!response.ok) {
-            throw new Error(`Não foi possível carregar /${this.templatePath}: ${response.status}`)
+            throw new Error(`Could not load /${this.templatePath}: ${response.status}`)
         }
 
         this.templateCache = await response.text()
@@ -290,7 +290,7 @@ export default class PostManager {
         const highlightedContent = this.highlightPostContent(content)
 
         const updatedHtml = lastModified && timestamp && lastModified !== timestamp
-            ? `<div class="blog-post-updated" data-post-updated="${esc(modifiedIso)}">Atualizado em ${esc(formatDate(lastModified, targetLocale))}</div>`
+            ? `<div class="blog-post-updated" data-post-updated="${esc(modifiedIso)}"></div>`
             : ''
 
         const cleanTags = this.normalizeTags(tags)
@@ -338,12 +338,12 @@ export default class PostManager {
 
             const response = await fetch(settingsURL, { cache: 'no-store' })
             if (!response.ok) {
-                throw new Error(`Não foi possível carregar /${this.settingsPath}: ${response.status}`)
+                throw new Error(`Could not load /${this.settingsPath}: ${response.status}`)
             }
 
             const settings = await response.json()
             if (!settings.articles || !Array.isArray(settings.articles.storage)) {
-                throw new Error('A estrutura articles.storage não foi encontrada ou não é um array.')
+                throw new Error('The articles.storage structure was not found or is not an array.')
             }
 
             return settings
