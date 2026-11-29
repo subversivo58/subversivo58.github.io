@@ -7,27 +7,16 @@
  * @copyright Copyright (c) 2010-2026 Lauro Moraes - [https://github.com/subversivo58]
  * @version 0.1.0 [development stage]
  */
+import {
+  bytesToBase64Url,
+  base64UrlToBytes
+} from '../helpers/Base64.mjs';
+
 const DEFAULT_TTL = 2419200;
 const DEFAULT_EXPIRATION_SECONDS = 12 * 60 * 60;
 const MAX_EXPIRATION_SECONDS = 24 * 60 * 60;
 
 // ---------- helpers ----------
-
-function b64uToBytes(b64u) {
-  const pad = '='.repeat((4 - (b64u.length % 4)) % 4);
-  const b64 = (b64u + pad).replace(/-/g, '+').replace(/_/g, '/');
-  const raw = atob(b64);
-  const out = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-  return out;
-}
-
-function bytesToB64u(bytes) {
-  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  let s = '';
-  for (let i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]);
-  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
 
 function concatBytes(...arrays) {
   const total = arrays.reduce((n, a) => n + a.length, 0);
@@ -60,7 +49,7 @@ export async function generateVAPIDKeys() {
   );
   const raw = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
   const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
-  return { publicKey: bytesToB64u(raw), privateKey: jwk.d };
+  return { publicKey: bytesToBase64Url(raw), privateKey: jwk.d };
 }
 
 /**
@@ -97,8 +86,8 @@ async function buildVapidJwt(audience, subject, publicKeyB64u, privateKeyB64u, e
   if (!subject || typeof subject !== 'string') throw new Error('No subject set.');
   if (!publicKeyB64u || typeof publicKeyB64u !== 'string') throw new Error('No publicKey.');
   if (!privateKeyB64u || typeof privateKeyB64u !== 'string') throw new Error('No privateKey.');
-  if (b64uToBytes(publicKeyB64u).length !== 65) throw new Error('publicKey must be 65 bytes.');
-  if (b64uToBytes(privateKeyB64u).length !== 32) throw new Error('privateKey must be 32 bytes.');
+  if (base64UrlToBytes(publicKeyB64u).length !== 65) throw new Error('publicKey must be 65 bytes.');
+  if (base64UrlToBytes(privateKeyB64u).length !== 32) throw new Error('privateKey must be 32 bytes.');
 
   if (expiration == null) {
     expiration = Math.floor(Date.now() / 1000) + DEFAULT_EXPIRATION_SECONDS;
@@ -111,14 +100,14 @@ async function buildVapidJwt(audience, subject, publicKeyB64u, privateKeyB64u, e
 
   const header = { typ: 'JWT', alg: 'ES256' };
   const payload = { aud: audience, exp: expiration, sub: subject };
-  const signingInput = bytesToB64u(utf8(JSON.stringify(header))) + '.' +
-                       bytesToB64u(utf8(JSON.stringify(payload)));
+  const signingInput = bytesToBase64Url(utf8(JSON.stringify(header))) + '.' +
+                       bytesToBase64Url(utf8(JSON.stringify(payload)));
 
   const key = await importVapidPrivateKey(privateKeyB64u);
   const sig = new Uint8Array(await crypto.subtle.sign(
     { name: 'ECDSA', hash: 'SHA-256' }, key, utf8(signingInput)
   ));
-  return signingInput + '.' + bytesToB64u(sig);
+  return signingInput + '.' + bytesToBase64Url(sig);
 }
 
 function audienceFromEndpoint(endpoint) {
@@ -159,9 +148,9 @@ async function encryptPayload(subscription, payloadString) {
     throw new Error('subscription.keys.p256dh and .auth required.');
   }
 
-  const uaPublic = b64uToBytes(subscription.keys.p256dh);
+  const uaPublic = base64UrlToBytes(subscription.keys.p256dh);
   if (uaPublic.length !== 65) throw new Error('p256dh must be 65 bytes.');
-  const authSecret = b64uToBytes(subscription.keys.auth);
+  const authSecret = base64UrlToBytes(subscription.keys.auth);
   if (authSecret.length < 16) throw new Error('auth must be >= 16 bytes.');
 
   const asKeyPair = await crypto.subtle.generateKey(
@@ -252,8 +241,8 @@ export class WebPush {
     if (!subject || typeof subject !== 'string') throw new Error('subject must be string.');
     if (!publicKey || typeof publicKey !== 'string') throw new Error('publicKey must be string.');
     if (!privateKey || typeof privateKey !== 'string') throw new Error('privateKey must be string.');
-    if (b64uToBytes(publicKey).length !== 65) throw new Error('publicKey must be 65 bytes.');
-    if (b64uToBytes(privateKey).length !== 32) throw new Error('privateKey must be 32 bytes.');
+    if (base64UrlToBytes(publicKey).length !== 65) throw new Error('publicKey must be 65 bytes.');
+    if (base64UrlToBytes(privateKey).length !== 32) throw new Error('privateKey must be 32 bytes.');
     this._vapidDetails = { subject, publicKey, privateKey };
   }
 

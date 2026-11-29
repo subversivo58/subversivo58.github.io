@@ -194,7 +194,9 @@
             "admin": "Admin",
             "share": "Share",
             "theme_light": "Light theme",
-            "theme_dark": "Dark theme"
+            "theme_dark": "Dark theme",
+            "offline": "Offline",
+            "install_app": "Install app"
         },
         "version": "Version",
         "notes_form": {
@@ -272,7 +274,15 @@
             "title": "Save for offline use",
             "yes": "Yes, save!",
             "no": "No, cancel",
-            "about": "About offline features?"
+            "about": "About offline features?",
+            "log": {
+                "already": "Offline copy already installed.",
+                "start": "Starting offline installation...",
+                "total": "Files to store",
+                "done": "Installation complete",
+                "error": "Installation failed",
+                "rollback": "Partial copy removed. Try again."
+            }
         },
         "auth": {
             "title": "Sign in and authorize",

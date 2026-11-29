@@ -6,33 +6,11 @@
  * @version 0.1.0 [development stage]
  */
 import _, {
-    IsWebBrowserContext,
-    IsWebWorkerContext,
     IsServiceWorkerContext,
-    noop, dc, wd, nv, sw, ua, ls, ss, ot, dt, ts,
-    // PHP time() approach
-    time,
-    // protocol
-    uri,
-    // root (domain)
-    BaseRoot,
-    // XMLHttpRequest
-    XHR,
-    // FormData
-    FD,
-    // global get APIS...
-    indexedDB,
-    IDBTransaction,
-    IDBKeyRange,
-    URL,
-    Geolocation,
-    RegLogout,
-    Notifics,
-    Fetch,
-    Storage,
-    Worker,
-    ServiceWorker,
-    Promise
+    IsWebBrowserContext,
+    dc,
+    wd,
+    BaseRoot
 } from '../helpers/Exporter.mjs'
 
 
@@ -220,7 +198,7 @@ const SoundPlay = sourceURL => {
     // @see https://caniuse.com/#search=web%20audio
     const context = new AudioContext()
     // .ogg like Chrome and FireFox
-    Fetch(sourceURL).then(response => response.arrayBuffer()).then(arrayBuffer => context.decodeAudioData(arrayBuffer)).then(audioBuffer => {
+    fetch(sourceURL).then(response => response.arrayBuffer()).then(arrayBuffer => context.decodeAudioData(arrayBuffer)).then(audioBuffer => {
         const source = context.createBufferSource()
         source.buffer = audioBuffer
         source.connect(context.destination)

@@ -194,7 +194,9 @@
             "admin": "Administrasi",
             "share": "Bagikan",
             "theme_light": "Tema terang",
-            "theme_dark": "Tema gelap"
+            "theme_dark": "Tema gelap",
+            "offline": "Offline",
+            "install_app": "Instal aplikasi"
         },
         "version": "Versi",
         "notes_form": {
@@ -272,7 +274,15 @@
             "title": "Simpan untuk penggunaan offline",
             "yes": "Ya, simpan!",
             "no": "Tidak, batalkan",
-            "about": "Tentang fitur offline?"
+            "about": "Tentang fitur offline?",
+            "log": {
+                "already": "Salinan offline sudah terpasang.",
+                "start": "Memulai instalasi offline...",
+                "total": "File yang akan disimpan",
+                "done": "Instalasi selesai",
+                "error": "Instalasi gagal",
+                "rollback": "Salinan parsial dihapus. Coba lagi."
+            }
         },
         "auth": {
             "title": "Masuk dan otorisasi",

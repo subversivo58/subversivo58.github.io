@@ -5,35 +5,6 @@
  * @copyright Copyright (c) 2010-2026 Lauro Moraes - [https://github.com/subversivo58]
  * @version 0.1.0 [development stage]
  */
-import _, {
-    IsWebBrowserContext,
-    IsWebWorkerContext,
-    IsServiceWorkerContext,
-    noop, dc, wd, nv, sw, ua, ls, ss, ot, dt, ts,
-    // PHP time() approach
-    time,
-    // protocol
-    uri,
-    // root (domain)
-    BaseRoot,
-    // XMLHttpRequest
-    XHR,
-    // FormData
-    FD,
-    // global get APIS...
-    indexedDB,
-    IDBTransaction,
-    IDBKeyRange,
-    URL,
-    Geolocation,
-    RegLogout,
-    Notifics,
-    Fetch,
-    Storage,
-    Worker,
-    ServiceWorker,
-    Promise
-} from '../helpers/Exporter.mjs'
 import PolicyHandler from './PolicyHandler.mjs'
 
 

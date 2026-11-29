@@ -5,43 +5,7 @@
  * @copyright Copyright (c) 2010-2026 Lauro Moraes - [https://github.com/subversivo58]
  * @version 0.1.0 [development stage]
  */
-import _, {
-    IsWebBrowserContext,
-    IsWebWorkerContext,
-    IsServiceWorkerContext,
-    noop,
-    dc,
-    wd,
-    nv,
-    sw,
-    ua,
-    ls,
-    ss,
-    ot,
-    dt,
-    ts,
-    // PHP time() approach
-    time,
-    // protocol
-    uri,
-    // XMLHttpRequest
-    XHR,
-    // FormData
-    FD,
-    // global get APIS...
-    indexedDB,
-    IDBTransaction,
-    IDBKeyRange,
-    URL,
-    Geolocation,
-    RegLogout,
-    Notifics,
-    Fetch,
-    Storage,
-    Worker,
-    ServiceWorker,
-    Promise
-} from "../helpers/Exporter.mjs";
+import _, { dc } from "../helpers/Exporter.mjs";
 
 import IlibJS from "../lib/IlibJS.mjs";
 
@@ -157,7 +121,7 @@ const RenderTemplate = (cfg, replace, i18n, analytics = null) => {
      * @return {Promise<string>}
      */
     let fetchResource = (url, i) => {
-        return Fetch(url)
+        return fetch(url)
             .then(response => {
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}`);
@@ -274,12 +238,18 @@ export default class Templates {
               };
         this.iLib = iLib && iLib instanceof IlibJS ? iLib : new IlibJS("i18n");
         this.analytics = analytics || null;
+        this._importPromise = null;
     }
 
     /**
-     *
+     * Imports and injects matching route templates once per Templates instance.
+     * @return {Promise<Array>} Resolves when all matching templates and components are initialized.
      */
     get import() {
+        if (this._importPromise) {
+            return this._importPromise;
+        }
+
         const route = PathName(true);
 
         const currentRoute =
@@ -303,10 +273,11 @@ export default class Templates {
             }
         });
 
-        // permite aguardar: await TemplatesReady.import
-        return Promise.all(jobs).then(results => {
+        this._importPromise = Promise.all(jobs).then(results => {
             initPendingComponents(this.analytics);
             return results;
         });
+
+        return this._importPromise;
     }
 }

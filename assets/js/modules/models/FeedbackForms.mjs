@@ -1,0 +1,184 @@
+/**
+ * @file FeedbackForms.mjs
+ * @description Handles drawer feedback rating, validation, reset and form submission states.
+ * @license The MIT License (MIT) - [https://github.com/subversivo58/subversivo58.github.io/blob/master/LICENSE]
+ * @copyright Copyright (c) 2010-2026 Lauro Moraes - [https://github.com/subversivo58]
+ * @version 0.1.0 [development stage]
+ */
+"use strict";
+
+import { dc } from "../helpers/Exporter.mjs";
+
+const FORM_STATUS = {
+    "bugs-report-form": {
+        ok: "drawer.bug_report.sent",
+        fail: "drawer.bug_report.failed"
+    },
+    "feedback-form": {
+        ok: "drawer.feedback.notific.success.message",
+        fail: "drawer.feedback.notific.error.message"
+    },
+    "fats-notes-form": {
+        ok: "drawer.notes_form.sent",
+        fail: "drawer.notes_form.failed"
+    }
+};
+
+/**
+ * Paints the feedback stars up to the given value.
+ * @param {number} value
+ */
+const paintRating = value => {
+    dc.querySelectorAll("#drawer-feedback-block .star-rating").forEach(star => {
+        star.textContent = Number(star.dataset.starValue) <= value ? "★" : "☆";
+    });
+};
+
+/**
+ * Sets the value of the feedback rating field. A falsy value clears it.
+ * @param {number|null} value
+ */
+const setRating = value => {
+    const input = dc.getElementById("feedback-rating");
+    if (!input) return;
+
+    if (value) {
+        input.value = String(value);
+        input.disabled = false;
+    } else {
+        input.value = "";
+        input.disabled = true;
+    }
+
+    paintRating(value || 0);
+};
+
+/**
+ * Registers delegated listeners for drawer feedback rating stars, reset, and submission.
+ * @param {Object} options
+ * @param {Object} options.i18n - Translator instance providing transcript().
+ */
+export const initFeedbackForms = ({ i18n }) => {
+    dc.addEventListener("click", event => {
+        const star = event.target.closest("#drawer-feedback-block .star-rating");
+        if (!star) return;
+
+        const value = Number(star.dataset.starValue);
+        const input = dc.getElementById("feedback-rating");
+        const current = input && !input.disabled ? Number(input.value) : 0;
+
+        setRating(current === value ? 0 : value);
+    });
+
+    dc.addEventListener("reset", event => {
+        if (event.target && event.target.id === "feedback-form") {
+            setRating(0);
+        }
+    });
+
+    dc.addEventListener("submit", async event => {
+        const form = event.target;
+        const keys = FORM_STATUS[form?.id];
+
+        if (!keys) return;
+
+        event.preventDefault();
+
+        const status = dc.getElementById(`${form.id}-status`);
+
+        /**
+         * Shows a translated status message with a CSS class.
+         * @param {string} key - i18n key of the message.
+         * @param {string} cls - CSS class to apply.
+         */
+        const showStatus = (key, cls) => {
+            if (!status) return;
+            status.className = `small mt-2 mb-0 i18n ${cls}`;
+            status.setAttribute("data-i18n-html", key);
+            status.removeAttribute("translated");
+            status.hidden = false;
+            i18n.transcript();
+        };
+
+        if (
+            form.id === "feedback-form" ||
+            form.id === "bugs-report-form"
+        ) {
+            const messageField = form.elements.namedItem("message");
+            const message = messageField?.value.trim() || "";
+
+            if (form.id === "feedback-form") {
+                const ratingField = form.elements.namedItem("rating");
+                const rating = Number(ratingField?.value);
+
+                if (
+                    !Number.isInteger(rating) ||
+                    rating < 1 ||
+                    rating > 5
+                ) {
+                    messageField.setCustomValidity(
+                        "Selecione uma avaliação de 1 a 5 estrelas."
+                    );
+                    messageField.reportValidity();
+                    messageField.setCustomValidity("");
+                    return;
+                }
+
+                if (message.length < 1 || message.length > 500) {
+                    messageField.setCustomValidity(
+                        "A mensagem deve conter entre 1 e 500 caracteres."
+                    );
+                    messageField.reportValidity();
+                    messageField.setCustomValidity("");
+                    return;
+                }
+            }
+
+            if (form.id === "bugs-report-form") {
+                const typeField = form.elements.namedItem("type");
+                const allowedTypes = [
+                    "custom",
+                    "css",
+                    "javascript",
+                    "language",
+                    "plugin",
+                    "server"
+                ];
+
+                if (!allowedTypes.includes(typeField?.value)) {
+                    typeField?.setCustomValidity(
+                        "Selecione um tipo de erro válido."
+                    );
+                    typeField?.reportValidity();
+                    typeField?.setCustomValidity("");
+                    return;
+                }
+
+                if (message.length < 1 || message.length > 280) {
+                    messageField.setCustomValidity(
+                        "A descrição deve conter entre 1 e 280 caracteres."
+                    );
+                    messageField.reportValidity();
+                    messageField.setCustomValidity("");
+                    return;
+                }
+            }
+        }
+
+        try {
+            const response = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form)
+            });
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            form.reset();
+            if (form.id === "feedback-form") setRating(0);
+            showStatus(keys.ok, "text-success");
+        } catch (error) {
+            console.error("[FORM]:", error);
+            showStatus(keys.fail, "text-danger");
+        }
+    });
+};

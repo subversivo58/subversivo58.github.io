@@ -194,7 +194,9 @@
             "admin": "管理",
             "share": "分享",
             "theme_light": "浅色主题",
-            "theme_dark": "深色主题"
+            "theme_dark": "深色主题",
+            "offline": "Offline",
+            "install_app": "安装应用"
         },
         "version": "版本",
         "notes_form": {
@@ -272,7 +274,15 @@
             "title": "保存以供离线使用",
             "yes": "是，保存！",
             "no": "不，取消",
-            "about": "关于离线功能？"
+            "about": "关于离线功能？",
+            "log": {
+                "already": "离线副本已安装。",
+                "start": "正在开始离线安装...",
+                "total": "待保存的文件",
+                "done": "安装完成",
+                "error": "安装失败",
+                "rollback": "已删除部分副本，请重试。"
+            }
         },
         "auth": {
             "title": "登录并授权",

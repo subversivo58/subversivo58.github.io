@@ -7,6 +7,13 @@
  */
 'use strict'
 
+import {
+    getPostTimestamp,
+    formatDate,
+    formatISODate
+} from '../helpers/DateFormat.mjs'
+import PolicyHandler from './PolicyHandler.mjs'
+
 
 /**
  * Escapes the characters &, <, > and " in a string.
@@ -18,45 +25,6 @@ const esc = text => String(text).replace(
     char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char])
 )
 
-/**
- * Returns the publication time of a post in milliseconds.
- * @param {Object} post
- * @return {number} 0 when the post has no valid timestamp.
- * @description Values below 1e12 are treated as seconds.
- */
-const getTimestamp = post => {
-    const timestamp = Number(post.timestamp)
-    if (Number.isFinite(timestamp) && timestamp > 0) {
-        return timestamp > 1e12 ? timestamp : timestamp * 1000
-    }
-    const legacyDate = Number(post.date)
-    return Number.isFinite(legacyDate) && legacyDate > 0 ? legacyDate * 1000 : NaN
-}
-
-/**
- * Formats a timestamp as a localized date.
- * @param {number} timestamp
- * @param {string} locale
- * @return {string} Empty string when the timestamp is invalid.
- */
-const formatDate = (timestamp, locale) => {
-    const date = new Date(timestamp)
-    return Number.isNaN(date.getTime())
-        ? ''
-        : date.toLocaleDateString(locale, { dateStyle: 'medium' })
-}
-
-/**
- * Returns a timestamp in ISO format.
- * @param {number} timestamp
- * @return {string} Empty string when the timestamp is invalid.
- */
-const isoDate = timestamp => {
-    const date = new Date(timestamp)
-    return Number.isNaN(date.getTime())
-        ? ''
-        : date.toISOString().slice(0, 10)
-}
 
 /**
  * Returns the reading time of a post, in minutes.
@@ -86,7 +54,7 @@ const fill = (text, vars) => text.replace(
  * @return {Object[]}
  */
 const latest = (settings, limit) => [...settings.articles.storage]
-    .sort((a, b) => getTimestamp(b) - getTimestamp(a))
+    .sort((a, b) => getPostTimestamp(b) - getPostTimestamp(a))
     .slice(0, limit)
 
 /**
@@ -129,7 +97,7 @@ const INTERVAL = 6000
 export function renderFooterNews(
     settings,
     container,
-    locale = navigator.language,
+    locale = PolicyHandler.language,
     { analytics = null } = {}
 ) {
     if (!container) return
@@ -146,7 +114,7 @@ export function renderFooterNews(
         }
 
         container.innerHTML = posts.map(post => {
-            const timestamp = getTimestamp(post)
+            const timestamp = getPostTimestamp(post)
             return `
         <div class="mt-3 col footer-column-bb">
             <a href="${esc(postURL(post))}" class="row">
@@ -163,7 +131,7 @@ export function renderFooterNews(
 
 export function renderIndexCarousel(settings, container, {
     image = '/assets/media/image/graph.webp',
-    locale = navigator.language,
+    locale = PolicyHandler.language,
     translate = (key, fallback) => fallback,
     analytics = null
 } = {}) {
@@ -186,8 +154,8 @@ export function renderIndexCarousel(settings, container, {
     const slides = posts.map(post => {
         const category = post.tags && post.tags.length ? String(post.tags[0]) : ''
         const readingTime = getReadingTime(post)
-        const timestamp = getTimestamp(post)
-        const iso = isoDate(timestamp)
+        const timestamp = getPostTimestamp(post)
+        const iso = formatISODate(timestamp, { dateOnly: true })
 
         const badge = category
             ? `<span class="posts-card-badge" data-tone="${tone(category)}">${esc(category)}</span>`

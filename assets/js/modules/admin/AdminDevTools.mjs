@@ -1,0 +1,633 @@
+/**
+ * @file AdminDevTools.mjs
+ * @description Admin UI controller for inspecting and clearing browser storage, service workers, caches, and cookies.
+ * @license The MIT License (MIT) - [https://github.com/subversivo58/subversivo58.github.io/blob/master/LICENSE]
+ * @copyright Copyright (c) 2010-2026 Lauro Moraes - [https://github.com/subversivo58]
+ * @version 0.1.0 [development stage]
+ */
+"use strict";
+
+import { dc, wd } from "../helpers/Exporter.mjs";
+import { escHTML } from "../routes/AuthorCache.mjs";
+import BootstrapNative from "../vendor/bootstrap-native.mjs";
+
+/**
+ * Builds the HTML of a devtools action button.
+ * @param {string} action
+ * @param {string} label
+ * @param {string} [attributes=""]
+ * @return {string}
+ */
+const devToolsButton = (action, label, attributes = "") => `
+    <button
+        type="button"
+        class="btn btn-sm btn-outline-danger rounded-0 mt-2"
+        data-devtools-action="${action}"
+        ${attributes}>
+        ${escHTML(label)}
+    </button>
+`;
+
+/**
+ * Builds the HTML of a devtools error message.
+ * @param {Error|string} error
+ * @return {string}
+ */
+const devToolsError = error => `
+    <p class="text-danger mb-0">
+        ${escHTML(error?.message || String(error))}
+    </p>
+`;
+
+/**
+ * Renders the registered service workers in devtools.
+ * @param {Object} result - Result of DevTools.refresh().
+ */
+const renderServiceWorkers = result => {
+    const root = dc.getElementById("admin-devtools-service-workers");
+    if (!root) return;
+
+    if (!result.registrations.length) {
+        root.textContent = "Nenhum Service Worker registrado.";
+        return;
+    }
+
+    root.innerHTML = result.registrations
+        .map(
+            registration => `
+        <article class="border-bottom pb-3 mb-3">
+            <p class="font-weight-bold mb-1">
+                ${escHTML(registration.scope)}
+            </p>
+
+            ${["active", "waiting", "installing"]
+                .map(state => {
+                    const worker = registration[state];
+
+                    return worker
+                        ? `
+                    <div class="mb-1">
+                        <strong>${state}:</strong>
+                        ${escHTML(worker.state)}
+                        <div class="text-muted text-break">
+                            ${escHTML(worker.scriptURL)}
+                        </div>
+                    </div>
+                `
+                        : "";
+                })
+                .join("")}
+
+            ${devToolsButton(
+                "unregister-sw",
+                "Desregistrar",
+                `data-scope="${escHTML(registration.scope)}"`
+            )}
+        </article>
+    `
+        )
+        .join("");
+};
+
+/**
+ * Renders the IndexedDB databases and their object stores in devtools.
+ * @param {Object} result
+ */
+const renderIndexedDB = result => {
+    const root = dc.getElementById("admin-devtools-indexeddb");
+    if (!root) return;
+
+    if (!result.databases.length) {
+        root.textContent = "Nenhum banco IndexedDB encontrado.";
+        return;
+    }
+
+    root.innerHTML = result.databases
+        .map(
+            database => `
+        <article class="border-bottom pb-3 mb-3">
+            <p class="font-weight-bold mb-1">
+                ${escHTML(database.name)}
+            </p>
+
+            <p class="text-muted mb-1">
+                Versão: ${escHTML(database.version ?? "—")}
+            </p>
+
+            ${
+                database.isApplicationDatabase
+                    ? `
+                <p class="text-success mb-1">
+                    Banco da aplicação
+                </p>
+
+                <strong>Object Stores:</strong>
+
+                <ul class="mb-2">
+                    ${(database.objectStores || [])
+                        .map(
+                            store => `
+                        <li>${escHTML(store)}</li>
+                    `
+                        )
+                        .join("")}
+                </ul>
+
+                ${devToolsButton(
+                    "delete-db",
+                    "Excluir banco",
+                    `data-name="${escHTML(database.name)}" data-app-db="true"`
+                )}
+            `
+                    : `
+                ${devToolsButton(
+                    "delete-db",
+                    "Excluir banco",
+                    `data-name="${escHTML(database.name)}"`
+                )}
+            `
+            }
+        </article>
+    `
+        )
+        .join("");
+};
+
+/**
+ * Renders the Cache Storage entries in devtools.
+ * @param {Object} result
+ */
+const renderCaches = result => {
+    const root = dc.getElementById("admin-devtools-cache-storage");
+    if (!root) return;
+
+    if (!result.caches.length) {
+        root.textContent = "Nenhum cache encontrado.";
+        return;
+    }
+
+    root.innerHTML = result.caches
+        .map(
+            cache => `
+        <article class="border-bottom pb-3 mb-3">
+            <p class="font-weight-bold mb-1">
+                ${escHTML(cache.name)}
+            </p>
+
+            <p class="text-muted mb-2">
+                Entradas: ${cache.count}
+            </p>
+
+            <ul class="mb-2 pl-3">
+                ${cache.entries
+                    .map(
+                        url => `
+                    <li class="text-break">${escHTML(url)}</li>
+                `
+                    )
+                    .join("")}
+            </ul>
+
+            ${devToolsButton(
+                "delete-cache",
+                "Excluir cache",
+                `data-name="${escHTML(cache.name)}"`
+            )}
+        </article>
+    `
+        )
+        .join("");
+};
+
+/**
+ * Renders the localStorage and sessionStorage areas in devtools.
+ * @param {Object} result
+ */
+const renderWebStorage = result => {
+    const root = dc.getElementById("admin-devtools-local-storage");
+    if (!root) return;
+
+    const renderArea = (name, storage) => `
+        <section class="mb-4">
+            <h4 class="h6">${name}</h4>
+
+            <p class="text-muted mb-2">
+                Registros: ${storage.count}
+            </p>
+
+            ${
+                storage.entries.length
+                    ? `
+                ${storage.entries
+                    .map(
+                        entry => `
+                    <div class="border-bottom py-2">
+                        <strong class="text-break">
+                            ${escHTML(entry.key)}
+                        </strong>
+
+                        <pre class="small bg-light border p-2 mt-1 mb-0 text-break">${escHTML(entry.value)}</pre>
+                    </div>
+                `
+                    )
+                    .join("")}
+            `
+                    : `
+                <p class="text-muted">Nenhum registro.</p>
+            `
+            }
+
+            ${devToolsButton(
+                "clear-storage",
+                `Limpar ${name}`,
+                `data-type="${name}"`
+            )}
+        </section>
+    `;
+
+    root.innerHTML =
+        renderArea("Local Storage", result.localStorage) +
+        renderArea("Session Storage", result.sessionStorage);
+};
+
+/**
+ * Renders the accessible cookies in devtools.
+ * @param {Object} result
+ */
+const renderCookies = result => {
+    const root = dc.getElementById("admin-devtools-cookies");
+    if (!root) return;
+
+    if (!result.cookies.length) {
+        root.textContent = "Nenhum cookie acessível encontrado.";
+        return;
+    }
+
+    root.innerHTML = result.cookies
+        .map(
+            cookie => `
+        <article class="border-bottom pb-3 mb-3">
+            <strong>${escHTML(cookie.name)}</strong>
+
+            <pre class="small bg-light border p-2 mt-1 text-break">${escHTML(cookie.value)}</pre>
+
+            <p class="text-muted mb-1">
+                Domínio: ${escHTML(cookie.domain || "—")}
+            </p>
+
+            <p class="text-muted mb-1">
+                Caminho: ${escHTML(cookie.path || "—")}
+            </p>
+
+            <p class="text-muted mb-1">
+                SameSite: ${escHTML(cookie.sameSite || "—")}
+            </p>
+
+            ${devToolsButton(
+                "delete-cookie",
+                "Excluir cookie",
+                `data-name="${escHTML(cookie.name)}"
+                 data-domain="${escHTML(cookie.domain || "")}"
+                 data-path="${escHTML(cookie.path || "/")}"`
+            )}
+        </article>
+    `
+        )
+        .join("");
+};
+
+/**
+ * Initializes the browser developer-tools panel in the admin dashboard.
+ * @param {Object} options
+ * @param {HTMLElement|null} options.root - DevTools view root element.
+ * @param {Object} options.settings - Application settings JSON.
+ * @param {Object} options.devTools - DeveloperTools instance.
+ * @return {{ loadDevTools: Function }}
+ */
+export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools }) => {
+    if (devToolsRoot) {
+        const devToolsServiceWorkers = document.createElement("div");
+        devToolsServiceWorkers.className = "col-12 mb-4";
+        devToolsServiceWorkers.innerHTML = `
+            <div class="card rounded-0 border">
+                <div class="card-header bg-white py-2">
+                    <h3 class="h6 mb-0">Service Workers</h3>
+                </div>
+                <div class="card-body">
+                    <div id="admin-devtools-service-workers" class="small"></div>
+                </div>
+            </div>
+        `;
+
+        devToolsRoot.querySelector(".row")?.prepend(devToolsServiceWorkers);
+    }
+
+    let devToolsLoading = false;
+
+    /**
+     * Refreshes and renders the devtools data.
+     * @return {Promise<void>}
+     */
+    const loadDevTools = async () => {
+        if (devToolsLoading || !devToolsRoot) return;
+
+        devToolsLoading = true;
+
+        try {
+            const result = await devTools.refresh();
+
+            const renderers = {
+                serviceWorkers: renderServiceWorkers,
+                indexedDB: renderIndexedDB,
+                caches: renderCaches,
+                webStorage: renderWebStorage,
+                cookies: renderCookies
+            };
+
+            Object.entries(renderers).forEach(([name, render]) => {
+                const error = result.errors[name];
+
+                if (error) {
+                    const target = {
+                        serviceWorkers: "admin-devtools-service-workers",
+                        indexedDB: "admin-devtools-indexeddb",
+                        caches: "admin-devtools-cache-storage",
+                        webStorage: "admin-devtools-local-storage",
+                        cookies: "admin-devtools-cookies"
+                    }[name];
+
+                    const element = dc.getElementById(target);
+
+                    if (element) {
+                        element.innerHTML = devToolsError(error.message);
+                    }
+                    return;
+                }
+
+                if (result.data[name]) {
+                    render(result.data[name]);
+                }
+            });
+        } catch (error) {
+            console.error("[DEVTOOLS]:", error);
+        } finally {
+            devToolsLoading = false;
+        }
+    };
+
+    const devToolsConfirmModalElement = dc.getElementById(
+        "admin-modal-devtools-confirm"
+    );
+    const devToolsConfirmModal = devToolsConfirmModalElement
+        ? new BootstrapNative.Modal(devToolsConfirmModalElement)
+        : null;
+    const devToolsConfirmTitle = dc.getElementById(
+        "admin-modal-devtools-confirm-title"
+    );
+    const devToolsConfirmMessage = dc.getElementById(
+        "admin-modal-devtools-confirm-message"
+    );
+    const devToolsConfirmTarget = dc.getElementById(
+        "admin-modal-devtools-confirm-target"
+    );
+    const devToolsConfirmWarning = dc.getElementById(
+        "admin-modal-devtools-confirm-warning"
+    );
+    const devToolsConfirmError = dc.getElementById(
+        "admin-modal-devtools-confirm-error"
+    );
+    const devToolsConfirmSubmitButton = dc.getElementById(
+        "admin-devtools-confirm-submit"
+    );
+    const devToolsConfirmCancelButton = dc.getElementById(
+        "admin-devtools-confirm-cancel"
+    );
+
+    let pendingDevToolsOperation = null;
+
+    /**
+     * Opens the Bootstrap confirmation modal for a DevTools destructive operation.
+     * @param {Object} operation
+     */
+    const openDevToolsConfirmModal = operation => {
+        if (!devToolsConfirmModal) return;
+
+        pendingDevToolsOperation = operation;
+
+        if (devToolsConfirmTitle) {
+            devToolsConfirmTitle.textContent =
+                operation.title || "Confirmar exclusão";
+        }
+
+        if (devToolsConfirmMessage) {
+            devToolsConfirmMessage.textContent =
+                operation.message || "Deseja realmente executar esta ação?";
+        }
+
+        if (devToolsConfirmTarget) {
+            const targetText = operation.target || "";
+            devToolsConfirmTarget.textContent = targetText;
+            devToolsConfirmTarget.hidden = !targetText;
+        }
+
+        if (devToolsConfirmWarning) {
+            devToolsConfirmWarning.hidden = !operation.isAppDb;
+        }
+
+        if (devToolsConfirmError) {
+            devToolsConfirmError.textContent = "";
+            devToolsConfirmError.hidden = true;
+        }
+
+        if (devToolsConfirmSubmitButton) {
+            devToolsConfirmSubmitButton.textContent =
+                operation.submitLabel || "Excluir";
+            devToolsConfirmSubmitButton.disabled = false;
+        }
+
+        if (devToolsConfirmCancelButton) {
+            devToolsConfirmCancelButton.disabled = false;
+        }
+
+        devToolsConfirmModal.show();
+    };
+
+    if (devToolsConfirmModalElement) {
+        devToolsConfirmModalElement.addEventListener("hidden.bs.modal", () => {
+            if (
+                devToolsConfirmSubmitButton &&
+                !devToolsConfirmSubmitButton.disabled
+            ) {
+                pendingDevToolsOperation = null;
+            }
+        });
+    }
+
+    if (devToolsConfirmSubmitButton) {
+        devToolsConfirmSubmitButton.addEventListener("click", async () => {
+            if (!pendingDevToolsOperation) return;
+
+            const operation = pendingDevToolsOperation;
+
+            devToolsConfirmSubmitButton.disabled = true;
+            if (devToolsConfirmCancelButton) {
+                devToolsConfirmCancelButton.disabled = true;
+            }
+            if (devToolsConfirmError) {
+                devToolsConfirmError.textContent = "";
+                devToolsConfirmError.hidden = true;
+            }
+
+            try {
+                switch (operation.action) {
+                    case "unregister-sw":
+                        await devTools.unregisterServiceWorker(operation.scope);
+                        break;
+
+                    case "delete-db":
+                        await devTools.deleteIndexedDB(operation.name);
+                        break;
+
+                    case "delete-cache":
+                        await devTools.deleteCache(operation.name);
+                        break;
+
+                    case "clear-storage":
+                        devTools.clearStorage(operation.type);
+                        break;
+
+                    case "delete-cookie":
+                        await devTools.deleteCookie({
+                            name: operation.name,
+                            ...(operation.domain
+                                ? { domain: operation.domain }
+                                : {}),
+                            ...(operation.path ? { path: operation.path } : {})
+                        });
+                        break;
+
+                    default:
+                        return;
+                }
+
+                pendingDevToolsOperation = null;
+                devToolsConfirmModal?.hide();
+
+                if (operation.action === "delete-db" && operation.isAppDb) {
+                    wd.location.reload();
+                    return;
+                }
+
+                await loadDevTools();
+            } catch (error) {
+                console.error("[DEVTOOLS]: Operation failed.", error);
+
+                if (devToolsConfirmError) {
+                    devToolsConfirmError.textContent =
+                        error?.message || String(error);
+                    devToolsConfirmError.hidden = false;
+                }
+            } finally {
+                devToolsConfirmSubmitButton.disabled = false;
+                if (devToolsConfirmCancelButton) {
+                    devToolsConfirmCancelButton.disabled = false;
+                }
+            }
+        });
+    }
+
+    if (devToolsRoot) {
+        devToolsRoot.addEventListener("click", event => {
+            const button = event.target.closest("[data-devtools-action]");
+            if (!button) return;
+
+            const action = button.dataset.devtoolsAction;
+
+            switch (action) {
+                case "unregister-sw": {
+                    const scope = button.dataset.scope;
+                    openDevToolsConfirmModal({
+                        action,
+                        scope,
+                        title: "Desregistrar Service Worker",
+                        message: "Deseja desregistrar este Service Worker?",
+                        target: scope,
+                        submitLabel: "Desregistrar"
+                    });
+                    break;
+                }
+
+                case "delete-db": {
+                    const name = button.dataset.name;
+                    const isAppDb =
+                        button.dataset.appDb === "true" ||
+                        name === settings.database.name;
+
+                    openDevToolsConfirmModal({
+                        action,
+                        name,
+                        isAppDb,
+                        title: isAppDb
+                            ? "Excluir banco principal da aplicação"
+                            : "Excluir banco IndexedDB",
+                        message: isAppDb
+                            ? "Deseja realmente excluir o banco de dados principal da aplicação?"
+                            : "Deseja realmente excluir este banco IndexedDB?",
+                        target: name,
+                        submitLabel: "Excluir banco"
+                    });
+                    break;
+                }
+
+                case "delete-cache": {
+                    const name = button.dataset.name;
+                    openDevToolsConfirmModal({
+                        action,
+                        name,
+                        title: "Excluir cache",
+                        message: "Deseja realmente excluir este cache?",
+                        target: name,
+                        submitLabel: "Excluir cache"
+                    });
+                    break;
+                }
+
+                case "clear-storage": {
+                    const type = button.dataset.type;
+                    openDevToolsConfirmModal({
+                        action,
+                        type,
+                        title: "Limpar armazenamento",
+                        message: `Deseja realmente limpar todo o conteúdo de ${type}?`,
+                        target: type,
+                        submitLabel: "Limpar"
+                    });
+                    break;
+                }
+
+                case "delete-cookie": {
+                    const name = button.dataset.name;
+                    const domain = button.dataset.domain;
+                    const path = button.dataset.path;
+
+                    openDevToolsConfirmModal({
+                        action,
+                        name,
+                        domain,
+                        path,
+                        title: "Excluir cookie",
+                        message: "Deseja realmente excluir este cookie?",
+                        target: name,
+                        submitLabel: "Excluir cookie"
+                    });
+                    break;
+                }
+
+                default:
+                    return;
+            }
+        });
+    }
+
+    return { loadDevTools };
+};

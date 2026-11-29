@@ -194,7 +194,9 @@
             "admin": "Yönetim",
             "share": "Paylaş",
             "theme_light": "Açık tema",
-            "theme_dark": "Koyu tema"
+            "theme_dark": "Koyu tema",
+            "offline": "Offline",
+            "install_app": "Uygulamayı yükle"
         },
         "version": "Sürüm",
         "notes_form": {
@@ -272,7 +274,15 @@
             "title": "Çevrimdışı kullanım için kaydet",
             "yes": "Evet, kaydet!",
             "no": "Hayır, iptal et",
-            "about": "Çevrimdışı özellikler hakkında?"
+            "about": "Çevrimdışı özellikler hakkında?",
+            "log": {
+                "already": "Çevrimdışı kopya zaten yüklü.",
+                "start": "Çevrimdışı kurulum başlatılıyor...",
+                "total": "Kaydedilecek dosyalar",
+                "done": "Kurulum tamamlandı",
+                "error": "Kurulum başarısız",
+                "rollback": "Eksik kopya silindi. Tekrar deneyin."
+            }
         },
         "auth": {
             "title": "Giriş yap ve yetkilendir",

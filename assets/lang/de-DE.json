@@ -194,7 +194,9 @@
             "admin": "Verwaltung",
             "share": "Teilen",
             "theme_light": "Helles Design",
-            "theme_dark": "Dunkles Design"
+            "theme_dark": "Dunkles Design",
+            "offline": "Offline",
+            "install_app": "App installieren"
         },
         "version": "Version",
         "notes_form": {
@@ -272,7 +274,15 @@
             "title": "Für Offline-Nutzung speichern",
             "yes": "Ja, speichern!",
             "no": "Nein, abbrechen",
-            "about": "Über Offline-Funktionen?"
+            "about": "Über Offline-Funktionen?",
+            "log": {
+                "already": "Offline-Kopie bereits installiert.",
+                "start": "Offline-Installation wird gestartet...",
+                "total": "Zu speichernde Dateien",
+                "done": "Installation abgeschlossen",
+                "error": "Installation fehlgeschlagen",
+                "rollback": "Teilkopie entfernt. Bitte erneut versuchen."
+            }
         },
         "auth": {
             "title": "Anmelden und autorisieren",

@@ -194,7 +194,9 @@
             "admin": "Administración",
             "share": "Compartir",
             "theme_light": "Tema claro",
-            "theme_dark": "Tema oscuro"
+            "theme_dark": "Tema oscuro",
+            "offline": "Offline",
+            "install_app": "Instalar app"
         },
         "version": "Versión",
         "notes_form": {
@@ -272,7 +274,15 @@
             "title": "Guardar para uso sin conexión",
             "yes": "¡Sí, guardar!",
             "no": "No, cancelar",
-            "about": "¿Sobre las funciones sin conexión?"
+            "about": "¿Sobre las funciones sin conexión?",
+            "log": {
+                "already": "La copia offline ya está instalada.",
+                "start": "Iniciando la instalación offline...",
+                "total": "Archivos a guardar",
+                "done": "Instalación completada",
+                "error": "Error en la instalación",
+                "rollback": "Copia parcial eliminada. Inténtalo de nuevo."
+            }
         },
         "auth": {
             "title": "Iniciar sesión y autorizar",

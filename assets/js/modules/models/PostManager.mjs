@@ -7,6 +7,11 @@
  */
 import Hashids from '../vendor/Hashids/hashids-es6.mjs'
 import { highlightCodeBlocks } from '../lib/Highlight.mjs'
+import {
+    formatDate,
+    formatISODate
+} from '../helpers/DateFormat.mjs'
+import PolicyHandler from './PolicyHandler.mjs'
 
 const SITE_ORIGIN = `${globalThis.location.protocol}//${globalThis.location.host}`
 const DEFAULT_OG_IMAGE = 'assets/media/image/graph.webp'
@@ -42,6 +47,9 @@ export default class PostManager {
         this.blogUrl = options.blogUrl ?? `${SITE_ORIGIN}/blog.html`
         this.siteOrigin = options.siteOrigin ?? SITE_ORIGIN
         this.analytics = options.analytics || null
+        this.getLanguage = typeof options.getLanguage === 'function'
+            ? options.getLanguage
+            : () => options.locale || PolicyHandler.language
 
         this.committedSettings = null
         this.committedSitemap = null
@@ -116,6 +124,31 @@ export default class PostManager {
      */
     buildPostURL(slug) {
         return `${this.siteOrigin}/${this.buildPostPath(slug)}`
+    }
+
+    /**
+     * Converts a relative path to an absolute one (leading slash), for storage only.
+     * @param {string|null} path
+     * @return {string|null}
+     */
+    toAbsolutePath(path) {
+        if (!path) return null
+        return `/${String(path).replace(/^\/+/, '')}`
+    }
+
+    /**
+     * Returns a copy of the post record with absolute paths, ready to be saved in articles.storage.
+     * The internal (relative) record is kept unchanged for rendering and comparisons.
+     * @param {Object} meta
+     * @return {Object}
+     */
+    toStoredRecord(meta) {
+        return {
+            ...meta,
+            path: this.toAbsolutePath(meta.path),
+            cover: this.toAbsolutePath(meta.cover),
+            images: (meta.images ?? []).map(item => this.toAbsolutePath(item))
+        }
     }
 
     /**
@@ -242,20 +275,22 @@ export default class PostManager {
         content = '',
         timestamp = Date.now(),
         lastModified = timestamp,
-        readingTime = 1
+        readingTime = 1,
+        locale = null
     }) {
         const template = await this.loadTemplate()
         const url = this.buildPostURL(slug)
         const ogImagePath = (cover || DEFAULT_OG_IMAGE).replace(/^\/+/, '')
         const ogImage = `${this.siteOrigin}/${ogImagePath}`
-        const publishedIso = new Date(timestamp).toISOString()
-        const modifiedIso = new Date(lastModified).toISOString()
-        const formattedDate = new Date(timestamp).toLocaleDateString('pt-BR', { dateStyle: 'medium' })
+        const targetLocale = locale ?? this.getLanguage()
+        const publishedIso = formatISODate(timestamp)
+        const modifiedIso = formatISODate(lastModified)
+        const formattedDate = formatDate(timestamp, targetLocale)
         const minutes = this.normalizeReadingTime(readingTime)
         const highlightedContent = this.highlightPostContent(content)
 
         const updatedHtml = lastModified && timestamp && lastModified !== timestamp
-            ? `<div class="blog-post-updated" data-post-updated="${esc(modifiedIso)}">Atualizado em ${esc(new Date(lastModified).toLocaleDateString('pt-BR', { dateStyle: 'medium' }))}</div>`
+            ? `<div class="blog-post-updated" data-post-updated="${esc(modifiedIso)}">Atualizado em ${esc(formatDate(lastModified, targetLocale))}</div>`
             : ''
 
         const cleanTags = this.normalizeTags(tags)
@@ -362,7 +397,7 @@ export default class PostManager {
             let xml = await this.loadSitemapXML()
             if (!xml) return null
 
-            const date = new Date(timestamp).toISOString().slice(0, 10)
+            const date = formatISODate(timestamp, { dateOnly: true })
             /**
              * Escapes the special characters of a string for use in a regular expression.
              * @private
@@ -454,7 +489,7 @@ export default class PostManager {
             content: contentHtml
         })
 
-        settings.articles.storage.unshift(postMetadata)
+        settings.articles.storage.unshift(this.toStoredRecord(postMetadata))
         settings.last_modified = timestamp
         const updatedSettings = JSON.stringify(settings, null, 4)
 

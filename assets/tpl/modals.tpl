@@ -394,19 +394,16 @@
 
 
 <!-- OFFLINE -->
-<section id="modal-offline-resources" class="modal fade" tabindex="-1" role="dialog">
+<section id="modal-offline-resources" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
     <div class="modal-dialog">
         <div class="modal-content rounded-0">
             <div id="modal-offline-content" class="modal-body px-0 py-2" style="height: 280px;">
-                <div class="col-12 p-2">
-                    <h5 class="mb-0 white d-inline-block i18n" data-i18n-html="modals.offline.title"></h5>
-                    <button type="button" class="close cp" data-dismiss="modal">
-                        <span class="white" aria-hidden="true">×</span>
-                    </button>
+                <div class="col-12 p-2 d-flex align-items-center">
+                    <h5 class="mb-0 text-white i18n" data-i18n-html="modals.offline.title"></h5>
                 </div>
                 <div class="col-12 px-0 pa" style="bottom:0px;">
                     <div class="col-10 col-md-6 mx-auto p-2">
-                        <button type="button" class="btn btn-success rounded-0 i18n" data-i18n-html="modals.offline.yes"></button>
+                        <button type="button" class="btn btn-success rounded-0 i18n" data-offline-install data-i18n-html="modals.offline.yes"></button>
                         <button type="button" class="btn btn-danger rounded-0 float-right i18n" data-dismiss="modal" data-i18n-html="modals.offline.no"></button>
                     </div>
                 </div>

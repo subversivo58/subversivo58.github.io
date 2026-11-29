@@ -46,11 +46,14 @@
                 <span class="d-block p-1">🔗</span>
                 <span data-i18n-html="drawer.words.share" class="i18n d-block"></span>
             </div>
-            <!-- OFFLINE --
-                <div data-toggle="modal" data-target="#modal-offline-resources" class="d-none p-2 col-4 green-special ct cp">
-                    <span class="d-block p-1 fa fa-signal fa-2x"></span>
-                    <span class="d-block">Offline</span>
-                </div>-->
+            <div id="drawer-offline" data-toggle="modal" data-target="#modal-offline-resources" class="d-none p-2 col-4 green-special ct cp">
+                <span class="d-block p-1">📶</span>
+                <span data-i18n-html="drawer.words.offline" class="i18n d-block"></span>
+            </div>
+            <div id="drawer-install-app" class="d-none p-2 col-4 green-special ct cp">
+                <span class="d-block p-1">📲</span>
+                <span data-i18n-html="drawer.words.install_app" class="i18n d-block"></span>
+            </div>
             <!-- COLOR UI-->
             <div class="p-2 col-4 ct cp">
                 <a id="slide-link" href="#color-palette-slide" class="tdu-none">

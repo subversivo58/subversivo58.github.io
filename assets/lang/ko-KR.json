@@ -194,7 +194,9 @@
             "admin": "관리",
             "share": "공유",
             "theme_light": "라이트 테마",
-            "theme_dark": "다크 테마"
+            "theme_dark": "다크 테마",
+            "offline": "Offline",
+            "install_app": "앱 설치"
         },
         "version": "버전",
         "notes_form": {
@@ -272,7 +274,15 @@
             "title": "오프라인 사용을 위해 저장",
             "yes": "예, 저장합니다!",
             "no": "아니요, 취소",
-            "about": "오프라인 기능에 대하여"
+            "about": "오프라인 기능에 대하여",
+            "log": {
+                "already": "오프라인 복사본이 이미 설치되어 있습니다.",
+                "start": "오프라인 설치를 시작합니다...",
+                "total": "저장할 파일",
+                "done": "설치 완료",
+                "error": "설치 실패",
+                "rollback": "부분 복사본을 삭제했습니다. 다시 시도하세요."
+            }
         },
         "auth": {
             "title": "로그인 및 승인",

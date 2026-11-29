@@ -6,11 +6,11 @@
  * @version 0.1.0 [development stage]
  */
 import {
-    IsWebBrowserContext,
-    IsWebWorkerContext,
-    IsServiceWorkerContext,
-    IsFrameBox,
-    noop, dc, wd, nv, sw, ua, ls, ss, ot, dt, ts
+    noop,
+    dc,
+    wd,
+    ls,
+    ss
 } from '../helpers/BasePrefixes.mjs'
 
 import MISH from './AwesomeIndexedDB.mjs'

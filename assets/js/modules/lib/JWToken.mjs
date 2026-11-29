@@ -5,6 +5,11 @@
  * @copyright Copyright (c) 2010-2026 Lauro Moraes - [https://github.com/subversivo58]
  * @version 0.1.0 [development stage]
  */
+import {
+  bytesToBase64Url,
+  base64UrlToBytes
+} from "../helpers/Base64.mjs";
+
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -31,20 +36,7 @@ export class JWToken {
    * @return {string}
    */
   static base64UrlEncode(data) {
-    const bytes = data instanceof Uint8Array
-      ? data
-      : new Uint8Array(data);
-
-    let binary = "";
-
-    for (const byte of bytes) {
-      binary += String.fromCharCode(byte);
-    }
-
-    return btoa(binary)
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_")
-      .replace(/=+$/g, "");
+    return bytesToBase64Url(data);
   }
 
   /**
@@ -53,21 +45,7 @@ export class JWToken {
    * @return {Uint8Array}
    */
   static base64UrlDecode(value) {
-    const base64 = value
-      .replace(/-/g, "+")
-      .replace(/_/g, "/");
-
-    const padded = base64.padEnd(
-      Math.ceil(base64.length / 4) * 4,
-      "="
-    );
-
-    const binary = atob(padded);
-
-    return Uint8Array.from(
-      binary,
-      character => character.charCodeAt(0)
-    );
+    return base64UrlToBytes(value);
   }
 
   /**

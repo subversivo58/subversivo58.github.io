@@ -194,7 +194,9 @@
             "admin": "Amministrazione",
             "share": "Condividi",
             "theme_light": "Tema chiaro",
-            "theme_dark": "Tema scuro"
+            "theme_dark": "Tema scuro",
+            "offline": "Offline",
+            "install_app": "Installa app"
         },
         "version": "Versione",
         "notes_form": {
@@ -272,7 +274,15 @@
             "title": "Salva per uso offline",
             "yes": "Sì, salva!",
             "no": "No, annulla",
-            "about": "Informazioni sulle funzioni offline?"
+            "about": "Informazioni sulle funzioni offline?",
+            "log": {
+                "already": "La copia offline è già installata.",
+                "start": "Avvio dell'installazione offline...",
+                "total": "File da salvare",
+                "done": "Installazione completata",
+                "error": "Installazione non riuscita",
+                "rollback": "Copia parziale rimossa. Riprova."
+            }
         },
         "auth": {
             "title": "Accedi e autorizza",

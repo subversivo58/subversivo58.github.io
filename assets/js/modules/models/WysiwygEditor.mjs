@@ -1,6 +1,6 @@
 /**
  * @file WysiwygEditor.mjs
- * @description Native WYSIWYG editor with image storage in IndexedDB, resizing and lazy loading.
+ * @description Native WYSIWYG editor facade delegating commands, media, drafts, code caret, sanitization, and speech to dedicated modules.
  * @license The MIT License (MIT) - [https://github.com/subversivo58/subversivo58.github.io/blob/master/LICENSE]
  * @copyright Copyright (c) 2010-2026 Lauro Moraes - [https://github.com/subversivo58]
  * @version 0.1.0 [development stage]
@@ -13,33 +13,24 @@ import {
     stripCodeHighlight,
     readCodeText
 } from '../lib/Highlight.mjs'
-
-const DRAFTS_STORE = 'drafts'
-const AUTOSAVE_KEY = 'autosave'
-const DRAFT_PREFIX = 'draft:'
-const IMAGE_PREFIX = 'img:'
-const LAZY_PLACEHOLDER = '/assets/media/image/1x1.gif'
-
-const ALLOWED_TAGS = new Set([
-    'P', 'BR', 'HR',
-    'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
-    'STRONG', 'B', 'EM', 'I', 'U', 'S', 'DEL', 'MARK', 'SMALL', 'SUB', 'SUP',
-    'UL', 'OL', 'LI',
-    'BLOCKQUOTE', 'PRE', 'CODE', 'KBD',
-    'A', 'IMG', 'PICTURE', 'FIGURE', 'FIGCAPTION',
-    'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TH', 'TD',
-    'SPAN', 'DIV'
-])
-
-const IMAGE_EXTENSIONS = {
-    'image/jpeg': 'jpg',
-    'image/png': 'png',
-    'image/gif': 'gif',
-    'image/webp': 'webp',
-    'image/svg+xml': 'svg',
-    'image/avif': 'avif',
-    'image/bmp': 'bmp'
-}
+import { DRAFTS_STORE, AUTOSAVE_KEY } from '../editor/EditorConstants.mjs'
+import {
+    sanitizePastedHTML,
+    unwrapPicturesForEditor,
+    extractPlainText,
+    buildAutomaticSummary,
+    extractHashesFromHTML
+} from '../editor/EditorSanitizer.mjs'
+import {
+    measureCaretInCode,
+    restoreCaretInCode,
+    highlightEditorCodeBlocks,
+    scheduleCodeHighlight
+} from '../editor/EditorCodeCaret.mjs'
+import * as EditorCommands from '../editor/EditorCommands.mjs'
+import * as EditorMedia from '../editor/EditorMedia.mjs'
+import * as EditorDrafts from '../editor/EditorDrafts.mjs'
+import * as EditorSpeech from '../editor/EditorSpeech.mjs'
 
 class WysiwygEditor {
     /**
@@ -54,7 +45,11 @@ class WysiwygEditor {
         this.permissions = options.permissions || null
         this.root = options.root || null
         this.analytics = options.analytics || null
-        this.postManager = options.postManager || new PostManager({ analytics: this.analytics })
+        this.getLanguage = typeof options.getLanguage === 'function' ? options.getLanguage : null
+        this.postManager = options.postManager || new PostManager({
+            analytics: this.analytics,
+            getLanguage: this.getLanguage
+        })
         this.imageProcessor = options.imageProcessor || new ImageProcessor({ auto: true })
         this.onCreate = options.onCreate || (() => {})
         this.onStatus = options.onStatus || (() => {})
@@ -205,98 +200,10 @@ class WysiwygEditor {
         }
     }
 
-    /**
-     * Enables the microphone button only when microphone permission is granted.
-     * @return {Promise<void>}
-     */
-    async updateMicrophoneButton() {
-        if (!this.elements.microphone || !this.permissions) return
-        await this.permissions.ready
-        this.elements.microphone.disabled = this.permissions.status.microphone !== 'granted'
-    }
-
-    /**
-     * Creates the speech recognition object when the browser supports it.
-     * @return {boolean} false when speech recognition is unavailable.
-     */
-    initializeSpeechRecognition() {
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-        if (!SpeechRecognition) {
-            this.recognition = null
-            return false
-        }
-
-        this.recognition = new SpeechRecognition()
-        this.recognition.lang = document.documentElement.lang || 'pt-BR'
-        this.recognition.continuous = true
-        this.recognition.interimResults = false
-        this.recognition.maxAlternatives = 1
-
-        this.recognition.onresult = event => {
-            let chunk = ''
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-                if (event.results[i].isFinal) {
-                    chunk += event.results[i][0].transcript + ' '
-                }
-            }
-            if (chunk.trim()) {
-                this.elements.content.focus()
-                this.restoreSelection()
-                document.execCommand('insertText', false, chunk)
-                this.saveSelection()
-                this.markAsChanged()
-                this.updatePreview()
-            }
-        }
-
-        this.recognition.onstart = () => this.setSpeechRecognitionActive(true)
-        this.recognition.onend = () => this.setSpeechRecognitionActive(false)
-        this.recognition.onerror = event => {
-            this.setSpeechRecognitionActive(false)
-            this.setStatus('speech_error', event.error)
-        }
-
-        return true
-    }
-
-    /**
-     * Updates the microphone button for the active or inactive state.
-     * @param {boolean} active
-     */
-    setSpeechRecognitionActive(active) {
-        this.isRecognizing = active
-        const mic = this.elements.microphone
-        if (!mic) return
-        mic.classList.toggle('btn-outline-secondary', !active)
-        mic.classList.toggle('btn-danger', active)
-        mic.classList.toggle('pulse-red', active)
-    }
-
-    /**
-     * Starts or stops speech recognition. Shows a status message when it is unavailable.
-     */
-    toggleSpeechRecognition() {
-        if (!this.recognition) {
-            this.setStatus('speech_unavailable')
-            return
-        }
-        if (this.isRecognizing) {
-            try {
-                this.recognition.abort()
-            } finally {
-                this.setSpeechRecognitionActive(false)
-            }
-            return
-        }
-        this.saveSelection()
-        this.setSpeechRecognitionActive(true)
-        try {
-            this.recognition.start()
-        } catch (error) {
-            this.setSpeechRecognitionActive(false)
-            this.setStatus('speech_start_error', error.message)
-        }
-    }
+    updateMicrophoneButton() { return EditorSpeech.updateMicrophoneButton(this) }
+    initializeSpeechRecognition() { return EditorSpeech.initializeSpeechRecognition(this) }
+    setSpeechRecognitionActive(active) { EditorSpeech.setSpeechRecognitionActive(this, active) }
+    toggleSpeechRecognition() { EditorSpeech.toggleSpeechRecognition(this) }
 
     /**
      * Binds the events of the title, toolbar, content area, sidebar and controls.
@@ -448,7 +355,6 @@ class WysiwygEditor {
             this.togglePreview(false)
         })
 
-        // Link inline bar
         el.linkApply?.addEventListener('click', () => this.applyLinkFromBar())
         el.linkRemove?.addEventListener('click', () => this.removeLinkAtSelection())
         el.linkCancel?.addEventListener('click', () => {
@@ -456,7 +362,6 @@ class WysiwygEditor {
             el.content.focus()
         })
 
-        // Table inline bar
         el.tableInsert?.addEventListener('click', () => this.insertTableFromBar())
         el.tableCancel?.addEventListener('click', () => {
             el.tableBar.hidden = true
@@ -516,7 +421,7 @@ class WysiwygEditor {
     }
 
     /**
-     * Saves the current selection when it is inside the content area, so it can be restored after focus changes.
+     * Saves the current selection when it is inside the content area.
      */
     saveSelection() {
         const selection = window.getSelection()
@@ -540,808 +445,32 @@ class WysiwygEditor {
         return true
     }
 
-    /**
-     * Applies a document command to the content area.
-     * @param {string} command - Command name for execCommand.
-     * @param {string|null} [value=null] - Command value.
-     */
-    applyCommand(command, value = null) {
-        if (this.sourceMode) return
-        this.elements.content.focus()
-        this.restoreSelection()
-        try {
-            document.execCommand(command, false, value)
-        } catch {
-        }
-        this.saveSelection()
-        this.markAsChanged()
-        this.updateDerivedMetadata()
-        if (this.previewVisible) this.updatePreview()
-        this.refreshToolbarState()
-    }
-
-    /**
-     * Applies a block tag (for example h2, p or blockquote) to the current selection.
-     * @param {string} tag
-     */
-    applyBlockTag(tag) {
-        if (this.sourceMode) return
-        this.elements.content.focus()
-        this.restoreSelection()
-
-        if (tag === 'pre') {
-            this.insertCodeBlock()
-            return
-        }
-
-        const formatValue = /^h[1-6]|p|blockquote$/i.test(tag) ? `<${tag.toLowerCase()}>` : '<p>'
-        try {
-            document.execCommand('formatBlock', false, formatValue)
-        } catch {
-            // Fallback simples
-        }
-        this.saveSelection()
-        this.markAsChanged()
-        this.updateDerivedMetadata()
-        if (this.previewVisible) this.updatePreview()
-        this.refreshToolbarState()
-    }
-
-    /**
-     * Runs the toolbar action with the given name.
-     * @param {string} action - Action name, such as undo, redo or bold.
-     */
-    applyToolbarAction(action) {
-        if (this.sourceMode) return
-
-        switch (action) {
-            case 'undo':
-                this.applyCommand('undo')
-                break
-            case 'redo':
-                this.applyCommand('redo')
-                break
-            case 'bold':
-                this.applyCommand('bold')
-                break
-            case 'italic':
-                this.applyCommand('italic')
-                break
-            case 'underline':
-                this.applyCommand('underline')
-                break
-            case 'strike':
-                this.applyCommand('strikeThrough')
-                break
-            case 'clear-format':
-                this.applyCommand('removeFormat')
-                break
-            case 'unordered-list':
-                this.applyCommand('insertUnorderedList')
-                break
-            case 'ordered-list':
-                this.applyCommand('insertOrderedList')
-                break
-            case 'align-left':
-                this.applyCommand('justifyLeft')
-                break
-            case 'align-center':
-                this.applyCommand('justifyCenter')
-                break
-            case 'align-right':
-                this.applyCommand('justifyRight')
-                break
-            case 'align-justify':
-                this.applyCommand('justifyFull')
-                break
-            case 'quote':
-                this.applyBlockTag('blockquote')
-                break
-            case 'code':
-                this.insertCodeBlock()
-                break
-            case 'inline-code':
-                this.toggleInlineCode()
-                break
-            case 'hr':
-                this.applyCommand('insertHorizontalRule')
-                break
-            case 'link':
-                this.openLinkBar()
-                break
-            case 'table':
-                this.saveSelection()
-                this.elements.linkBar.hidden = true
-                this.elements.tableBar.hidden = !this.elements.tableBar.hidden
-                break
-        }
-    }
-
-    /**
-     * Wraps the selection in an inline code element, or removes it when it is already applied.
-     */
-    toggleInlineCode() {
-        this.elements.content.focus()
-        this.restoreSelection()
-        const selection = window.getSelection()
-        if (!selection || !selection.rangeCount) return
-        const range = selection.getRangeAt(0)
-        if (!this.elements.content.contains(range.commonAncestorContainer)) return
-
-        const existingCode = (range.commonAncestorContainer.nodeType === 1
-            ? range.commonAncestorContainer
-            : range.commonAncestorContainer.parentElement
-        )?.closest('code')
-
-        if (existingCode && !existingCode.closest('pre')) {
-            const text = document.createTextNode(existingCode.textContent || '')
-            existingCode.replaceWith(text)
-        } else {
-            const code = document.createElement('code')
-            if (range.collapsed) {
-                code.textContent = 'code'
-                range.insertNode(code)
-                range.selectNodeContents(code)
-            } else {
-                const text = range.toString()
-                range.deleteContents()
-                code.textContent = text
-                range.insertNode(code)
-                range.setStartAfter(code)
-                range.collapse(true)
-            }
-            selection.removeAllRanges()
-            selection.addRange(range)
-        }
-
-        this.saveSelection()
-        this.markAsChanged()
-        if (this.previewVisible) this.updatePreview()
-    }
-
-    /**
-     * Inserts a code block with the selected text, or a placeholder when nothing is selected.
-     */
-    insertCodeBlock() {
-        this.elements.content.focus()
-        this.restoreSelection()
-        const selection = window.getSelection()
-        const selected = selection?.toString() || '// code'
-
-        const pre = document.createElement('pre')
-        const code = document.createElement('code')
-        code.textContent = selected
-        pre.appendChild(code)
-
-        const after = document.createElement('p')
-        after.innerHTML = '<br>'
-
-        if (selection && selection.rangeCount) {
-            const range = selection.getRangeAt(0)
-            range.deleteContents()
-            range.insertNode(after)
-            range.insertNode(pre)
-            const inside = document.createRange()
-            inside.selectNodeContents(code)
-            selection.removeAllRanges()
-            selection.addRange(inside)
-        } else {
-            this.elements.content.append(pre, after)
-        }
-
-        this.highlightEditorCodeBlocks({ preserveCaret: true })
-        this.saveSelection()
-        this.markAsChanged()
-        if (this.previewVisible) this.updatePreview()
-    }
-
-    /**
-     * Applies a font size from the allowed list (12px to 32px).
-     * @param {string} size
-     */
-    applyFontSize(size) {
-        const allowed = ['12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px']
-        if (!allowed.includes(size) || this.sourceMode) return
-
-        this.elements.content.focus()
-        this.restoreSelection()
-
-        const selection = window.getSelection()
-        if (!selection || !selection.rangeCount) return
-        const range = selection.getRangeAt(0)
-        if (!this.elements.content.contains(range.commonAncestorContainer)) return
-
-        const span = document.createElement('span')
-        span.style.fontSize = size
-
-        if (range.collapsed) {
-            span.textContent = '\u200B'
-            range.insertNode(span)
-            range.setStart(span.firstChild, 1)
-            range.collapse(true)
-        } else {
-            const frag = range.extractContents()
-            span.appendChild(frag)
-            range.insertNode(span)
-            range.selectNodeContents(span)
-        }
-
-        selection.removeAllRanges()
-        selection.addRange(range)
-        this.saveSelection()
-        this.markAsChanged()
-        if (this.previewVisible) this.updatePreview()
-    }
-
-    /**
-     * Opens the link bar, pre-filled from the link under the selection.
-     */
-    openLinkBar() {
-        this.saveSelection()
-        const selection = window.getSelection()
-        const anchor = selection?.anchorNode
-            ? (selection.anchorNode.nodeType === 1 ? selection.anchorNode : selection.anchorNode.parentElement)?.closest('a')
-            : null
-
-        this.elements.tableBar.hidden = true
-        this.elements.linkBar.hidden = false
-        this.elements.linkUrl.value = anchor ? (anchor.getAttribute('href') || '') : 'https://'
-        this.elements.linkText.value = anchor ? (anchor.textContent || '') : (selection?.toString() || '')
-        this.elements.linkBlank.checked = anchor ? anchor.getAttribute('target') === '_blank' : true
-        this.elements.linkRemove.hidden = !anchor
-        this.elements.linkUrl.focus()
-    }
-
-    /**
-     * Creates or updates a link from the values in the link bar.
-     * @description The URL is validated before the link is applied.
-     */
-    applyLinkFromBar() {
-        const rawUrl = (this.elements.linkUrl.value || '').trim()
-        const label = (this.elements.linkText.value || '').trim()
-        const openBlank = this.elements.linkBlank.checked
-
-        if (!rawUrl || !/^(https?:\/\/|\/|mailto:|#)/i.test(rawUrl)) {
-            this.elements.linkUrl.focus()
-            return
-        }
-
-        this.elements.content.focus()
-        this.restoreSelection()
-
-        const selection = window.getSelection()
-        if (!selection || !selection.rangeCount) return
-        const range = selection.getRangeAt(0)
-        const existing = (range.commonAncestorContainer.nodeType === 1
-            ? range.commonAncestorContainer
-            : range.commonAncestorContainer.parentElement
-        )?.closest('a')
-
-        if (existing) {
-            existing.setAttribute('href', rawUrl)
-            if (label) existing.textContent = label
-            if (openBlank) {
-                existing.setAttribute('target', '_blank')
-                existing.setAttribute('rel', 'nofollow noopener noreferrer')
-                existing.classList.add('ext-link-icon')
-            } else {
-                existing.removeAttribute('target')
-                existing.removeAttribute('rel')
-                existing.classList.remove('ext-link-icon')
-            }
-        } else {
-            const anchor = document.createElement('a')
-            anchor.setAttribute('href', rawUrl)
-            anchor.textContent = label || range.toString() || rawUrl
-            if (openBlank) {
-                anchor.setAttribute('target', '_blank')
-                anchor.setAttribute('rel', 'nofollow noopener noreferrer')
-                anchor.classList.add('ext-link-icon')
-            }
-            range.deleteContents()
-            range.insertNode(anchor)
-            range.setStartAfter(anchor)
-            range.collapse(true)
-            selection.removeAllRanges()
-            selection.addRange(range)
-        }
-
-        this.elements.linkBar.hidden = true
-        this.saveSelection()
-        this.markAsChanged()
-        if (this.previewVisible) this.updatePreview()
-    }
-
-    /**
-     * Removes the link at the selection.
-     */
-    removeLinkAtSelection() {
-        this.elements.content.focus()
-        this.restoreSelection()
-        const selection = window.getSelection()
-        const anchor = selection?.anchorNode
-            ? (selection.anchorNode.nodeType === 1 ? selection.anchorNode : selection.anchorNode.parentElement)?.closest('a')
-            : null
-
-        if (anchor) {
-            const text = document.createTextNode(anchor.textContent || '')
-            anchor.replaceWith(text)
-            this.markAsChanged()
-            if (this.previewVisible) this.updatePreview()
-        }
-        this.elements.linkBar.hidden = true
-    }
-
-    /**
-     * Inserts a table with the rows and columns from the table bar.
-     * @description The table is limited to 20 rows and 10 columns.
-     */
-    insertTableFromBar() {
-        const rows = Math.min(20, Math.max(1, Number(this.elements.tableRows.value) || 3))
-        const cols = Math.min(10, Math.max(1, Number(this.elements.tableCols.value) || 3))
-
-        const table = document.createElement('table')
-        table.className = 'table table-bordered table-sm'
-
-        const thead = document.createElement('thead')
-        const headRow = document.createElement('tr')
-        for (let c = 0; c < cols; c++) {
-            const th = document.createElement('th')
-            th.scope = 'col'
-            th.textContent = `Col ${c + 1}`
-            headRow.appendChild(th)
-        }
-        thead.appendChild(headRow)
-        table.appendChild(thead)
-
-        if (rows > 1) {
-            const tbody = document.createElement('tbody')
-            for (let r = 1; r < rows; r++) {
-                const tr = document.createElement('tr')
-                for (let c = 0; c < cols; c++) {
-                    const td = document.createElement('td')
-                    td.innerHTML = '<br>'
-                    tr.appendChild(td)
-                }
-                tbody.appendChild(tr)
-            }
-            table.appendChild(tbody)
-        }
-
-        this.elements.content.focus()
-        this.restoreSelection()
-
-        const selection = window.getSelection()
-        const after = document.createElement('p')
-        after.innerHTML = '<br>'
-
-        if (selection && selection.rangeCount) {
-            const range = selection.getRangeAt(0)
-            range.deleteContents()
-            range.insertNode(after)
-            range.insertNode(table)
-        } else {
-            this.elements.content.append(table, after)
-        }
-
-        this.elements.tableBar.hidden = true
-        this.saveSelection()
-        this.markAsChanged()
-        if (this.previewVisible) this.updatePreview()
-    }
-
-    /**
-     * Handles keyboard shortcuts and the Enter and Tab behavior in the content area.
-     * @param {KeyboardEvent} event
-     */
-    handleKeyDown(event) {
-        if ((event.ctrlKey || event.metaKey) && !event.shiftKey) {
-            const key = event.key.toLowerCase()
-            if (key === 'b') {
-                event.preventDefault()
-                this.applyToolbarAction('bold')
-                return
-            }
-            if (key === 'i') {
-                event.preventDefault()
-                this.applyToolbarAction('italic')
-                return
-            }
-            if (key === 'u') {
-                event.preventDefault()
-                this.applyToolbarAction('underline')
-                return
-            }
-            if (key === 'k') {
-                event.preventDefault()
-                this.openLinkBar()
-                return
-            }
-        }
-
-        if (event.key === 'Delete' || event.key === 'Backspace') {
-            if (this.selectedImage) {
-                event.preventDefault()
-                this.deleteSelectedImage()
-                return
-            }
-        }
-
-        if (event.key === 'Tab') {
-            const selection = window.getSelection()
-            const pre = selection?.anchorNode
-                ? (selection.anchorNode.nodeType === 1 ? selection.anchorNode : selection.anchorNode.parentElement)?.closest('pre')
-                : null
-            if (pre) {
-                event.preventDefault()
-                document.execCommand('insertText', false, '    ')
-                this.markAsChanged()
-                this.scheduleCodeHighlight()
-                if (this.previewVisible) this.updatePreview()
-            }
-            return
-        }
-
-        if (event.key === 'Enter') {
-            const selection = window.getSelection()
-            const pre = selection?.anchorNode
-                ? (selection.anchorNode.nodeType === 1 ? selection.anchorNode : selection.anchorNode.parentElement)?.closest('pre')
-                : null
-            if (pre) {
-                event.preventDefault()
-                if (event.ctrlKey || event.metaKey || event.shiftKey) {
-                    let next = pre.nextElementSibling
-                    if (!next) {
-                        next = document.createElement('p')
-                        next.innerHTML = '<br>'
-                        pre.after(next)
-                    }
-                    const exitRange = document.createRange()
-                    exitRange.selectNodeContents(next)
-                    exitRange.collapse(true)
-                    selection.removeAllRanges()
-                    selection.addRange(exitRange)
-                    this.saveSelection()
-                } else {
-                    document.execCommand('insertText', false, '\n')
-                    this.markAsChanged()
-                    this.scheduleCodeHighlight()
-                    if (this.previewVisible) this.updatePreview()
-                }
-            }
-        }
-    }
-
-    /**
-     * Handles paste events.
-     * @description Inside a pre block, pastes plain text and keeps line breaks. Elsewhere, pastes sanitized HTML.
-     * @param {ClipboardEvent} event
-     * @return {Promise<void>}
-     */
-    async handlePaste(event) {
-        const clipboard = event.clipboardData
-        if (!clipboard) return
-
-        const selection = window.getSelection()
-        const insidePre = selection?.anchorNode
-            ? (selection.anchorNode.nodeType === 1 ? selection.anchorNode : selection.anchorNode.parentElement)?.closest('pre')
-            : null
-        if (insidePre && this.elements.content.contains(insidePre)) {
-            const plain = clipboard.getData('text/plain')
-            if (plain !== undefined) {
-                event.preventDefault()
-                document.execCommand('insertText', false, String(plain).replace(/\r\n?/g, '\n'))
-                this.saveSelection()
-                this.markAsChanged()
-                this.highlightEditorCodeBlocks({ preserveCaret: true })
-                this.updateDerivedMetadata()
-                if (this.previewVisible) this.updatePreview()
-                return
-            }
-        }
-
-        const imageFiles = Array.from(clipboard.files || []).filter(
-            file => file.type && file.type.startsWith('image/')
-        )
-        if (imageFiles.length) {
-            event.preventDefault()
-            await this.insertImages(imageFiles)
-            return
-        }
-
-        // 2. HTML limpo (remove mso-*, Word, scripts, estilos invasivos)
-        const html = clipboard.getData('text/html')
-        if (html) {
-            event.preventDefault()
-            const clean = this.sanitizePastedHTML(html)
-            document.execCommand('insertHTML', false, clean)
-            this.highlightEditorCodeBlocks({ preserveCaret: true })
-            this.saveSelection()
-            this.markAsChanged()
-            this.updateDerivedMetadata()
-            if (this.previewVisible) this.updatePreview()
-            return
-        }
-    }
-
-    /**
-     * Removes unsafe or unsupported nodes from pasted HTML.
-     * @param {string} rawHtml
-     * @return {DocumentFragment} The sanitized content.
-     */
-    sanitizePastedHTML(rawHtml) {
-        const parser = new DOMParser()
-        const doc = parser.parseFromString(String(rawHtml || ''), 'text/html')
-        const fragment = document.createDocumentFragment()
-
-        /**
-         * Copies the allowed nodes from the parsed document to the target node.
-         * @private
-         * @param {Node} node - Source node.
-         * @param {Node} targetParent - Destination node.
-         */
-        const walk = (node, targetParent) => {
-            for (const child of Array.from(node.childNodes)) {
-                if (child.nodeType === Node.TEXT_NODE) {
-                    targetParent.appendChild(document.createTextNode(child.textContent))
-                    continue
-                }
-                if (child.nodeType !== Node.ELEMENT_NODE) continue
-
-                const tag = child.tagName.toUpperCase()
-                if (/^(SCRIPT|STYLE|META|LINK|XML|OBJECT|EMBED|IFRAME|NOSCRIPT|O:P)$/i.test(tag)) {
-                    continue
-                }
-
-                if (!ALLOWED_TAGS.has(tag)) {
-                    walk(child, targetParent)
-                    continue
-                }
-
-                if (tag === 'PRE') {
-                    const cleanPre = document.createElement('pre')
-                    const innerCode = child.querySelector('code')
-                    const langMatch = /(?:^|\s)(language-\S+)/.exec(innerCode?.className || '')
-                    const cleanCode = document.createElement('code')
-                    if (langMatch) {
-                        cleanCode.className = langMatch[1]
-                    }
-                    cleanCode.textContent = readCodeText(innerCode || child)
-                    cleanPre.appendChild(cleanCode)
-                    targetParent.appendChild(cleanPre)
-                    continue
-                }
-
-                const cleanEl = document.createElement(tag.toLowerCase())
-
-                if (tag === 'A') {
-                    const href = child.getAttribute('href') || ''
-                    if (/^(https?:\/\/|\/|mailto:|#)/i.test(href)) {
-                        cleanEl.setAttribute('href', href)
-                        if (href.startsWith('http')) {
-                            cleanEl.setAttribute('target', '_blank')
-                            cleanEl.setAttribute('rel', 'nofollow noopener noreferrer')
-                            cleanEl.classList.add('ext-link-icon')
-                        }
-                    }
-                } else if (tag === 'IMG') {
-                    const src = child.getAttribute('data-src') || child.getAttribute('src') || ''
-                    if (/^(https?:\/\/|\/assets\/|blob:)/i.test(src)) {
-                        cleanEl.setAttribute('src', src)
-                        cleanEl.setAttribute('alt', child.getAttribute('alt') || '')
-                        cleanEl.className = 'img-fluid'
-                        if (child.dataset.mediaHash) {
-                            cleanEl.dataset.mediaHash = child.dataset.mediaHash
-                        }
-                    } else {
-                        continue
-                    }
-                } else if (tag === 'TABLE') {
-                    cleanEl.className = 'table table-bordered table-sm'
-                }
-
-                walk(child, cleanEl)
-                targetParent.appendChild(cleanEl)
-            }
-        }
-
-        walk(doc.body, fragment)
-        const holder = document.createElement('div')
-        holder.appendChild(fragment)
-        return holder.innerHTML
-    }
-
-    /**
-     * Updates the toolbar buttons to reflect the formats at the caret.
-     * @description Does nothing in source mode.
-     */
-    refreshToolbarState() {
-        if (this.sourceMode) return
-        const commands = {
-            bold: 'bold',
-            italic: 'italic',
-            underline: 'underline',
-            strike: 'strikeThrough',
-            'unordered-list': 'insertUnorderedList',
-            'ordered-list': 'insertOrderedList'
-        }
-
-        for (const [action, cmd] of Object.entries(commands)) {
-            const btn = this.elements.toolbar.querySelector(`[data-editor-action="${action}"]`)
-            if (!btn) continue
-            try {
-                btn.classList.toggle('active', document.queryCommandState(cmd))
-            } catch {
-                // Ignora
-            }
-        }
-
-        if (this.elements.blockFormat) {
-            try {
-                const block = String(document.queryCommandValue('formatBlock') || 'p')
-                    .replace(/[<>]/g, '')
-                    .toLowerCase()
-                if (this.elements.blockFormat.querySelector(`option[value="${block}"]`)) {
-                    this.elements.blockFormat.value = block
-                }
-            } catch {
-                // Ignora
-            }
-        }
-    }
-
-
-    /**
-     * Selects an image so it can be resized, aligned or captioned.
-     * @param {HTMLImageElement} img
-     */
-    selectImage(img) {
-        this.clearImageSelection()
-        this.selectedImage = img
-        img.classList.add('wysiwyg-img-selected')
-
-        const overlay = this.elements.imageOverlay
-        if (!overlay) return
-
-        const currentWidth = this.readImageWidthPercent(img)
-        this.elements.imgWidth.value = String(currentWidth)
-        this.elements.imgWidthLabel.textContent = `${currentWidth}%`
-        this.elements.imgAlt.value = img.getAttribute('alt') || ''
-
-        const figure = img.closest('figure')
-        const caption = figure?.querySelector('figcaption')
-        this.elements.imgCaption.value = caption ? caption.textContent : ''
-
-        overlay.hidden = false
-    }
-
-    /**
-     * Removes the selection from the current image.
-     */
-    clearImageSelection() {
-        if (this.selectedImage) {
-            this.selectedImage.classList.remove('wysiwyg-img-selected')
-            this.selectedImage = null
-        }
-        if (this.elements.imageOverlay) {
-            this.elements.imageOverlay.hidden = true
-        }
-    }
-
-    /**
-     * Reads the width of an image in percent, from data-width-percent or from its style.
-     * @param {HTMLImageElement} img
-     * @return {number}
-     */
-    readImageWidthPercent(img) {
-        const attr = Number(img.dataset.widthPercent)
-        if (Number.isFinite(attr) && attr > 0) return attr
-        const styleWidth = img.style.width || ''
-        const pct = styleWidth.match(/(\d+(?:\.\d+)?)%/)
-        if (pct) return Math.min(100, Math.max(15, Math.round(Number(pct[1]))))
-        return 100
-    }
-
-    /**
-     * Sets the width of the selected image.
-     * @param {number} percent
-     * @description The value is limited to the range 15 to 100.
-     */
-    setImageWidth(percent) {
-        if (!this.selectedImage) return
-        const clamped = Math.min(100, Math.max(15, Math.round(percent)))
-        this.selectedImage.dataset.widthPercent = String(clamped)
-        this.selectedImage.style.width = clamped === 100 ? '' : `${clamped}%`
-        this.selectedImage.style.height = 'auto'
-        this.elements.imgWidth.value = String(clamped)
-        this.elements.imgWidthLabel.textContent = `${clamped}%`
-        this.markAsChanged()
-        if (this.previewVisible) this.updatePreview()
-    }
-
-    /**
-     * Aligns the selected image.
-     * @param {string} align - left, center or right.
-     */
-    setImageAlignment(align) {
-        if (!this.selectedImage) return
-        const wrapper = this.selectedImage.closest('figure') ||
-            this.selectedImage.closest('picture') ||
-            this.selectedImage
-
-        wrapper.classList.remove(
-            'post-image-left',
-            'post-image-center',
-            'post-image-right',
-            'post-image-full'
-        )
-        wrapper.classList.add(`post-image-${align}`)
-
-        if (align === 'full') {
-            this.setImageWidth(100)
-        }
-        this.markAsChanged()
-        if (this.previewVisible) this.updatePreview()
-    }
-
-    /**
-     * Sets, updates or removes the caption of an image.
-     * @param {HTMLImageElement} img
-     * @param {string} text - Caption text. Empty text removes the caption.
-     */
-    setImageCaption(img, text) {
-        const clean = String(text || '').trim()
-        let figure = img.closest('figure')
-        const picture = img.closest('picture')
-
-        if (!clean) {
-            if (figure) {
-                const figcaption = figure.querySelector('figcaption')
-                if (figcaption) figcaption.remove()
-            }
-            this.markAsChanged()
-            return
-        }
-
-        if (!figure) {
-            figure = document.createElement('figure')
-            figure.className = 'post-figure text-center my-3'
-            const targetNode = picture || img
-            targetNode.before(figure)
-            figure.appendChild(targetNode)
-        }
-
-        let figcaption = figure.querySelector('figcaption')
-        if (!figcaption) {
-            figcaption = document.createElement('figcaption')
-            figcaption.className = 'figure-caption small text-muted mt-1'
-            figure.appendChild(figcaption)
-        }
-        figcaption.textContent = clean
-        this.markAsChanged()
-        if (this.previewVisible) this.updatePreview()
-    }
-
-    /**
-     * Removes the selected image together with its figure or picture wrapper.
-     */
-    deleteSelectedImage() {
-        if (!this.selectedImage) return
-        const figure = this.selectedImage.closest('figure')
-        const picture = this.selectedImage.closest('picture')
-        const target = figure || picture || this.selectedImage
-        target.remove()
-        this.clearImageSelection()
-        this.markAsChanged()
-        this.updateDerivedMetadata()
-        if (this.previewVisible) this.updatePreview()
-        this.cleanupImages()
-    }
-
+    applyCommand(command, value = null) { EditorCommands.applyCommand(this, command, value) }
+    applyBlockTag(tag) { EditorCommands.applyBlockTag(this, tag) }
+    applyToolbarAction(action) { EditorCommands.applyToolbarAction(this, action) }
+    toggleInlineCode() { EditorCommands.toggleInlineCode(this) }
+    insertCodeBlock() { EditorCommands.insertCodeBlock(this) }
+    applyFontSize(size) { EditorCommands.applyFontSize(this, size) }
+    openLinkBar() { EditorCommands.openLinkBar(this) }
+    applyLinkFromBar() { EditorCommands.applyLinkFromBar(this) }
+    removeLinkAtSelection() { EditorCommands.removeLinkAtSelection(this) }
+    insertTableFromBar() { EditorCommands.insertTableFromBar(this) }
+    handleKeyDown(event) { EditorCommands.handleKeyDown(this, event) }
+    handlePaste(event) { return EditorCommands.handlePaste(this, event) }
+    sanitizePastedHTML(rawHtml) { return sanitizePastedHTML(rawHtml) }
+    refreshToolbarState() { EditorCommands.refreshToolbarState(this) }
+
+    selectImage(img) { EditorMedia.selectImage(this, img) }
+    clearImageSelection() { EditorMedia.clearImageSelection(this) }
+    readImageWidthPercent(img) { return EditorMedia.readImageWidthPercent(img) }
+    setImageWidth(percent) { EditorMedia.setImageWidth(this, percent) }
+    setImageAlignment(align) { EditorMedia.setImageAlignment(this, align) }
+    setImageCaption(img, text) { EditorMedia.setImageCaption(this, img, text) }
+    deleteSelectedImage() { EditorMedia.deleteSelectedImage(this) }
 
     /**
      * Switches between the visual editor and HTML source mode.
-     * @param {boolean} [enable] - Desired mode. Defaults to the opposite of the current mode.
+     * @param {boolean} [enable]
      */
     toggleSourceMode(enable = !this.sourceMode) {
         const nextMode = Boolean(enable)
@@ -1374,7 +503,7 @@ class WysiwygEditor {
 
     /**
      * Shows or hides the preview panel.
-     * @param {boolean} [visible] - Desired state. Defaults to the opposite of the current state.
+     * @param {boolean} [visible]
      */
     togglePreview(visible = !this.previewVisible) {
         this.previewVisible = Boolean(visible)
@@ -1409,165 +538,10 @@ class WysiwygEditor {
         return clone.innerHTML
     }
 
-    /**
-     * Measures the caret position inside a code block as character offsets.
-     * @param {HTMLElement} codeEl - Code element.
-     * @return {{start: number, end: number}|null} null when the caret is outside the code element.
-     */
-    measureCaretInCode(codeEl) {
-        const selection = window.getSelection()
-        if (!selection || !selection.rangeCount) return null
-        const range = selection.getRangeAt(0)
-        if (!codeEl.contains(range.startContainer) || !codeEl.contains(range.endContainer)) {
-            return null
-        }
-
-        /**
-         * Returns the character offset of a DOM position inside the code element.
-         * @private
-         * @param {Node} targetNode
-         * @param {number} targetOffset
-         * @return {number}
-         */
-        const offsetAt = (targetNode, targetOffset) => {
-            let count = 0
-            let done = false
-            /**
-             * Walks the text nodes and counts characters until the target node is reached.
-             * @private
-             * @param {Node} node
-             */
-            const walk = node => {
-                if (done) return
-                if (node === targetNode) {
-                    if (node.nodeType === Node.TEXT_NODE) {
-                        count += Math.min(targetOffset, (node.nodeValue || '').length)
-                    } else {
-                        const children = Array.from(node.childNodes)
-                        for (let idx = 0; idx < Math.min(targetOffset, children.length); idx++) {
-                            walk(children[idx])
-                            if (done) return
-                        }
-                    }
-                    done = true
-                    return
-                }
-                if (node.nodeType === Node.TEXT_NODE) {
-                    count += (node.nodeValue || '').length
-                    return
-                }
-                if (node.nodeType === Node.ELEMENT_NODE) {
-                    const tag = node.tagName.toUpperCase()
-                    if (tag === 'BR') {
-                        count += 1
-                        return
-                    }
-                    for (const child of node.childNodes) {
-                        walk(child)
-                        if (done) return
-                    }
-                }
-            }
-            walk(codeEl)
-            return count
-        }
-
-        return {
-            start: offsetAt(range.startContainer, range.startOffset),
-            end: offsetAt(range.endContainer, range.endOffset)
-        }
-    }
-
-    /**
-     * Restores the caret in a code block from offsets created by measureCaretInCode.
-     * @param {HTMLElement} codeEl - Code element.
-     * @param {{start: number, end: number}|null} offsets
-     */
-    restoreCaretInCode(codeEl, offsets) {
-        if (!offsets) return
-        const selection = window.getSelection()
-        if (!selection) return
-
-        /**
-         * Finds the text node and offset for a character index inside the code element.
-         * @private
-         * @param {number} charIndex
-         * @return {{node: Node, offset: number}|null}
-         */
-        const locate = charIndex => {
-            let remaining = Math.max(0, charIndex)
-            let lastText = null
-            const walker = document.createTreeWalker(codeEl, NodeFilter.SHOW_TEXT)
-            let node
-            while ((node = walker.nextNode())) {
-                lastText = node
-                const len = (node.nodeValue || '').length
-                if (remaining <= len) {
-                    return { node, offset: remaining }
-                }
-                remaining -= len
-            }
-            if (lastText) {
-                return { node: lastText, offset: (lastText.nodeValue || '').length }
-            }
-            return { node: codeEl, offset: codeEl.childNodes.length }
-        }
-
-        const startPos = locate(offsets.start)
-        const endPos = locate(offsets.end)
-        const range = document.createRange()
-        range.setStart(startPos.node, startPos.offset)
-        range.setEnd(endPos.node, endPos.offset)
-        selection.removeAllRanges()
-        selection.addRange(range)
-    }
-
-    /**
-     * Applies syntax highlighting to the code blocks in the editor.
-     * @param {Object} [options={}]
-     * @param {boolean} [options.preserveCaret=true] - Keeps the caret position in the active code block.
-     */
-    highlightEditorCodeBlocks({ preserveCaret = true } = {}) {
-        if (!this.elements.content || this.sourceMode) return
-
-        const selection = window.getSelection()
-        const activeCode = preserveCaret && selection?.rangeCount
-            ? (selection.anchorNode?.nodeType === 1
-                ? selection.anchorNode
-                : selection.anchorNode?.parentElement)?.closest('pre > code')
-            : null
-
-        const caretOffsets = activeCode && this.elements.content.contains(activeCode)
-            ? this.measureCaretInCode(activeCode)
-            : null
-
-        highlightCodeBlocks(this.elements.content, {
-            autoDetect: true,
-            normalizeBarePre: true
-        })
-
-        if (activeCode && caretOffsets && this.elements.content.contains(activeCode)) {
-            this.restoreCaretInCode(activeCode, caretOffsets)
-            this.saveSelection()
-        }
-    }
-
-    /**
-     * Schedules a highlighting pass after a short delay.
-     * @description Pending passes are cancelled, so only the latest one runs.
-     */
-    scheduleCodeHighlight() {
-        if (this.highlightTimer) {
-            clearTimeout(this.highlightTimer)
-        }
-        if (!this.elements.content || this.sourceMode || !this.elements.content.querySelector('pre')) {
-            return
-        }
-        this.highlightTimer = setTimeout(() => {
-            this.highlightTimer = null
-            this.highlightEditorCodeBlocks({ preserveCaret: true })
-        }, 140)
-    }
+    measureCaretInCode(codeEl) { return measureCaretInCode(codeEl) }
+    restoreCaretInCode(codeEl, offsets) { restoreCaretInCode(codeEl, offsets) }
+    highlightEditorCodeBlocks(options) { highlightEditorCodeBlocks(this, options) }
+    scheduleCodeHighlight() { scheduleCodeHighlight(this) }
 
     /**
      * Loads HTML into the content area and highlights its code blocks.
@@ -1597,39 +571,7 @@ class WysiwygEditor {
         if (this.previewVisible) this.updatePreview()
     }
 
-    /**
-     * Converts picture elements into img elements so they can be edited.
-     * @param {string} html
-     * @return {string}
-     */
-    unwrapPicturesForEditor(html) {
-        const parser = new DOMParser()
-        const doc = parser.parseFromString(html, 'text/html')
-
-        doc.querySelectorAll('pre').forEach(pre => {
-            const code = pre.querySelector('code')
-            if (code) {
-                code.textContent = readCodeText(code)
-            } else {
-                const newCode = doc.createElement('code')
-                newCode.textContent = readCodeText(pre)
-                pre.replaceChildren(newCode)
-            }
-        })
-        stripCodeHighlight(doc.body)
-
-        doc.querySelectorAll('img').forEach(img => {
-            const dataSrc = img.getAttribute('data-src')
-            if (dataSrc && (!img.getAttribute('src') || img.getAttribute('src').includes('1x1.gif'))) {
-                img.setAttribute('src', dataSrc.startsWith('/') || dataSrc.startsWith('http') || dataSrc.startsWith('blob:') ? dataSrc : `/${dataSrc.replace(/^\/+/, '')}`)
-            }
-            img.removeAttribute('data-lazy-target')
-            img.removeAttribute('loading')
-            img.classList.remove('lazy-isloaded')
-        })
-
-        return doc.body.innerHTML
-    }
+    unwrapPicturesForEditor(html) { return unwrapPicturesForEditor(html) }
 
     /**
      * Updates the preview panel with the current content.
@@ -1647,39 +589,20 @@ class WysiwygEditor {
         this.updateDerivedMetadata()
     }
 
-    /**
-     * Builds a summary of up to 160 characters from the text, cut at a word boundary.
-     * @return {string}
-     */
-    buildAutomaticSummary() {
-        const text = this.extractPlainText()
-        if (!text) return ''
-        const limit = 160
-        if (text.length <= limit) return text
-        const excerpt = text.slice(0, limit + 1)
-        const lastSpace = excerpt.lastIndexOf(' ')
-        return (lastSpace > 0 ? excerpt.slice(0, lastSpace) : excerpt.slice(0, limit)).trim()
-    }
-
-    /**
-     * Returns the plain text of the post, from the source field or the content area.
-     * @return {string}
-     */
     extractPlainText() {
-        const source = this.sourceMode
-            ? (() => {
-                const tmp = document.createElement('div')
-                tmp.innerHTML = this.elements.htmlSource.value
-                return tmp.textContent || ''
-            })()
-            : (this.elements.content?.textContent || '')
+        return extractPlainText({
+            sourceMode: this.sourceMode,
+            htmlSourceEl: this.elements.htmlSource,
+            contentEl: this.elements.content
+        })
+    }
 
-        return source.replace(/\s+/g, ' ').trim()
+    buildAutomaticSummary() {
+        return buildAutomaticSummary(this.extractPlainText())
     }
 
     /**
-     * Updates the word count and the reading time.
-     * @description Reading time assumes 250 words per minute, with a minimum of 1 minute.
+     * Updates the word count, reading time, and automatic summary.
      */
     updateDerivedMetadata() {
         const text = this.extractPlainText()
@@ -1687,7 +610,7 @@ class WysiwygEditor {
         this.wordCount = words
         this.readingTime = Math.max(1, Math.ceil(words / 250))
 
-        this.autoSummary = this.buildAutomaticSummary()
+        this.autoSummary = buildAutomaticSummary(text)
         if (!this.summaryManual && this.elements.summary) {
             this.elements.summary.value = this.autoSummary
         }
@@ -1736,367 +659,21 @@ class WysiwygEditor {
         }
     }
 
+    insertImages(files) { return EditorMedia.insertImages(this, files) }
+    readImageDimensions(blob) { return EditorMedia.readImageDimensions(blob) }
+    hashFile(file) { return EditorMedia.hashFile(file) }
+    loadMedia(hashes) { return EditorMedia.loadMedia(this, hashes) }
+    releaseMedia() { EditorMedia.releaseMedia(this) }
+    prepareImages(rawHtml) { return EditorMedia.prepareImages(this, rawHtml) }
+
+    getDraftKey(title) { return EditorDrafts.getDraftKey(title) }
+    buildDraftRecord() { return EditorDrafts.buildDraftRecord(this) }
 
     /**
-     * Inserts image files into the editor.
-     * @description Images are processed, hashed and stored in the drafts store. Only files with an image MIME type are used.
-     * @param {FileList|File[]} files
-     * @return {Promise<void>}
-     */
-    async insertImages(files) {
-        const list = Array.from(files || []).filter(
-            file => file.type && file.type.startsWith('image/')
-        )
-
-        if (!list.length) return
-
-        if (!this.db) {
-            this.setStatus('images_db_unavailable')
-            return
-        }
-
-        this._pendingInserts++
-
-        try {
-            const originalSize = list.reduce((total, file) => total + file.size, 0)
-            let processedSize = 0
-            const nodes = []
-
-            for (const selectedFile of list) {
-                let file = selectedFile
-                try {
-                    file = await this.imageProcessor.process(selectedFile)
-                } catch {
-                    file = selectedFile
-                }
-
-                if (!(file instanceof Blob)) file = selectedFile
-                processedSize += file.size
-
-                const hash = await this.hashFile(file)
-                const dims = await this.readImageDimensions(file)
-
-                await this._enqueue(async () => {
-                    const key = IMAGE_PREFIX + hash
-                    const exists = await this.db.read({ tbn: DRAFTS_STORE, tbk: key })
-                    if (exists) return
-
-                    await this.db.create([{
-                        tbn: DRAFTS_STORE,
-                        tbk: key,
-                        tbv: {
-                            kind: 'image',
-                            name: file.name || selectedFile.name,
-                            type: file.type || selectedFile.type,
-                            size: file.size,
-                            width: dims.width,
-                            height: dims.height,
-                            blob: file,
-                            createdAt: new Date().toISOString()
-                        }
-                    }])
-                })
-
-                if (!this.mediaURLs.has(hash)) {
-                    this.mediaURLs.set(hash, URL.createObjectURL(file))
-                }
-
-                const alt = selectedFile.name
-                    .replace(/\.[^.]+$/, '')
-                    .replace(/[<>"']/g, ' ')
-                    .trim() || 'imagem'
-
-                const picture = document.createElement('picture')
-                picture.className = 'post-image-center my-3'
-
-                const img = document.createElement('img')
-                img.src = this.mediaURLs.get(hash)
-                img.alt = alt
-                img.className = 'img-fluid'
-                img.dataset.mediaHash = hash
-                if (dims.width) img.setAttribute('width', String(dims.width))
-                if (dims.height) img.setAttribute('height', String(dims.height))
-
-                picture.appendChild(img)
-                nodes.push(picture)
-            }
-
-            if (this.sourceMode) this.toggleSourceMode(false)
-
-            this.elements.content.focus()
-            this.restoreSelection()
-
-            const selection = window.getSelection()
-            const range = selection && selection.rangeCount
-                ? selection.getRangeAt(0)
-                : null
-
-            if (range && this.elements.content.contains(range.commonAncestorContainer)) {
-                range.deleteContents()
-                const after = document.createElement('p')
-                after.innerHTML = '<br>'
-                range.insertNode(after)
-                for (let i = nodes.length - 1; i >= 0; i--) {
-                    range.insertNode(nodes[i])
-                }
-                range.setStart(after, 0)
-                range.collapse(true)
-                selection.removeAllRanges()
-                selection.addRange(range)
-            } else {
-                for (const node of nodes) {
-                    const p = document.createElement('p')
-                    p.innerHTML = '<br>'
-                    this.elements.content.append(node, p)
-                }
-            }
-
-            this.saveSelection()
-            this.markAsChanged()
-            this.updateDerivedMetadata()
-            if (this.previewVisible) this.updatePreview()
-
-            if (processedSize < originalSize) {
-                /**
-                 * Formats a size in bytes as KB or MB.
-                 * @private
-                 * @param {number} size
-                 * @return {string}
-                 */
-                const formatSize = size => size >= 1048576
-                    ? (size / 1048576).toFixed(2) + ' MB'
-                    : (size / 1024).toFixed(1) + ' KB'
-                this.setStatus('images_optimized', formatSize(originalSize), formatSize(processedSize))
-            } else {
-                this.setStatus('images_added')
-            }
-        } catch (error) {
-            console.error('[WysiwygEditor]: Erro ao guardar imagem:', error)
-            this.setStatus('image_save_error')
-        } finally {
-            this._pendingInserts--
-        }
-    }
-
-    /**
-     * Reads the width and height of an image.
-     * @param {Blob} blob
-     * @return {Promise<{width: number, height: number}>} 0 by 0 when createImageBitmap is unavailable.
-     */
-    async readImageDimensions(blob) {
-        if (typeof createImageBitmap !== 'function') return { width: 0, height: 0 }
-        try {
-            const bitmap = await createImageBitmap(blob)
-            const dims = { width: bitmap.width, height: bitmap.height }
-            bitmap.close()
-            return dims
-        } catch {
-            return { width: 0, height: 0 }
-        }
-    }
-
-    /**
-     * Computes the SHA-256 hash of a file, used as the image key.
-     * @param {File|Blob} file
-     * @return {Promise<string>}
-     */
-    async hashFile(file) {
-        const buffer = await file.arrayBuffer()
-        if (globalThis.crypto && crypto.subtle) {
-            try {
-                const digest = await crypto.subtle.digest('SHA-256', buffer)
-                return Array.from(new Uint8Array(digest))
-                    .map(byte => byte.toString(16).padStart(2, '0'))
-                    .join('')
-            } catch {
-            }
-        }
-
-        const bytes = new Uint8Array(buffer)
-        let h1 = 0xdeadbeef
-        let h2 = 0x41c6ce57
-        for (let i = 0; i < bytes.length; i++) {
-            h1 = Math.imul(h1 ^ bytes[i], 2654435761)
-            h2 = Math.imul(h2 ^ bytes[i], 1597334677)
-        }
-        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
-        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
-        return 'f' + (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0') + '-' + bytes.length
-    }
-
-    /**
-     * Loads the images for the given hashes from the database and creates object URLs.
-     * @param {string[]} hashes
-     * @return {Promise<void>}
-     */
-    async loadMedia(hashes) {
-        if (!this.db) return
-        let changed = false
-
-        for (const hash of hashes) {
-            if (this.mediaLoading.has(hash)) continue
-            this.mediaLoading.add(hash)
-
-            try {
-                const record = await this.db.read({ tbn: DRAFTS_STORE, tbk: IMAGE_PREFIX + hash })
-                if (record && record.blob) {
-                    const objectURL = URL.createObjectURL(record.blob)
-                    this.mediaURLs.set(hash, objectURL)
-                    this.elements.content.querySelectorAll(`img[data-media-hash="${hash}"]`).forEach(img => {
-                        img.src = objectURL
-                    })
-                    changed = true
-                } else {
-                    this.mediaMissing.add(hash)
-                }
-            } catch {
-                this.mediaMissing.add(hash)
-            } finally {
-                this.mediaLoading.delete(hash)
-            }
-        }
-
-        if (changed && this.previewVisible) this.updatePreview()
-    }
-
-    /**
-     * Revokes the object URLs and clears the media caches.
-     */
-    releaseMedia() {
-        this.mediaURLs.forEach(url => URL.revokeObjectURL(url))
-        this.mediaURLs.clear()
-        this.mediaLoading.clear()
-        this.mediaMissing.clear()
-    }
-
-    /**
-     * Prepares all local images to be sent to GitHub and serializes the final HTML.
-     * @description Each image is wrapped in a picture element with a 1x1 placeholder and a data-src attribute, so it is loaded lazily.
-     * @param {string} rawHtml - HTML of the post.
-     * @return {Promise<string>}
-     */
-    async prepareImages(rawHtml) {
-        const parser = new DOMParser()
-        const doc = parser.parseFromString(String(rawHtml || ''), 'text/html')
-
-        doc.querySelectorAll('.wysiwyg-img-selected').forEach(node => {
-            node.classList.remove('wysiwyg-img-selected')
-        })
-        stripCodeHighlight(doc.body)
-
-        const images = []
-        const seenPath = new Set()
-
-        const imgs = Array.from(doc.body.querySelectorAll('img'))
-        for (const img of imgs) {
-            const hash = img.dataset.mediaHash
-            let repoPath = null
-
-            if (hash) {
-                if (!this.db) {
-                    throw new Error('Banco de dados indisponível para recuperar as imagens.')
-                }
-
-                const record = await this.db.read({
-                    tbn: DRAFTS_STORE,
-                    tbk: IMAGE_PREFIX + hash
-                })
-
-                if (!record || !record.blob) {
-                    throw new Error(`A imagem ${hash} não foi encontrada no armazenamento local.`)
-                }
-
-                const type = record.type || record.blob.type || ''
-                const extension = IMAGE_EXTENSIONS[type] || 'webp'
-                repoPath = `assets/posts/images/${hash}.${extension}`
-
-                if (!seenPath.has(repoPath)) {
-                    seenPath.add(repoPath)
-                    images.push({
-                        path: repoPath,
-                        file: record.blob
-                    })
-                }
-
-                if (record.width && !img.getAttribute('width')) {
-                    img.setAttribute('width', String(record.width))
-                }
-                if (record.height && !img.getAttribute('height')) {
-                    img.setAttribute('height', String(record.height))
-                }
-
-                img.removeAttribute('data-media-hash')
-            } else {
-                const candidate = img.getAttribute('data-src') || img.getAttribute('src') || ''
-                const normalized = candidate.replace(/^\/+/, '')
-                if (normalized.startsWith('assets/posts/images/')) {
-                    repoPath = normalized
-                }
-            }
-
-            const finalSrc = repoPath
-                ? `/${repoPath}`
-                : (img.getAttribute('data-src') || img.getAttribute('src') || '')
-
-            if (finalSrc) {
-                img.setAttribute('src', LAZY_PLACEHOLDER)
-                img.setAttribute('data-src', finalSrc)
-                img.setAttribute('data-lazy-target', '')
-                img.removeAttribute('loading')
-                img.classList.remove('lazy-isloaded')
-                img.classList.add('img-fluid')
-            }
-
-            if (!img.closest('picture')) {
-                const picture = doc.createElement('picture')
-                img.before(picture)
-                picture.appendChild(img)
-            }
-        }
-
-        return {
-            html: doc.body.innerHTML.trim(),
-            images
-        }
-    }
-
-    // ---------- Rascunhos & Autosave ----------
-
-    /**
-     * Builds the draft key from the title.
-     * @param {string} title
-     * @return {string} The title, normalized and with collapsed spaces, prefixed by the draft prefix.
-     */
-    getDraftKey(title) {
-        return DRAFT_PREFIX + String(title || '')
-            .normalize('NFC')
-            .trim()
-            .replace(/\s+/g, ' ')
-            .toLowerCase()
-    }
-
-    /**
-     * Builds the record stored as a draft from the current editor data.
-     * @return {Object}
-     */
-    buildDraftRecord() {
-        const data = this.getEditorData()
-        return {
-            title: data.title,
-            slug: data.slug,
-            summary: data.summary,
-            summaryManual: this.summaryManual,
-            content: data.content,
-            tags: data.tags,
-            updatedAt: new Date().toISOString()
-        }
-    }
-
-    /**
-     * Runs a storage task after the previous ones, so storage operations do not overlap.
+     * Runs a storage task sequentially so IndexedDB operations do not overlap.
      * @private
-     * @param {Function} task - Function that returns a promise.
-     * @return {Promise<*>} The result of the task.
+     * @param {Function} task
+     * @return {Promise<*>}
      */
     _enqueue(task) {
         const run = this._queue.then(task)
@@ -2104,21 +681,7 @@ class WysiwygEditor {
         return run
     }
 
-    /**
-     * Initializes the drafts storage and loads the draft list.
-     * @return {Promise<boolean>} false when the database is unavailable.
-     */
-    async initStorage() {
-        if (!this.db) {
-            this.setStatus('drafts_db_unavailable')
-            return false
-        }
-
-        await this.loadDraftList()
-        await this.restoreAutoSave()
-        await this.cleanupImages()
-        return true
-    }
+    initStorage() { return EditorDrafts.initStorage(this) }
 
     /**
      * Saves the draft when the page is hidden or closed.
@@ -2144,45 +707,13 @@ class WysiwygEditor {
         window.removeEventListener('pagehide', this._onPageHide)
     }
 
-    /**
-     * Saves the current content as the automatic draft when there are unsaved changes.
-     * @return {Promise<boolean>} false when there is nothing to save.
-     */
-    async autoSave() {
-        if (!this.hasChanges || !this.db) return false
-
-        const draft = this.buildDraftRecord()
-        this.hasChanges = false
-
-        const empty =
-            !draft.title &&
-            !this.extractPlainText() &&
-            !draft.tags.length &&
-            !draft.summary
-
-        try {
-            await this._enqueue(() => empty
-                ? this.db.delete({ tbn: DRAFTS_STORE, tbk: AUTOSAVE_KEY })
-                : this.db.create([{ tbn: DRAFTS_STORE, tbk: AUTOSAVE_KEY, tbv: { kind: 'autosave', ...draft } }])
-            )
-
-            if (!this.hasChanges) {
-                this.setStatus('autosave_ok')
-            }
-            return true
-        } catch (error) {
-            this.hasChanges = true
-            console.error('[WysiwygEditor]: Erro no autosave:', error)
-            this.setStatus('autosave_error')
-            return false
-        }
-    }
+    autoSave() { return EditorDrafts.autoSave(this) }
 
     /**
      * Returns a translated message from the editor message bank.
      * @param {string} id - Message identifier.
-     * @param {...*} args - Values for the message placeholders.
-     * @return {string} The identifier when the message is missing.
+     * @param {...*} args - Values for placeholders.
+     * @return {string}
      */
     message(id, ...args) {
         let bank = this.root ? this.root.querySelector(`[data-msg="${id}"]`) : null
@@ -2206,8 +737,8 @@ class WysiwygEditor {
 
     /**
      * Shows a status message in the editor and reports it through onStatus.
-     * @param {string} id - Message identifier.
-     * @param {...*} args - Values for the message placeholders.
+     * @param {string} id
+     * @param {...*} args
      */
     setStatus(id, ...args) {
         const text = this.message(id, ...args)
@@ -2217,163 +748,15 @@ class WysiwygEditor {
         this.onStatus(text)
     }
 
-    /**
-     * Saves the current content as a named draft.
-     * @return {Promise<boolean>} false when there is nothing to save or the operation fails.
-     */
-    async saveDraft() {
-        const data = this.getEditorData()
-
-        if (!data.title && !this.extractPlainText()) {
-            this.setStatus('nothing_to_save')
-            return false
-        }
-        if (!this.db) {
-            this.setStatus('db_unavailable')
-            return false
-        }
-
-        const key = this.getDraftKey(data.title)
-
-        try {
-            const updated = await this._enqueue(async () => {
-                const previous = await this.db.read({ tbn: DRAFTS_STORE, tbk: key })
-                const now = new Date().toISOString()
-
-                await this.db.create([{
-                    tbn: DRAFTS_STORE,
-                    tbk: key,
-                    tbv: {
-                        kind: 'draft',
-                        title: data.title,
-                        slug: data.slug,
-                        summary: data.summary,
-                        summaryManual: this.summaryManual,
-                        content: data.content,
-                        tags: data.tags,
-                        createdAt: (previous && previous.createdAt) || now,
-                        updatedAt: now
-                    }
-                }])
-
-                return !!previous
-            })
-
-            this.currentDraftKey = key
-            await this.loadDraftList(key)
-            this.setStatus(updated ? 'draft_updated' : 'draft_saved')
-            this.cleanupImages()
-            return true
-        } catch (error) {
-            console.error('[WysiwygEditor]: Erro ao salvar rascunho:', error)
-            this.setStatus('draft_save_error')
-            return false
-        }
-    }
-
-    /**
-     * Restores the automatic draft when the editor has no unsaved changes.
-     * @return {Promise<boolean>} true when a draft was restored.
-     */
-    async restoreAutoSave() {
-        if (!this.db) return false
-        try {
-            const draft = await this.db.read({ tbn: DRAFTS_STORE, tbk: AUTOSAVE_KEY })
-            if (!draft || typeof draft !== 'object' || this.hasChanges) return false
-
-            const hasContent = draft.title || draft.content || (draft.tags && draft.tags.length) || draft.summary
-            if (!hasContent) return false
-
-            this.restoreDraftData(draft)
-            this.setStatus('changes_recovered')
-            return true
-        } catch (error) {
-            console.error('[WysiwygEditor]: Erro ao recuperar autosave:', error)
-            return false
-        }
-    }
-
-    /**
-     * Loads the saved drafts into the draft selector, sorted by the most recent update.
-     * @param {string} [selected=''] - Draft key to select after loading.
-     */
-    async loadDraftList(selected = '') {
-        const select = this.elements.draftList
-        if (!select || !this.db) return
-
-        try {
-            const rows = await this.db.read({ tbn: DRAFTS_STORE, method: 'like', tbk: DRAFT_PREFIX })
-            rows.sort((a, b) => String(b.value?.updatedAt || '').localeCompare(String(a.value?.updatedAt || '')))
-
-            Array.from(select.querySelectorAll('option')).slice(1).forEach(opt => opt.remove())
-
-            rows.forEach(({ key, value }) => {
-                const option = document.createElement('option')
-                option.value = key
-                option.textContent = (value && value.title) || this.message('draft_untitled')
-                select.appendChild(option)
-            })
-
-            select.value = selected || this.currentDraftKey || ''
-        } catch (error) {
-            console.error('[WysiwygEditor]: Erro ao carregar rascunhos:', error)
-        }
-    }
-
-    /**
-     * Loads the draft selected in the draft list into the editor.
-     * @return {Promise<boolean>}
-     */
-    async loadSelectedDraft() {
-        const key = this.elements.draftList.value
-        if (!key) {
-            this.setStatus('draft_select')
-            return false
-        }
-        try {
-            const draft = await this.db.read({ tbn: DRAFTS_STORE, tbk: key })
-            if (!draft) {
-                this.setStatus('draft_not_found')
-                return false
-            }
-            this.restoreDraftData(draft)
-            this.currentDraftKey = key
-            this.hasChanges = false
-            this.setStatus('draft_opened')
-            return true
-        } catch (error) {
-            console.error('[WysiwygEditor]: Erro ao abrir rascunho:', error)
-            this.setStatus('draft_open_error')
-            return false
-        }
-    }
-
-    /**
-     * Deletes the draft selected in the draft list.
-     * @return {Promise<boolean>}
-     */
-    async deleteSelectedDraft() {
-        const key = this.elements.draftList?.value
-        if (!key || !this.db) {
-            this.setStatus('draft_select')
-            return false
-        }
-        try {
-            await this._enqueue(() => this.db.delete({ tbn: DRAFTS_STORE, tbk: key }))
-            if (this.currentDraftKey === key) this.currentDraftKey = null
-            await this.loadDraftList('')
-            await this.cleanupImages()
-            this.setStatus('draft_deleted')
-            return true
-        } catch (error) {
-            console.error('[WysiwygEditor]: Erro ao remover rascunho:', error)
-            return false
-        }
-    }
+    saveDraft() { return EditorDrafts.saveDraft(this) }
+    restoreAutoSave() { return EditorDrafts.restoreAutoSave(this) }
+    loadDraftList(selected = '') { return EditorDrafts.loadDraftList(this, selected) }
+    loadSelectedDraft() { return EditorDrafts.loadSelectedDraft(this) }
+    deleteSelectedDraft() { return EditorDrafts.deleteSelectedDraft(this) }
 
     /**
      * Fills the editor with the data of a draft.
-     * @param {Object} draft - Draft data.
+     * @param {Object} draft
      */
     restoreDraftData(draft) {
         if (this.sourceMode) this.toggleSourceMode(false)
@@ -2395,72 +778,11 @@ class WysiwygEditor {
         this.setEditorHTML(draft.content || '')
     }
 
-    /**
-     * Extracts the image hashes referenced in an HTML string.
-     * @param {string} html
-     * @return {Set<string>}
-     */
-    extractHashesFromHTML(html) {
-        const hashes = new Set()
-        const pattern = /data-media-hash="([A-Za-z0-9_-]+)"/g
-        let match
-        while ((match = pattern.exec(String(html || ''))) !== null) {
-            hashes.add(match[1])
-        }
-        return hashes
-    }
+    extractHashesFromHTML(html) { return extractHashesFromHTML(html) }
+    cleanupImages() { return EditorDrafts.cleanupImages(this) }
 
     /**
-     * Deletes the stored images that are no longer used by any draft or by the current content.
-     * @return {Promise<number>} Number of images removed, or 0 when nothing could be cleaned.
-     */
-    async cleanupImages() {
-        if (!this.db || this._pendingInserts > 0) return 0
-        try {
-            return await this._enqueue(async () => {
-                if (this._pendingInserts > 0) return 0
-                const [images, drafts, auto] = await Promise.all([
-                    this.db.read({ tbn: DRAFTS_STORE, method: 'like', tbk: IMAGE_PREFIX }),
-                    this.db.read({ tbn: DRAFTS_STORE, method: 'like', tbk: DRAFT_PREFIX }),
-                    this.db.read({ tbn: DRAFTS_STORE, tbk: AUTOSAVE_KEY })
-                ])
-
-                const used = new Set()
-                /**
-                 * Adds the image hashes of an HTML string to the set of used hashes.
-                 * @private
-                 * @param {string} html
-                 */
-                const collect = html => {
-                    this.extractHashesFromHTML(html).forEach(h => used.add(h))
-                }
-
-                drafts.forEach(item => collect(item.value && item.value.content))
-                if (auto) collect(auto.content)
-                collect(this.getCleanEditorHTML())
-
-                const stale = images.filter(item => !used.has(item.key.slice(IMAGE_PREFIX.length)))
-                if (!stale.length) return 0
-
-                await this.db.delete(stale.map(item => ({ tbn: DRAFTS_STORE, tbk: item.key })))
-
-                stale.forEach(item => {
-                    const hash = item.key.slice(IMAGE_PREFIX.length)
-                    const url = this.mediaURLs.get(hash)
-                    if (url) URL.revokeObjectURL(url)
-                    this.mediaURLs.delete(hash)
-                })
-
-                return stale.length
-            })
-        } catch (error) {
-            console.error('[WysiwygEditor]: Erro na limpeza de imagens:', error)
-            return 0
-        }
-    }
-
-    /**
-     * Clears the editor fields, the content and the image selection.
+     * Clears the editor fields, content and image selection.
      */
     resetEditor() {
         if (this.sourceMode) this.toggleSourceMode(false)
@@ -2506,7 +828,7 @@ class WysiwygEditor {
 
     /**
      * Resets the editor and removes the automatic draft after a post is published.
-     * @return {Promise<void>}
+     * @return {Promise<boolean>}
      */
     async confirmPublication() {
         this.resetEditor()
@@ -2525,8 +847,7 @@ class WysiwygEditor {
 
     /**
      * Generates the post file from the current content and publishes it.
-     * @return {Promise<boolean>} false when a generation is already in progress or it fails.
-     * @description The generate button is disabled while the operation runs.
+     * @return {Promise<Object|boolean>}
      */
     async generatePost() {
         if (this.isGenerating) return false

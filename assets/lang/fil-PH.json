@@ -194,7 +194,9 @@
             "admin": "Pamamahala",
             "share": "Ibahagi",
             "theme_light": "Maliwanag na tema",
-            "theme_dark": "Madilim na tema"
+            "theme_dark": "Madilim na tema",
+            "offline": "Offline",
+            "install_app": "I-install ang app"
         },
         "version": "Bersyon",
         "notes_form": {
@@ -272,7 +274,15 @@
             "title": "I-save para sa offline na paggamit",
             "yes": "Oo, i-save!",
             "no": "Hindi, kanselahin",
-            "about": "Tungkol sa mga offline na feature?"
+            "about": "Tungkol sa mga offline na feature?",
+            "log": {
+                "already": "Naka-install na ang offline na kopya.",
+                "start": "Sinisimulan ang offline na pag-install...",
+                "total": "Mga file na ise-save",
+                "done": "Kumpleto na ang pag-install",
+                "error": "Nabigo ang pag-install",
+                "rollback": "Inalis ang hindi kumpletong kopya. Subukan muli."
+            }
         },
         "auth": {
             "title": "Mag-sign in at pahintulutan",

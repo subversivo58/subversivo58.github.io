@@ -6,6 +6,7 @@
  * @version 0.1.0 [development stage]
  */
 import { JWToken } from "./JWToken.mjs";
+import { formatPEM } from "../helpers/Base64.mjs";
 
 export default class JWTManager {
     /**
@@ -151,31 +152,23 @@ export default class JWTManager {
 
     /**
      * Converts a Base64URL value into a PEM block for a public or private key.
+     * @param {string} value - Base64URL-encoded key data.
+     * @param {string} [type="public"] - "private" for a private key; any other value generates a public key block.
+     * @return {string} PEM-formatted key.
+     */
+    toPEM(value, type = "public") {
+        return formatPEM(value, type);
+    }
+
+    /**
+     * Converts a Base64URL value into a PEM block for a public or private key.
      * @private
      * @param {string} value - Base64URL-encoded key data.
      * @param {string} type - "private" for a private key; any other value generates a public key block.
      * @return {string} PEM-formatted key.
      */
     _toPEM(value, type) {
-        const label = type === "private"
-            ? "PRIVATE KEY"
-            : "PUBLIC KEY";
-
-        const base64 = value
-            .replace(/-/g, "+")
-            .replace(/_/g, "/")
-            .padEnd(
-                Math.ceil(value.length / 4) * 4,
-                "="
-            );
-
-        const lines = base64.match(/.{1,64}/g) || [];
-
-        return [
-            `-----BEGIN ${label}-----`,
-            ...lines,
-            `-----END ${label}-----`
-        ].join("\n");
+        return this.toPEM(value, type);
     }
 
 
@@ -941,7 +934,7 @@ export default class JWTManager {
 
         const accessToken = await this._getGitHubAccessToken();
 
-        const publicPEM = this._toPEM(
+        const publicPEM = this.toPEM(
             credential.keyPair.publicKey.value,
             "public"
         );

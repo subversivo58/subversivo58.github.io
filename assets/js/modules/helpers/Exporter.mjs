@@ -7,6 +7,8 @@
  */
 //
 export * from './BasePrefixes.mjs';
+export * from './Base64.mjs';
+export * from './DateFormat.mjs';
 
 import _ from './Helpers.mjs';
 

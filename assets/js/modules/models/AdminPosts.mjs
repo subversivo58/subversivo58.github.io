@@ -6,6 +6,11 @@
  * @version 0.1.0 [development stage]
  */
 import RSSFeed from '../lib/RSSFeed.mjs'
+import {
+    getPostTimestamp as getNormalizedPostTimestamp,
+    formatDate
+} from '../helpers/DateFormat.mjs'
+import PolicyHandler from './PolicyHandler.mjs'
 
 class AdminPosts {
     /**
@@ -16,6 +21,9 @@ class AdminPosts {
         this.editor = editor
         this.postManager = editor.postManager
         this.analytics = editor?.analytics || this.postManager?.analytics || null
+        this.getLanguage = typeof editor?.getLanguage === 'function'
+            ? editor.getLanguage
+            : () => PolicyHandler.language
 
         this.posts = []
         this.filterQuery = ''
@@ -386,10 +394,7 @@ class AdminPosts {
 
         const timestamp = this.getPostTimestamp(post)
         if (date && timestamp) {
-            date.textContent = new Date(timestamp).toLocaleDateString(
-                document.documentElement.lang || undefined,
-                { dateStyle: 'medium' }
-            )
+            date.textContent = formatDate(timestamp, this.getLanguage())
         }
 
         if (reading && post.readingTime) {
@@ -441,12 +446,7 @@ class AdminPosts {
      * @return {number} 0 when there is no valid date.
      */
     getPostTimestamp(post) {
-        const timestamp = Number(post.timestamp)
-        if (Number.isFinite(timestamp) && timestamp > 0) {
-            return timestamp > 1e12 ? timestamp : timestamp * 1000
-        }
-        const date = Number(post.date)
-        return Number.isFinite(date) && date > 0 ? date * 1000 : 0
+        return getNormalizedPostTimestamp(post)
     }
 
     /**
@@ -455,12 +455,7 @@ class AdminPosts {
      * @return {number} The current time when there is no valid date.
      */
     getOriginalTimestamp(post) {
-        const timestamp = Number(post.timestamp)
-        if (Number.isFinite(timestamp) && timestamp > 0) {
-            return timestamp > 1e12 ? timestamp : timestamp * 1000
-        }
-        const date = Number(post.date)
-        return Number.isFinite(date) && date > 0 ? date * 1000 : Date.now()
+        return getNormalizedPostTimestamp(post) || Date.now()
     }
 
     /**
@@ -628,7 +623,7 @@ class AdminPosts {
             content: contentHtml
         })
 
-        storage[index] = metadata
+        storage[index] = this.postManager.toStoredRecord(metadata)
         settings.last_modified = now
         const updatedSettings = JSON.stringify(settings, null, 4)
 

@@ -194,7 +194,9 @@
             "admin": "Utawala",
             "share": "Shiriki",
             "theme_light": "Mandhari angavu",
-            "theme_dark": "Mandhari meusi"
+            "theme_dark": "Mandhari meusi",
+            "offline": "Offline",
+            "install_app": "Sakinisha programu"
         },
         "version": "Toleo",
         "notes_form": {
@@ -272,7 +274,15 @@
             "title": "Hifadhi kwa matumizi ya nje ya mtandao",
             "yes": "Ndiyo, hifadhi!",
             "no": "Hapana, ghairi",
-            "about": "Kuhusu vipengele vya nje ya mtandao?"
+            "about": "Kuhusu vipengele vya nje ya mtandao?",
+            "log": {
+                "already": "Nakala ya nje ya mtandao tayari imesakinishwa.",
+                "start": "Inaanza usakinishaji wa nje ya mtandao...",
+                "total": "Faili za kuhifadhi",
+                "done": "Usakinishaji umekamilika",
+                "error": "Usakinishaji umeshindwa",
+                "rollback": "Nakala isiyokamilika imeondolewa. Jaribu tena."
+            }
         },
         "auth": {
             "title": "Ingia na uidhinishe",

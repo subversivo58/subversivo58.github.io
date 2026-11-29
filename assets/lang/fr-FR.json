@@ -194,7 +194,9 @@
             "admin": "Administration",
             "share": "Partager",
             "theme_light": "Thème clair",
-            "theme_dark": "Thème sombre"
+            "theme_dark": "Thème sombre",
+            "offline": "Offline",
+            "install_app": "Installer l'app"
         },
         "version": "Version",
         "notes_form": {
@@ -272,7 +274,15 @@
             "title": "Enregistrer pour une utilisation hors ligne",
             "yes": "Oui, enregistrer !",
             "no": "Non, annuler",
-            "about": "À propos des fonctionnalités hors ligne ?"
+            "about": "À propos des fonctionnalités hors ligne ?",
+            "log": {
+                "already": "La copie hors ligne est déjà installée.",
+                "start": "Démarrage de l'installation hors ligne...",
+                "total": "Fichiers à enregistrer",
+                "done": "Installation terminée",
+                "error": "Échec de l'installation",
+                "rollback": "Copie partielle supprimée. Réessayez."
+            }
         },
         "auth": {
             "title": "Se connecter et autoriser",
