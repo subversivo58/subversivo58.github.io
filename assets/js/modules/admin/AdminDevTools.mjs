@@ -396,6 +396,7 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools, tran
                 <div class="card-body">
                     <textarea class="form-control rounded-0 mb-2" rows="6" spellcheck="false" data-devtools-console-input></textarea>
                     <button type="button" class="btn btn-sm btn-outline-info rounded-0" data-devtools-console-run>${tr("run")}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-0 ml-1" data-devtools-console-copy>⧉</button>
                     <pre class="small bg-dark text-white p-2 mt-2 mb-0 overflow-auto" style="max-height: 240px;" data-devtools-console-output></pre>
                 </div>
             </div>
@@ -406,6 +407,12 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools, tran
         const consoleOutput = consoleCard.querySelector("[data-devtools-console-output]");
         consoleCard.querySelector("[data-devtools-console-run]").addEventListener("click", async () => {
             consoleOutput.textContent = await runDevToolsCode(consoleInput.value);
+        });
+        const copyButton = consoleCard.querySelector("[data-devtools-console-copy]");
+        copyButton.title = translateKey("words.copy") || "Copy";
+        copyButton.setAttribute("aria-label", copyButton.title);
+        consoleCard.querySelector("[data-devtools-console-copy]").addEventListener("click", async () => {
+            await navigator.clipboard?.writeText(consoleOutput.textContent).catch(() => {});
         });
     }
 

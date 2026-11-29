@@ -59,7 +59,8 @@
         "media": "メディア",
         "settings": "設定",
         "version": "バージョン",
-        "ooops": "おっと…"
+        "ooops": "おっと…",
+        "copy": "コピー"
     },
     "combo": {
         "btn_top": "トップへ戻る",

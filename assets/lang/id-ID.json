@@ -59,7 +59,8 @@
         "media": "media",
         "settings": "pengaturan",
         "version": "versi",
-        "ooops": "ups..."
+        "ooops": "ups...",
+        "copy": "Salin"
     },
     "combo": {
         "btn_top": "Kembali ke atas",

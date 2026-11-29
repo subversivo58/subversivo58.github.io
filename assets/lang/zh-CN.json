@@ -59,7 +59,8 @@
         "media": "媒体",
         "settings": "设置",
         "version": "版本",
-        "ooops": "哎呀…"
+        "ooops": "哎呀…",
+        "copy": "复制"
     },
     "combo": {
         "btn_top": "返回顶部",

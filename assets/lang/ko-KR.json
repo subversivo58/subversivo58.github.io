@@ -59,7 +59,8 @@
         "media": "미디어",
         "settings": "설정",
         "version": "버전",
-        "ooops": "앗..."
+        "ooops": "앗...",
+        "copy": "복사"
     },
     "combo": {
         "btn_top": "맨 위로",

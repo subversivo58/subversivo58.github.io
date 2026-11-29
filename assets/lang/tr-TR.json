@@ -59,7 +59,8 @@
         "media": "medya",
         "settings": "ayarlar",
         "version": "sürüm",
-        "ooops": "eyvah..."
+        "ooops": "eyvah...",
+        "copy": "Kopyala"
     },
     "combo": {
         "btn_top": "Başa dön",

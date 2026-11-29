@@ -59,7 +59,8 @@
         "media": "Medien",
         "settings": "Einstellungen",
         "version": "Version",
-        "ooops": "hoppla..."
+        "ooops": "hoppla...",
+        "copy": "Kopieren"
     },
     "combo": {
         "btn_top": "Zurück nach oben",

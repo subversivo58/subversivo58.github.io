@@ -59,7 +59,8 @@
         "media": "media",
         "settings": "impostazioni",
         "version": "versione",
-        "ooops": "oops..."
+        "ooops": "oops...",
+        "copy": "Copia"
     },
     "combo": {
         "btn_top": "Torna su",
