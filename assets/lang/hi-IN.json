@@ -269,7 +269,12 @@
             "ph_title": "शीर्षक",
             "ph_category": "श्रेणी",
             "ph_tags": "टैग",
-            "ph_note": "आपका नोट यहाँ..."
+            "ph_note": "आपका नोट यहाँ...",
+            "tab_new": "New note",
+            "tab_saved": "Saved",
+            "empty": "No saved notes yet.",
+            "untitled": "Untitled",
+            "delete": "Delete note"
         },
         "offline": {
             "title": "ऑफ़लाइन उपयोग के लिए सहेजें",

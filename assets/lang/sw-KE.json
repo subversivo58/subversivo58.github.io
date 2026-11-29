@@ -269,7 +269,12 @@
             "ph_title": "Kichwa",
             "ph_category": "Kategoria",
             "ph_tags": "Lebo",
-            "ph_note": "Dokezo lako hapa..."
+            "ph_note": "Dokezo lako hapa...",
+            "tab_new": "New note",
+            "tab_saved": "Saved",
+            "empty": "No saved notes yet.",
+            "untitled": "Untitled",
+            "delete": "Delete note"
         },
         "offline": {
             "title": "Hifadhi kwa matumizi ya nje ya mtandao",

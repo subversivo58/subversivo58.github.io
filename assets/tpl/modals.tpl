@@ -320,69 +320,96 @@
 <section id="modal-fast-notes" class="modal fade" tabindex="-1" role="dialog">
     <div class="modal-dialog">
         <div class="modal-content rounded-0">
-            <div class="modal-header rounded-0 border-0">
+            <div class="modal-header rounded-0 border-0 pb-2">
                 <h5 class="modal-title i18n" data-i18n-html="modals.notes.title"></h5>
                 <button type="button" class="close cp" data-dismiss="modal">
                     <span aria-hidden="true">×</span>
                 </button>
             </div>
-            <div class="modal-body pt-0">
-
-                <div class="row">
-                    <div class="col-12">
-                        <form id="fats-notes-form" action="/notes" method="post" accept-charset="utf-8">
+            <ul class="nav nav-tabs px-3" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active i18n" id="notes-new-tab" data-toggle="tab" href="#notes-new-pane" role="tab" aria-controls="notes-new-pane" aria-selected="true" data-i18n-html="modals.notes.tab_new"></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="notes-saved-tab" data-toggle="tab" href="#notes-saved-pane" role="tab" aria-controls="notes-saved-pane" aria-selected="false">
+                        <span class="i18n" data-i18n-html="modals.notes.tab_saved"></span>
+                        <span class="badge badge-secondary rounded-0 ml-1" data-notes-count>0</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="modal-body pt-3">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="notes-new-pane" role="tabpanel" aria-labelledby="notes-new-tab">
+                        <form id="fats-notes-form" class="notes-form" action="/notes" method="post" accept-charset="utf-8">
                             <p id="fats-notes-form-status" class="small mt-2 mb-0" role="status" hidden></p>
-                            <div class="col px-0">
-                                <div class="col px-0">
-                                    <div class="form-group">
-                                        <label class="d-block">
-                                            <strong class="i18n" data-i18n-html="modals.notes.note_title"></strong>
-                                        </label>
-                                        <div class="input-group input-group-sm">
-                                            <span class="input-group-addon fa fa-edit rounded-0"></span>
-                                            <input type="text" class="form-control rounded-0 i18n" maxlength="50" data-i18n-place="modals.notes.ph_title" name="title">
-                                        </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="nf">
+                                        <input class="nf-in i18n" type="text" maxlength="50" name="title" placeholder=" " data-i18n-place="modals.notes.ph_title">
+                                        <label class="nf-lb i18n" data-i18n-html="modals.notes.ph_title"></label>
+                                        <span class="nf-bar"></span>
                                     </div>
-
-                                    <div class="row">
-                                        <div class="col-6">
-                                            <div class="form-group">
-                                                <label class="d-block">
-                                                    <strong class="i18n" data-i18n-html="modals.notes.category"></strong>
-                                                </label>
-                                                <div class="input-group input-group-sm">
-                                                    <span class="input-group-addon fa fa-thumb-tack rounded-0"></span>
-                                                    <input type="text" class="form-control rounded-0 i18n" maxlength="50" data-i18n-place="modals.notes.ph_category" name="category">
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-6">
-                                            <div class="form-group">
-                                                <label class="d-block">
-                                                    <strong class="i18n" data-i18n-html="modals.notes.tags"></strong>
-                                                </label>
-                                                <div class="input-group input-group-sm">
-                                                    <span class="input-group-addon fa fa-tags rounded-0"></span>
-                                                    <input type="text" class="form-control rounded-0 i18n" maxlength="50" data-i18n-place="modals.notes.ph_tags" name="tags">
-                                                </div>
-                                            </div>
-                                        </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="nf">
+                                        <input class="nf-in i18n" type="text" maxlength="50" name="category" placeholder=" " data-i18n-place="modals.notes.ph_category">
+                                        <label class="nf-lb i18n" data-i18n-html="modals.notes.ph_category"></label>
+                                        <span class="nf-bar"></span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="nf">
+                                        <input class="nf-in i18n" type="text" maxlength="50" name="tags" placeholder=" " autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" data-i18n-place="modals.notes.ph_tags">
+                                        <label class="nf-lb i18n" data-i18n-html="modals.notes.ph_tags"></label>
+                                        <span class="nf-bar"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="nf">
+                                        <div class="nf-in nf-area nf-editor" id="notes-editor" contenteditable="true" role="textbox" aria-multiline="true" data-notes-editor></div>
+                                        <label class="nf-lb i18n" for="notes-editor" data-i18n-html="modals.notes.ph_note"></label>
+                                        <span class="nf-bar"></span>
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group mt-2 mb-0">
-                                <label>
-                                    <strong class="col px-0 i18n" data-i18n-html="modals.notes.note"></strong>
-                                </label>
-                                <textarea type="textarea" id="notes-textarea" class="form-control resize-none rounded-0 i18n" rows="5" maxlength="400" required data-i18n-place="modals.notes.ph_note" name="note"></textarea>
+                            <div class="d-none align-items-center mb-3 nf-audio-bar nf-rec-bar" data-notes-rec aria-live="polite">
+                                <span class="nf-rec-dot" aria-hidden="true"></span>
+                                <div class="nf-rec-meter" data-notes-meter aria-hidden="true">
+                                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                                </div>
+                                <div class="nf-rec-track">
+                                    <div class="nf-rec-fill" data-notes-rec-fill></div>
+                                </div>
+                                <span class="small ml-2 nf-time" data-notes-rec-time>0:00</span>
                             </div>
+                            <div class="d-none flex-column mb-3 nf-video-rec-box" data-notes-video-box aria-live="polite">
+                                <div class="nf-video-stage">
+                                    <video class="w-100 d-block nf-video-preview" autoplay muted playsinline data-notes-video-preview></video>
+                                    <button type="button" class="btn btn-sm btn-dark rounded-0 cp nf-video-flip" data-notes-video-flip aria-label="Switch camera">🔄</button>
+                                </div>
+                                <div class="d-flex align-items-center nf-audio-bar nf-rec-bar">
+                                    <span class="nf-rec-dot" aria-hidden="true"></span>
+                                    <div class="nf-rec-track">
+                                        <div class="nf-rec-fill" data-notes-video-fill></div>
+                                    </div>
+                                    <span class="small ml-2 nf-time" data-notes-video-time>0:00</span>
+                                </div>
+                            </div>
+                            <input type="hidden" name="note" id="notes-textarea" data-notes-text>
+                            <input type="hidden" name="html" data-notes-html>
+                            <input type="hidden" name="mediaMeta" data-notes-media-meta>
+                            <input type="file" accept="image/*" multiple hidden data-notes-image-picker>
                             <div class="form-group mt-2 mt-md-0">
-                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-0 cp">🎤</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-0 cp">📷</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-0 cp">🎥</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-0 cp nf-mic-btn" data-notes-mic aria-label="Record audio">🎤</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-0 cp" data-notes-image-btn aria-label="Attach image">📷</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-0 cp nf-cam-btn" data-notes-video aria-label="Record video">🎥</button>
                                 <button type="submit" class="btn btn-sm btn-info rounded-0 float-right cp i18n" data-i18n-html="modals.notes.save"></button>
                             </div>
                         </form>
+                    </div>
+                    <div class="tab-pane fade" id="notes-saved-pane" role="tabpanel" aria-labelledby="notes-saved-tab">
+                        <p class="small text-muted text-center my-4 i18n" data-notes-saved-empty data-i18n-html="modals.notes.empty"></p>
+                        <div class="nf-saved-list" data-notes-saved-list></div>
                     </div>
                 </div>
             </div>
@@ -495,15 +522,13 @@
                             </div>
 
                             <div class="d-flex w-100 mt-2">
-                                <small data-i18n-html="drawer.feedback.question_info" class="i18n col px-0"></small>
-                            </div>
-
-                            <div class="d-flex w-100 mt-2">
-                                <form class="col-12 d-inline-block px-0" id="feedback-form" action="/feedback" method="post" accept-charset="utf-8">
+                                <form class="col-12 d-inline-block px-0 md-form" id="feedback-form" action="/feedback" method="post" accept-charset="utf-8">
                                     <p id="feedback-form-status" class="small mt-2 mb-0" role="status" hidden></p>
                                     <input type="hidden" id="feedback-rating" name="rating" form="feedback-form" disabled>
-                                    <div class="form-group mt-1 mb-2">
-                                        <textarea type="textarea" id="feedback-textarea" data-i18n-place="drawer.feedback.placeholder" class="i18n form-control resize-none bg-none rounded-0" rows="5" maxlength="500" required name="message"></textarea>
+                                    <div class="nf mt-2">
+                                        <textarea id="feedback-textarea" placeholder=" " data-i18n-place="drawer.feedback.placeholder" class="nf-in nf-area i18n" rows="4" maxlength="500" required name="message"></textarea>
+                                        <label class="nf-lb i18n" for="feedback-textarea" data-i18n-html="drawer.feedback.placeholder"></label>
+                                        <span class="nf-bar"></span>
                                     </div>
                                     <div class="form-group mt-2 mt-md-0 mb-0">
                                         <button type="reset" id="feedback-form-clear" data-i18n-html="words.clear" class="i18n btn btn-sm btn-outline-secondary rounded-0 cp"></button>
@@ -538,32 +563,26 @@
             <div class="modal-body pt-0">
                 <div class="row">
                     <div class="col-12">
-                        <form id="bugs-report-form" action="/bugs" method="post" accept-charset="utf-8">
+                        <form id="bugs-report-form" class="md-form" action="/bugs" method="post" accept-charset="utf-8">
                             <p id="bugs-report-form-status" class="small mt-2 mb-0" role="status" hidden></p>
-                            <div class="col px-0">
-                                <div class="col px-0">
-                                    <div class="form-group">
-                                        <label class="d-block">
-                                            <strong class="i18n" data-i18n-html="modals.bugs.select_type"></strong>
-                                        </label>
-                                        <select class="border-def d-block" name="type">
-                                            <option class="i18n" selected value="custom" data-i18n-html="modals.bugs.custom"></option>
-                                            <option class="i18n" value="css" data-i18n-html="modals.bugs.css"></option>
-                                            <option class="i18n" value="javascript" data-i18n-html="modals.bugs.js"></option>
-                                            <option class="i18n" value="language" data-i18n-html="modals.bugs.language"></option>
-                                            <option class="i18n" value="plugin" data-i18n-html="modals.bugs.plugins"></option>
-                                            <option class="i18n" value="server" data-i18n-html="modals.bugs.server"></option>
-                                        </select>
-                                    </div>
-                                </div>
+                            <div class="nf nf-inline mt-3">
+                                <select id="bugs-report-type" class="nf-in nf-select" name="type">
+                                    <option class="i18n" selected value="custom" data-i18n-html="modals.bugs.custom"></option>
+                                    <option class="i18n" value="css" data-i18n-html="modals.bugs.css"></option>
+                                    <option class="i18n" value="javascript" data-i18n-html="modals.bugs.js"></option>
+                                    <option class="i18n" value="language" data-i18n-html="modals.bugs.language"></option>
+                                    <option class="i18n" value="plugin" data-i18n-html="modals.bugs.plugins"></option>
+                                    <option class="i18n" value="server" data-i18n-html="modals.bugs.server"></option>
+                                </select>
+                                <label class="nf-lb i18n" for="bugs-report-type" data-i18n-html="modals.bugs.select_type"></label>
+                                <span class="nf-bar"></span>
                             </div>
-                            <div class="form-group mt-2 mb-0">
-                                <label>
-                                    <strong class="col px-0 i18n" data-i18n-html="modals.bugs.description"></strong>
-                                </label>
-                                <textarea type="textarea" id="bugs-report-textarea" class="form-control resize-none rounded-0 i18n" rows="5" maxlength="280" required data-i18n-place="modals.bugs.ph_description" name="message"></textarea>
+                            <div class="nf">
+                                <textarea id="bugs-report-textarea" class="nf-in nf-area i18n" rows="4" maxlength="280" required placeholder=" " data-i18n-place="modals.bugs.ph_description" name="message"></textarea>
+                                <label class="nf-lb i18n" for="bugs-report-textarea" data-i18n-html="modals.bugs.description"></label>
+                                <span class="nf-bar"></span>
                             </div>
-                            <div class="form-group mt-2 mt-md-3">
+                            <div class="form-group mt-2 mt-md-0 mb-0">
                                 <button type="reset" data-i18n-html="words.clear" class="i18n btn btn-sm btn-outline-secondary rounded-0 cp"></button>
                                 <button type="submit" id="bugs-report-form-submit" data-i18n-html="drawer.bug_report.send" class="i18n btn btn-sm btn-info rounded-0 float-right cp"></button>
                             </div>

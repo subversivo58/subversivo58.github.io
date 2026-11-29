@@ -269,7 +269,12 @@
             "ph_title": "শিরোনাম",
             "ph_category": "বিভাগ",
             "ph_tags": "ট্যাগ",
-            "ph_note": "আপনার নোট এখানে..."
+            "ph_note": "আপনার নোট এখানে...",
+            "tab_new": "New note",
+            "tab_saved": "Saved",
+            "empty": "No saved notes yet.",
+            "untitled": "Untitled",
+            "delete": "Delete note"
         },
         "offline": {
             "title": "অফলাইন ব্যবহারের জন্য সংরক্ষণ করুন",

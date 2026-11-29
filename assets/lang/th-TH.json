@@ -269,7 +269,12 @@
             "ph_title": "หัวข้อ",
             "ph_category": "หมวดหมู่",
             "ph_tags": "แท็ก",
-            "ph_note": "บันทึกของคุณที่นี่..."
+            "ph_note": "บันทึกของคุณที่นี่...",
+            "tab_new": "New note",
+            "tab_saved": "Saved",
+            "empty": "No saved notes yet.",
+            "untitled": "Untitled",
+            "delete": "Delete note"
         },
         "offline": {
             "title": "บันทึกไว้ใช้งานออฟไลน์",

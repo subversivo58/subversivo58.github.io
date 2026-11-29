@@ -269,7 +269,12 @@
             "ph_title": "Pamagat",
             "ph_category": "Kategorya",
             "ph_tags": "Mga Tag",
-            "ph_note": "Ang iyong tala rito..."
+            "ph_note": "Ang iyong tala rito...",
+            "tab_new": "New note",
+            "tab_saved": "Saved",
+            "empty": "No saved notes yet.",
+            "untitled": "Untitled",
+            "delete": "Delete note"
         },
         "offline": {
             "title": "I-save para sa offline na paggamit",

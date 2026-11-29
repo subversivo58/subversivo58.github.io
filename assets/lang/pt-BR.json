@@ -269,7 +269,12 @@
             "ph_title": "Título",
             "ph_category": "Categoria",
             "ph_tags": "Tags",
-            "ph_note": "Sua nota aqui..."
+            "ph_note": "Sua nota aqui...",
+            "tab_new": "Nova nota",
+            "tab_saved": "Salvas",
+            "empty": "Nenhuma nota salva ainda.",
+            "untitled": "Sem título",
+            "delete": "Excluir nota"
         },
         "offline": {
             "title": "Salvar para uso offline",

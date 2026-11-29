@@ -269,7 +269,12 @@
             "ph_title": "Titel",
             "ph_category": "Kategorie",
             "ph_tags": "Tags",
-            "ph_note": "Ihre Notiz hier..."
+            "ph_note": "Ihre Notiz hier...",
+            "tab_new": "Neue Notiz",
+            "tab_saved": "Gespeichert",
+            "empty": "Noch keine gespeicherten Notizen.",
+            "untitled": "Ohne Titel",
+            "delete": "Notiz löschen"
         },
         "offline": {
             "title": "Für Offline-Nutzung speichern",

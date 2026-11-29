@@ -269,7 +269,12 @@
             "ph_title": "శీర్షిక",
             "ph_category": "వర్గం",
             "ph_tags": "ట్యాగ్‌లు",
-            "ph_note": "మీ గమనిక ఇక్కడ..."
+            "ph_note": "మీ గమనిక ఇక్కడ...",
+            "tab_new": "New note",
+            "tab_saved": "Saved",
+            "empty": "No saved notes yet.",
+            "untitled": "Untitled",
+            "delete": "Delete note"
         },
         "offline": {
             "title": "ఆఫ్‌లైన్ ఉపయోగం కోసం సేవ్ చేయి",

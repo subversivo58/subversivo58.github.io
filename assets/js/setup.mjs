@@ -73,6 +73,7 @@ import indexedDBLogs from "./modules/lib/IndexedLogs.mjs";
 import Analytics from "./modules/lib/Analytics.mjs";
 import { DrawerEvents, SlideMenus } from "./modules/models/UIHandler.mjs";
 import { initFeedbackForms } from "./modules/models/FeedbackForms.mjs";
+import { initFastNotes } from "./modules/models/FastNotes.mjs";
 import LifeCycle from "./modules/core/LifeCycle.mjs";
 import NotifyJS from "./modules/lib/Notifications.mjs";
 import Permissions from "./modules/lib/Permissions.mjs";
@@ -715,6 +716,11 @@ const SetupDOMReady = async evt => {
     // Drawer buttons: install as app (shown only when the browser offers it) and offline (shown only when not installed).
     setOfflineInstalled(userPreferences.offlineStorage === true);
     bindInstallButton();
+    initFastNotes({
+        database: DBMethods,
+        locale: () => PolicyHandler.language,
+        translate: key => i18n.getWord(key)
+    });
     dc.getElementById("drawer-offline")?.classList.toggle("d-none", userPreferences.offlineStorage === true);
 
     const offlineModal = dc.getElementById("modal-offline-resources");

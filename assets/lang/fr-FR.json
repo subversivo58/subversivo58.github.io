@@ -269,7 +269,12 @@
             "ph_title": "Titre",
             "ph_category": "Catégorie",
             "ph_tags": "Tags",
-            "ph_note": "Votre note ici..."
+            "ph_note": "Votre note ici...",
+            "tab_new": "Nouvelle note",
+            "tab_saved": "Enregistrées",
+            "empty": "Aucune note enregistrée.",
+            "untitled": "Sans titre",
+            "delete": "Supprimer la note"
         },
         "offline": {
             "title": "Enregistrer pour une utilisation hors ligne",

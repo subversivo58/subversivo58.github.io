@@ -269,7 +269,12 @@
             "ph_title": "标题",
             "ph_category": "分类",
             "ph_tags": "标签",
-            "ph_note": "在此输入您的笔记..."
+            "ph_note": "在此输入您的笔记...",
+            "tab_new": "New note",
+            "tab_saved": "Saved",
+            "empty": "No saved notes yet.",
+            "untitled": "Untitled",
+            "delete": "Delete note"
         },
         "offline": {
             "title": "保存以供离线使用",

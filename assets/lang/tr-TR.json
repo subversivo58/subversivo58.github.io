@@ -269,7 +269,12 @@
             "ph_title": "Başlık",
             "ph_category": "Kategori",
             "ph_tags": "Etiketler",
-            "ph_note": "Notunuz buraya..."
+            "ph_note": "Notunuz buraya...",
+            "tab_new": "New note",
+            "tab_saved": "Saved",
+            "empty": "No saved notes yet.",
+            "untitled": "Untitled",
+            "delete": "Delete note"
         },
         "offline": {
             "title": "Çevrimdışı kullanım için kaydet",

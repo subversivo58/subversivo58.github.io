@@ -269,7 +269,12 @@
             "ph_title": "Заголовок",
             "ph_category": "Категория",
             "ph_tags": "Теги",
-            "ph_note": "Ваша заметка здесь..."
+            "ph_note": "Ваша заметка здесь...",
+            "tab_new": "New note",
+            "tab_saved": "Saved",
+            "empty": "No saved notes yet.",
+            "untitled": "Untitled",
+            "delete": "Delete note"
         },
         "offline": {
             "title": "Сохранить для офлайн-использования",

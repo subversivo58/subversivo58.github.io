@@ -269,7 +269,12 @@
             "ph_title": "Judul",
             "ph_category": "Kategori",
             "ph_tags": "Tag",
-            "ph_note": "Catatan Anda di sini..."
+            "ph_note": "Catatan Anda di sini...",
+            "tab_new": "New note",
+            "tab_saved": "Saved",
+            "empty": "No saved notes yet.",
+            "untitled": "Untitled",
+            "delete": "Delete note"
         },
         "offline": {
             "title": "Simpan untuk penggunaan offline",

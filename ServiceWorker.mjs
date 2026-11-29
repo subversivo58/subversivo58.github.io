@@ -62,7 +62,8 @@ async function handlePost(request) {
         const form = await request.formData();
 
         await appendSubmission(route.store, route.key, {
-            ...Object.fromEntries(form.entries()),
+            ...serializeFormData(form),
+            id: createSubmissionId(),
             sentAt: new Date().toISOString()
         });
 
@@ -86,6 +87,39 @@ async function handlePost(request) {
             500
         );
     }
+}
+
+/**
+ * Converts a FormData instance into a plain object, preserving array fields (`key[]`).
+ * @param {FormData} form
+ * @return {Object}
+ */
+function serializeFormData(form) {
+    const payload = {};
+
+    for (const key of new Set(form.keys())) {
+        const values = form.getAll(key);
+        if (key.endsWith("[]")) {
+            payload[key.slice(0, -2)] = values;
+        } else {
+            payload[key] = values.length > 1 ? values : values[0];
+        }
+    }
+
+    return payload;
+}
+
+/**
+ * Creates a unique identifier for a stored submission.
+ * @description Uses crypto.randomUUID when available, with a timestamp and random fallback for older browsers.
+ * @return {string} Unique identifier.
+ */
+function createSubmissionId() {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+    }
+
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 self.addEventListener("install", event => {
