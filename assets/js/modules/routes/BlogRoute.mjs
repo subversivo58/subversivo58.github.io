@@ -7,6 +7,7 @@
  */
 "use strict";
 
+import _ from "../helpers/Exporter.mjs";
 import {
     normalizeTimestampMs,
     getPostTimestamp,
@@ -95,15 +96,13 @@ export const initBlogRoute = ({ settings, i18n, lazyLoad, language }) => {
                 ? formatDate(modifiedMs, language)
                 : "";
         const updatedText = updatedFormatted
-            ? i18n.getWord("blog.updated").replace("{date}", updatedFormatted)
+            ? _.replacePlaceholders(i18n.getWord("blog.updated"), { date: updatedFormatted })
             : "";
         const mins =
             Number(post.readingTime) > 0
                 ? Math.ceil(Number(post.readingTime))
                 : 1;
-        const readText = i18n
-            .getWord("blog.read_time")
-            .replace("{minutes}", mins);
+        const readText = _.replacePlaceholders(i18n.getWord("blog.read_time"), { minutes: mins });
         const tags = Array.isArray(post.tags) ? post.tags : [];
         const authorId = post.author ? String(post.author) : "";
 
@@ -246,10 +245,7 @@ export const initBlogRoute = ({ settings, i18n, lazyLoad, language }) => {
         listEl.innerHTML = filtered.slice(0, shown).map(cardHTML).join("");
 
         if (countEl) {
-            countEl.textContent = i18n
-                .getWord("blog.showing")
-                .replace("{shown}", shown)
-                .replace("{total}", filtered.length);
+            countEl.textContent = _.replacePlaceholders(i18n.getWord("blog.showing"), { shown, total: filtered.length });
             countEl.hidden = filtered.length <= maxList;
         }
 

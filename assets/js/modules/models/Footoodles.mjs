@@ -5,6 +5,7 @@
  * @copyright Copyright (c) 2010-2026 Lauro Moraes - [https://github.com/subversivo58]
  * @version 0.1.0 [development stage]
  */
+import _ from "../helpers/Exporter.mjs";
 import PostManager from './PostManager.mjs'
 import ImageProcessor from '../lib/ImageProcessor.mjs'
 
@@ -417,7 +418,7 @@ class Footoodles {
      */
     updateCount() {
         const length = this.el.content.value.length
-        this.el.count.textContent = this.tr('character_count').replace('{count}', length)
+        this.el.count.textContent = _.replacePlaceholders(this.tr('character_count'), { count: length })
     }
 
     /**

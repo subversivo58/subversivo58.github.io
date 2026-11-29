@@ -320,6 +320,19 @@ let _ = {
         return this.isObject(e) && (this.object2String(e) === '[object Error]' || e instanceof Error)
     },
     /**
+     * Replaces the {name} placeholders of a text with the matching values.
+     * @description Pure substitution: it does not translate and does not parse other syntax. Placeholders without a value are kept as they are.
+     * @param {string} text - Text containing {name} placeholders.
+     * @param {Object} values - Values keyed by placeholder name, such as { date: "28/11/2026" }.
+     * @return {string} The text with the placeholders replaced.
+     */
+    replacePlaceholders(text, values = {}) {
+        return String(text ?? '').replace(
+            /\{(\w+)\}/g,
+            (match, name) => (Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match)
+        )
+    },
+    /**
      * Checks whether a value is a regular expression.
      * @param {*} re
      * @return {boolean}

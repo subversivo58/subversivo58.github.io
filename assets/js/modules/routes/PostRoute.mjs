@@ -7,6 +7,7 @@
  */
 "use strict";
 
+import _ from "../helpers/Exporter.mjs";
 import { formatDate } from "../helpers/DateFormat.mjs";
 import { fetchAuthor, renderAuthorBadge } from "./AuthorCache.mjs";
 
@@ -88,18 +89,14 @@ export const initPostRoute = async ({
     box.querySelectorAll("[data-post-reading-time]").forEach(el => {
         const mins = Number(el.dataset.postReadingTime);
         if (Number.isFinite(mins) && mins > 0) {
-            el.textContent = i18n
-                .getWord("blog.read_time")
-                .replace("{minutes}", Math.ceil(mins));
+            el.textContent = _.replacePlaceholders(i18n.getWord("blog.read_time"), { minutes: Math.ceil(mins) });
         }
     });
 
     box.querySelectorAll("[data-post-updated]").forEach(el => {
         const formatted = formatDate(el.dataset.postUpdated, language);
         if (formatted) {
-            el.textContent = i18n
-                .getWord("blog.updated")
-                .replace("{date}", formatted);
+            el.textContent = _.replacePlaceholders(i18n.getWord("blog.updated"), { date: formatted });
         }
     });
 

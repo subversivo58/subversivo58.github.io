@@ -13,6 +13,7 @@ import {
     formatISODate
 } from '../helpers/DateFormat.mjs'
 import PolicyHandler from './PolicyHandler.mjs'
+import _ from '../helpers/Helpers.mjs'
 
 
 /**
@@ -36,16 +37,6 @@ const getReadingTime = post => {
     return Number.isFinite(value) && value > 0 ? Math.round(value) : 0
 }
 
-/**
- * Replaces the {name} placeholders of a text with values.
- * @param {string} text
- * @param {Object} vars
- * @return {string} Placeholders without a value are kept.
- */
-const fill = (text, vars) => text.replace(
-    /\{(\w+)\}/g,
-    (match, name) => name in vars ? vars[name] : match
-)
 
 /**
  * Returns the most recent posts.
@@ -166,7 +157,7 @@ export function renderIndexCarousel(settings, container, {
             : ''
 
         const readTime = readingTime > 0
-            ? `<span>${ICON_TIME}${esc(fill(
+            ? `<span>${ICON_TIME}${esc(_.replacePlaceholders(
                 translate('blog.read_time', '{minutes} min de leitura'),
                 { minutes: readingTime }
             ))}</span>`

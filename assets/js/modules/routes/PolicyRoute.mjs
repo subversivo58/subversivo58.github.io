@@ -89,8 +89,8 @@ export const initPolicyRoute = ({ Policy, i18n }) => {
                 "afterbegin",
                 `
                 <div class="col-12 my-2 px-0">
-                    <span class="badge badge-light border-def contrast" title="${i18n.getWord("pages.policy.badges.reading_title")}">${i18n.getWord("blog.read_time").replace("{minutes}", ReadingTextTime(generalText).time)}</span>
-                    <span class="badge badge-dark" title="${i18n.getWord("pages.policy.badges.version_title")}">${i18n.getWord("pages.policy.badges.version").replace("{version}", "1.0.0")}</span>
+                    <span class="badge badge-light border-def contrast" title="${i18n.getWord("pages.policy.badges.reading_title")}">${_.replacePlaceholders(i18n.getWord("blog.read_time"), { minutes: ReadingTextTime(generalText).time })}</span>
+                    <span class="badge badge-dark" title="${i18n.getWord("pages.policy.badges.version_title")}">${_.replacePlaceholders(i18n.getWord("pages.policy.badges.version"), { version: "1.0.0" })}</span>
                     <span class="badge badge-light border-def contrast mt-1 cp printable-launcher" title="${i18n.getWord("pages.policy.badges.print_title")}">${i18n.getWord("pages.policy.badges.print")}</span>
                 </div>`
             );

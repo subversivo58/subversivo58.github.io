@@ -7,6 +7,7 @@
  */
 "use strict";
 
+import _ from "../helpers/Exporter.mjs";
 import { dc, wd } from "../helpers/Exporter.mjs";
 import { escHTML } from "../routes/AuthorCache.mjs";
 import BootstrapNative from "../vendor/bootstrap-native.mjs";
@@ -684,7 +685,7 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools, tran
                         action,
                         type,
                         title: tr("clear_title"),
-                        message: tr("clear_message").replace("{type}", type),
+                        message: _.replacePlaceholders(tr("clear_message"), { type }),
                         target: type,
                         submitLabel: "Limpar"
                     });
