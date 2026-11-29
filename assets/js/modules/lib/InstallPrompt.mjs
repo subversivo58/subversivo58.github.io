@@ -46,7 +46,23 @@ window.addEventListener("beforeinstallprompt", event => {
 window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
     notify();
+    requestPersistentStorage();
 });
+
+/**
+ * Asks the browser to keep the offline data (cache and IndexedDB) instead of clearing it under storage pressure.
+ * No prompt is shown to the user in Chromium; the browser decides and returns true or false.
+ * @return {Promise<void>}
+ */
+const requestPersistentStorage = async () => {
+    try {
+        if (navigator.storage?.persist) {
+            await navigator.storage.persist();
+        }
+    } catch (error) {
+        console.warn("[InstallPrompt]: Could not request persistent storage:", error);
+    }
+};
 
 /**
  * Checks whether the app is already running as an installed application.

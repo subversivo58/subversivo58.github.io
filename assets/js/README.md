@@ -50,7 +50,6 @@
       |     |-- UIHandler.mjs (user interface event handlers)
       |
       |-- /vendor
-            |-- Cbor-js.mjs (CBOR encoder and decoder, by Patrick Gansterer)
             |-- GitHub.bundle.mjs (GitHub library, rewritten to use native `fetch`)
             |-- LICENSE-github-bundle.txt (original license of the GitHub library)
             |-- bootstrap-native.mjs (Native JavaScript for Bootstrap v3.0.0)

@@ -408,7 +408,6 @@
         "/assets/js/modules/routes/BlogRoute.mjs",
         "/assets/js/modules/routes/PolicyRoute.mjs",
         "/assets/js/modules/routes/PostRoute.mjs",
-        "/assets/js/modules/vendor/Cbor-js.mjs",
         "/assets/js/modules/vendor/Hashids/hashids-es6.mjs",
         "/assets/js/modules/vendor/bootstrap-native.mjs",
         "/assets/tpl/color-palette-slide.tpl",
