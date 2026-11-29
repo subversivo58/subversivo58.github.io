@@ -105,6 +105,42 @@ self.addEventListener("activate", event => {
     );
 });
 
+/**
+ * Minimum time between two queue synchronizations, in milliseconds.
+ * @type {number}
+ */
+const SYNC_INTERVAL = 60 * 1000;
+
+/**
+ * Time of the last queue synchronization started by this Service Worker.
+ * @description Kept in memory on purpose: if the Service Worker restarts, the worst case is one extra synchronization.
+ * @type {number}
+ */
+let lastSyncAt = 0;
+
+/**
+ * Runs the pending queue synchronization, at most once per SYNC_INTERVAL.
+ * @description Called only for page navigations, so images, CSS and scripts do not read IndexedDB. Pending records stay in IndexedDB until they are sent.
+ * @param {FetchEvent} event - The fetch event, used to extend the Service Worker lifetime.
+ * @return {void}
+ */
+function scheduleSync(event) {
+    const now = Date.now();
+    if (now - lastSyncAt < SYNC_INTERVAL) return;
+
+    lastSyncAt = now;
+    event.waitUntil(
+        Promise.allSettled([
+            syncPendingRecords().catch(error => {
+                console.error("[SW] Queue check failed:", error);
+            }),
+            syncPendingAnalytics().catch(error => {
+                console.error("[SW] Analytics check failed:", error);
+            })
+        ])
+    );
+}
+
 self.addEventListener("fetch", event => {
     const request = event.request;
     const url = new URL(request.url);
@@ -122,16 +158,9 @@ self.addEventListener("fetch", event => {
         return;
     }
 
-    event.waitUntil(
-        Promise.allSettled([
-            syncPendingRecords().catch(error => {
-                console.error("[SW] Queue check failed:", error);
-            }),
-            syncPendingAnalytics().catch(error => {
-                console.error("[SW] Analytics check failed:", error);
-            })
-        ])
-    );
+    if (request.mode === "navigate") {
+        scheduleSync(event);
+    }
 
     const response = Router(request);
 
