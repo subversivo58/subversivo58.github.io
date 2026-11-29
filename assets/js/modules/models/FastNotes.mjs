@@ -129,6 +129,15 @@ const pickVideoMimeType = () =>
     VIDEO_MIME_TYPES.find(type => window.MediaRecorder?.isTypeSupported?.(type)) || "";
 
 /**
+ * Reports whether the device screen is currently in landscape orientation.
+ * @return {boolean}
+ */
+const isLandscapeNow = () => {
+    if (window.matchMedia) return window.matchMedia("(orientation: landscape)").matches;
+    return window.innerWidth > window.innerHeight;
+};
+
+/**
  * Allowed structural/formatting tags kept when serializing or rendering rich note bodies.
  * @type {Set<string>}
  */
@@ -720,7 +729,7 @@ const createAudioController = ({
  * @param {Function|null} [options.translate=null] - Returns a translated label by i18n key.
  * @return {void}
  */
-export function initFastNotes({ database = null, locale = null, translate = null } = {}) {
+export function initFastNotes({ database = null, locale = null, translate = null, permissions = null } = {}) {
     const form = document.getElementById("fats-notes-form");
     if (!form) {
         console.warn("[FastNotes]: Notes form not found; the templates may not be loaded yet.");
@@ -1700,11 +1709,10 @@ export function initFastNotes({ database = null, locale = null, translate = null
 
             const { width: srcW, height: srcH } = await waitForVideoDimensions(elements.videoPreview);
             const canvas = document.createElement("canvas");
-            const isPortrait = srcH > srcW;
-            const targetW = isPortrait ? 360 : 640;
-            const targetH = isPortrait ? 640 : 360;
-            canvas.width = targetW;
-            canvas.height = targetH;
+            const frameSize = () => (isLandscapeNow() ? { w: 640, h: 360 } : { w: 360, h: 640 });
+            const initialFrame = frameSize();
+            canvas.width = initialFrame.w;
+            canvas.height = initialFrame.h;
 
             const ctx = canvas.getContext("2d");
             const drawFrame = () => {
@@ -1712,18 +1720,35 @@ export function initFastNotes({ database = null, locale = null, translate = null
                 const vw = elements.videoPreview.videoWidth;
                 const vh = elements.videoPreview.videoHeight;
                 if (!vw || !vh) return;
+
+                const { w: targetW, h: targetH } = frameSize();
+                if (canvas.width !== targetW || canvas.height !== targetH) {
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+                }
+
+                // The camera stream usually arrives in its sensor orientation (landscape),
+                // so rotate the drawn image whenever it does not match the screen orientation.
+                const screenIsLandscape = targetW > targetH;
+                const sourceIsLandscape = vw > vh;
+                const rotate = screenIsLandscape !== sourceIsLandscape;
+                const fitW = rotate ? vh : vw;
+                const fitH = rotate ? vw : vh;
+                const scale = Math.min(targetW / fitW, targetH / fitH);
+
                 ctx.fillStyle = "#000";
                 ctx.fillRect(0, 0, targetW, targetH);
-                const scale = Math.min(targetW / vw, targetH / vh);
-                const dw = vw * scale;
-                const dh = vh * scale;
+                ctx.save();
+                ctx.translate(targetW / 2, targetH / 2);
+                if (rotate) ctx.rotate(Math.PI / 2);
                 ctx.drawImage(
                     elements.videoPreview,
-                    (targetW - dw) / 2,
-                    (targetH - dh) / 2,
-                    dw,
-                    dh
+                    (-vw * scale) / 2,
+                    (-vh * scale) / 2,
+                    vw * scale,
+                    vh * scale
                 );
+                ctx.restore();
             };
 
             drawFrame();
@@ -2145,11 +2170,31 @@ export function initFastNotes({ database = null, locale = null, translate = null
         btn?.addEventListener("mousedown", saveCaret);
     });
 
+    // Capture buttons stay usable only when the browser can ask or already allows it.
+    // Denied (or still checking/error) buttons are disabled, so no request or console error happens.
+    const canStartCapture = key => {
+        if (!permissions?.status) return true;
+        const state = permissions.status[key];
+        return state === "prompt" || state === "unsupported" || state === "granted";
+    };
+
+    const syncCaptureButtons = () => {
+        if (!permissions?.status) return;
+        if (elements.mic) elements.mic.disabled = !canStartCapture("microphone") && !recorder;
+        if (elements.video) elements.video.disabled = !canStartCapture("camera") && !videoRecorder;
+    };
+
+    permissions?.ready?.then(syncCaptureButtons);
+    permissions?.onChange?.(syncCaptureButtons);
+    syncCaptureButtons();
+
     elements.mic.addEventListener("click", async () => {
         if (recorder) {
             stopRecording();
             return;
         }
+
+        if (!canStartCapture("microphone")) return;
 
         try {
             await startRecording();
@@ -2165,6 +2210,8 @@ export function initFastNotes({ database = null, locale = null, translate = null
             return;
         }
 
+        if (!canStartCapture("camera")) return;
+
         try {
             await startVideoRecording();
         } catch (error) {
@@ -2177,6 +2224,7 @@ export function initFastNotes({ database = null, locale = null, translate = null
     elements.videoFlip?.addEventListener("click", () => {
         switchVideoCamera().catch(() => {});
     });
+
 
     elements.imageBtn?.addEventListener("click", () => {
         if (!elements.imagePicker) return;

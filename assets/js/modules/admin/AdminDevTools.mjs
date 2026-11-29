@@ -433,6 +433,70 @@ const runDevToolsCode = async source => {
     return lines.join("\n");
 };
 
+const PERMISSION_LIST = [
+    { name: "geolocation", label: "Geolocalização", supported: () => "geolocation" in navigator },
+    { name: "notifications", label: "Notificações", supported: () => "Notification" in window },
+    { name: "push", label: "Push", supported: () => "PushManager" in window },
+    { name: "camera", label: "Câmera", supported: () => !!navigator.mediaDevices?.getUserMedia },
+    { name: "microphone", label: "Microfone", supported: () => !!navigator.mediaDevices?.getUserMedia },
+    { name: "persistent-storage", label: "Armazenamento persistente", supported: () => !!navigator.storage?.persist },
+    { name: "clipboard-read", label: "Leitura da área de transferência", supported: () => !!navigator.clipboard?.readText },
+    { name: "clipboard-write", label: "Escrita na área de transferência", supported: () => !!navigator.clipboard?.writeText },
+    { name: "screen-wake-lock", label: "Bloqueio de tela", supported: () => "wakeLock" in navigator }
+];
+
+/**
+ * Reads the permission state of one API. Returns a readable text when the browser cannot report it.
+ * @param {string} name - Permission name for navigator.permissions.query.
+ * @return {Promise<string>}
+ */
+const queryPermissionState = async name => {
+    try {
+        const status = await navigator.permissions.query({ name });
+        return status.state;
+    } catch {
+        return "sem consulta";
+    }
+};
+
+/**
+ * Renders the permissions table: support of each API and the current permission state.
+ * Nothing is requested from the user here; the list only reads the state.
+ * @return {Promise<void>}
+ */
+const renderPermissions = async () => {
+    const root = dc.getElementById("devtools-permissions");
+    if (!root) return;
+
+    const rows = await Promise.all(
+        PERMISSION_LIST.map(async item => ({
+            label: item.label,
+            name: item.name,
+            supported: (() => { try { return Boolean(item.supported()); } catch { return false; } })(),
+            state: await queryPermissionState(item.name)
+        }))
+    );
+
+    root.innerHTML = `
+        <div class="table-responsive">
+            <table class="table table-sm small mb-0">
+                <thead>
+                    <tr><th>API</th><th>Suporte</th><th>Permissão</th></tr>
+                </thead>
+                <tbody>
+                    ${rows.map(row => `
+                        <tr>
+                            <td>${escHTML(row.label)} <code>${escHTML(row.name)}</code></td>
+                            <td>${row.supported ? "sim" : "não"}</td>
+                            <td>${escHTML(row.state)}</td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+            </table>
+        </div>
+    `;
+};
+
 export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools, translate }) => {
     if (translate) translateKey = translate;
     if (devToolsRoot) {
@@ -449,7 +513,7 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools, tran
             </div>
         `;
 
-        devToolsRoot.querySelector(".row")?.prepend(devToolsServiceWorkers);
+        dc.getElementById("devtools-storage-row")?.prepend(devToolsServiceWorkers);
 
         const consoleCard = document.createElement("div");
         consoleCard.className = "col-12 mb-4";
@@ -466,7 +530,7 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools, tran
                 </div>
             </div>
         `;
-        devToolsRoot.querySelector(".row")?.appendChild(consoleCard);
+        dc.getElementById("devtools-console-row")?.appendChild(consoleCard);
 
         const consoleInput = consoleCard.querySelector("[data-devtools-console-input]");
         const consoleOutput = consoleCard.querySelector("[data-devtools-console-output]");
@@ -478,6 +542,24 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools, tran
         copyButton.setAttribute("aria-label", copyButton.title);
         consoleCard.querySelector("[data-devtools-console-copy]").addEventListener("click", async () => {
             await navigator.clipboard?.writeText(consoleOutput.textContent).catch(() => {});
+        });
+    }
+
+    if (devToolsRoot) {
+        const tabs = devToolsRoot.querySelectorAll("[data-devtools-tab]");
+        tabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                const target = tab.dataset.devtoolsTab;
+                tabs.forEach(item => {
+                    const active = item === tab;
+                    item.classList.toggle("active", active);
+                    item.setAttribute("aria-selected", String(active));
+                });
+                devToolsRoot.querySelectorAll("[data-devtools-pane]").forEach(pane => {
+                    pane.hidden = pane.dataset.devtoolsPane !== target;
+                });
+                if (target === "permissions") renderPermissions().catch(() => {});
+            });
         });
     }
 
@@ -502,6 +584,8 @@ export const initAdminDevTools = ({ root: devToolsRoot, settings, devTools, tran
                 webStorage: renderWebStorage,
                 cookies: renderCookies
             };
+
+            renderPermissions().catch(() => {});
 
             Object.entries(renderers).forEach(([name, render]) => {
                 const error = result.errors[name];

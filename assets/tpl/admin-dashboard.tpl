@@ -482,7 +482,20 @@
                     <p class="i18n text-muted small mb-0" data-i18n-html="admin_dashboard.devtools.subtitle"></p>
                 </div>
 
-                <div class="row">
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    <li class="nav-item">
+                        <button type="button" class="nav-link active rounded-0" data-devtools-tab="storage" role="tab" aria-selected="true">Armazenamento</button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link rounded-0" data-devtools-tab="console" role="tab" aria-selected="false">Console</button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link rounded-0" data-devtools-tab="permissions" role="tab" aria-selected="false">Permissões</button>
+                    </li>
+                </ul>
+
+                <div data-devtools-pane="storage">
+                <div class="row" id="devtools-storage-row">
 
                     <!-- INDEXEDDB -->
                     <div class="col-12 mb-4">
@@ -540,6 +553,28 @@
                         </div>
                     </div>
 
+                </div>
+                </div>
+
+                <div data-devtools-pane="console" hidden>
+                    <div class="row" id="devtools-console-row"></div>
+                </div>
+
+                <div data-devtools-pane="permissions" hidden>
+                    <div class="row">
+                        <div class="col-12 mb-4">
+                            <div class="card rounded-0 border">
+                                <div class="card-header bg-white py-2">
+                                    <h3 class="h6 mb-0">Permissões</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div id="devtools-permissions" class="small">
+                                        <p class="text-muted mb-0">Carregando...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 

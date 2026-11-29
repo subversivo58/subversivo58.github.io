@@ -71,7 +71,7 @@ import {
 } from "./modules/models/RecentPosts.mjs";
 import indexedDBLogs from "./modules/lib/IndexedLogs.mjs";
 import Analytics from "./modules/lib/Analytics.mjs";
-import { DrawerEvents, SlideMenus } from "./modules/models/UIHandler.mjs";
+import { DrawerEvents, SlideMenus, syncDrawerPermissions } from "./modules/models/UIHandler.mjs";
 import { initFeedbackForms } from "./modules/models/FeedbackForms.mjs";
 import { initFastNotes } from "./modules/models/FastNotes.mjs";
 import LifeCycle from "./modules/core/LifeCycle.mjs";
@@ -214,6 +214,38 @@ if ("serviceWorker" in navigator) {
  * @description Handles the one-time site data cleanup, triggered by the "?clear-site-data=1" query parameter, and then initializes the page.
  * @param {Event} evt - DOMContentLoaded event.
  */
+/**
+ * Shows the administration shortcut in the drawer when the user has a stored GitHub session.
+ * @param {Object|null} DBMethods - Database connection used to read the stored authentication.
+ * @return {Promise<void>}
+ */
+const showAdminShortcut = async DBMethods => {
+    const adminShortcut = dc.getElementById("drawer-admin");
+    let adminAuth = false;
+
+    if (DBMethods) {
+        try {
+            const storedAuth = await DBMethods.read({
+                tbn: "github",
+                tbk: "user-github"
+            });
+
+            adminAuth = Boolean(
+                storedAuth?.user && storedAuth?.tokens?.access_token
+            );
+        } catch (error) {
+            console.error(
+                "[ADMIN]: Não foi possível consultar a autenticação.",
+                error
+            );
+        }
+    }
+
+    if (adminShortcut && adminAuth) {
+        adminShortcut.classList.remove("d-none");
+    }
+};
+
 const SetupDOMReady = async evt => {
     // One-time browser storage cleanup
     if (location.search === "?clear-site-data=1") {
@@ -389,30 +421,7 @@ const SetupDOMReady = async evt => {
         case "404":
         case "nocookie": {
             await templatesReadyPromise;
-            const adminShortcut = dc.getElementById("drawer-admin");
-            let adminAuth = false;
-
-            if (DBMethods) {
-                try {
-                    const storedAuth = await DBMethods.read({
-                        tbn: "github",
-                        tbk: "user-github"
-                    });
-
-                    adminAuth = Boolean(
-                        storedAuth?.user && storedAuth?.tokens?.access_token
-                    );
-                } catch (error) {
-                    console.error(
-                        "[ADMIN]: Não foi possível consultar a autenticação.",
-                        error
-                    );
-                }
-            }
-
-            if (adminShortcut && adminAuth) {
-                adminShortcut.classList.remove("d-none");
-            }
+            await showAdminShortcut(DBMethods);
 
             if (router === "index") {
                 renderIndexCarousel(
@@ -494,6 +503,7 @@ const SetupDOMReady = async evt => {
 
         case "policy": {
             await templatesReadyPromise;
+            await showAdminShortcut(DBMethods);
             const { initPolicyRoute } = await import(
                 "./modules/routes/PolicyRoute.mjs"
             );
@@ -713,13 +723,18 @@ const SetupDOMReady = async evt => {
     // Offline installer: its module is loaded only when the offline modal opens.
     await templatesReadyPromise;
 
+    // The drawer buttons come from templates, so apply the permission state only after they exist.
+    await BrowserPermissions.ready;
+    syncDrawerPermissions(BrowserPermissions);
+
     // Drawer buttons: install as app (shown only when the browser offers it) and offline (shown only when not installed).
     setOfflineInstalled(userPreferences.offlineStorage === true);
     bindInstallButton();
     initFastNotes({
         database: DBMethods,
         locale: () => PolicyHandler.language,
-        translate: key => i18n.getWord(key)
+        translate: key => i18n.getWord(key),
+        permissions: BrowserPermissions
     });
     dc.getElementById("drawer-offline")?.classList.toggle("d-none", userPreferences.offlineStorage === true);
 

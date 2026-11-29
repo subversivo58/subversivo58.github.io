@@ -17,22 +17,22 @@
                 </a>
             </div>
             <!-- NOTIFICATIONS -->
-            <div id="drawer-notifications" data-toggle="modal" data-target="#modal-notification" class="p-2 col-4 ct cp">
+            <div id="drawer-notifications" data-toggle="modal" data-target="#modal-notification" class="p-2 col-4 ct cp d-none">
                 <span class="d-block p-1">🔔</span>
                 <span data-i18n-html="drawer.words.not" class="i18n d-block"></span>
             </div>
             <!-- GEOLOCATION -->
-            <div data-toggle="modal" data-target="#modal-geolocation" id="drawer-geolocation" class="p-2 col-4 ct cp">
+            <div data-toggle="modal" data-target="#modal-geolocation" id="drawer-geolocation" class="p-2 col-4 ct cp d-none">
                 <span class="d-block p-1">🧭</span>
                 <span data-i18n-html="drawer.words.geo" class="i18n d-block"></span>
             </div>
             <!-- MEDIA VIDEO -->
-            <div data-toggle="modal" data-target="#modal-getmedia-video" id="drawer-video" class="p-2 col-4 ct cp">
+            <div data-toggle="modal" data-target="#modal-getmedia-video" id="drawer-video" class="p-2 col-4 ct cp d-none">
                 <span class="d-block p-1">📷</span>
                 <span data-i18n-html="drawer.words.cam" class="i18n d-block"></span>
             </div>
             <!-- MEDIA AUDIO -->
-            <div data-toggle="modal" data-target="#modal-getmedia-audio" id="drawer-audio" class="p-2 col-4 ct cp">
+            <div data-toggle="modal" data-target="#modal-getmedia-audio" id="drawer-audio" class="p-2 col-4 ct cp d-none">
                 <span class="d-block p-1">🎤</span>
                 <span data-i18n-html="drawer.words.mic" class="i18n d-block"></span>
             </div>

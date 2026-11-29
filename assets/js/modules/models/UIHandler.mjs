@@ -87,6 +87,72 @@ const SlideMenus = () => {
 
 
 /**
+ * Maps each permission key to the drawer button that requests it.
+ */
+const DRAWER_PERMISSION_BUTTONS = {
+    notifications: 'drawer-notifications',
+    geolocation: 'drawer-geolocation',
+    camera: 'drawer-video',
+    microphone: 'drawer-audio'
+};
+
+const GEO_GRANTED_KEY = 'perm:geolocation:granted';
+
+/**
+ * Reads the local marker that records a previously granted site permission for geolocation.
+ * @return {boolean}
+ */
+const readGeoGrantedMarker = () => {
+    try {
+        return window.localStorage.getItem(GEO_GRANTED_KEY) === '1';
+    } catch {
+        return false;
+    }
+};
+
+/**
+ * Writes or clears the local marker for the geolocation grant.
+ * @param {boolean} granted
+ * @return {void}
+ */
+const setGeoGrantedMarker = granted => {
+    try {
+        if (granted) window.localStorage.setItem(GEO_GRANTED_KEY, '1');
+        else window.localStorage.removeItem(GEO_GRANTED_KEY);
+    } catch {
+        // Storage can be unavailable (private mode); the button then follows the Permissions API only.
+    }
+};
+
+/**
+ * Shows the drawer button only when the user can still act on it: 'prompt' (request now) or 'unsupported'
+ * (the Permissions API cannot report the state, but the request may still work). Other states keep it hidden.
+ * @param {Object|null} [permissions=null] - Permissions manager instance.
+ * @return {void}
+ */
+const syncDrawerPermissions = (permissions = null) => {
+    if (!permissions?.status) return;
+
+    Object.entries(DRAWER_PERMISSION_BUTTONS).forEach(([key, id]) => {
+        const button = dc.getElementById(id);
+        if (!button) return;
+
+        let state = permissions.status[key];
+
+        // Chrome on Android reports 'prompt' for geolocation while the device GPS is off, even though the site
+        // permission was granted. The marker keeps the site-level grant, and it is cleared when the site is denied.
+        if (key === 'geolocation') {
+            if (state === 'granted') setGeoGrantedMarker(true);
+            if (state === 'denied') setGeoGrantedMarker(false);
+            if (state === 'prompt' && readGeoGrantedMarker()) state = 'granted';
+        }
+
+        const showable = state === 'prompt' || state === 'unsupported';
+        button.classList.toggle('d-none', !showable);
+    });
+};
+
+/**
  * Request the browser's native notification permission.
  * The API call must happen directly inside the user's click gesture.
  */
@@ -112,6 +178,7 @@ const NotificationRequest =( permissions , notify)=> {
                     const state = result === 'default' ? 'prompt' : result
 if (permissions?.status) {
     permissions.status.notifications = state
+    syncDrawerPermissions(permissions)
 }
 
 // NotifyJS handles the welcome notification and HTML fallback.
@@ -151,7 +218,10 @@ const PromptRequest = ({ button: selector, modal: modalId, key, permissions = nu
                 try {
                     await request()
 
-                    if (permissions?.status) permissions.status[key] = 'granted'
+                    if (permissions?.status) {
+                        permissions.status[key] = 'granted'
+                        syncDrawerPermissions(permissions)
+                    }
 
                 } catch (error) {
                     const deniedErrors = ['NotAllowedError', 'PermissionDeniedError', 'SecurityError']
@@ -260,6 +330,10 @@ const GeoRequest = (permissions = null) => PromptRequest({
  * @param {Function|null} [notify=null] - Function that notifies the user.
  */
 const DrawerEvents = (permissions = null, notify = null) => {
+    syncDrawerPermissions(permissions)
+    permissions?.ready?.then(() => syncDrawerPermissions(permissions))
+    permissions?.onChange?.(() => syncDrawerPermissions(permissions))
+
     NotificationRequest(permissions, notify)
     MicrophoneRequest(permissions)
     CameraRequest(permissions)
@@ -452,4 +526,4 @@ const DrawerEvents = (permissions = null, notify = null) => {
     })
 }
 
-export { DrawerEvents, SlideMenus }
+export { DrawerEvents, SlideMenus, syncDrawerPermissions }

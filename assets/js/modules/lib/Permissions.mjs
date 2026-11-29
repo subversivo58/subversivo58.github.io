@@ -36,6 +36,7 @@ const precheck = async function(instance) {
 
             permissionStatus.addEventListener('change', () => {
                 instance.status[permission] = permissionStatus.state;
+                instance.emit();
             });
 
             return;
@@ -78,7 +79,30 @@ class Permissions {
             ])
         );
 
+        this.listeners = [];
         this.ready = precheck(this);
+    }
+
+    /**
+     * Registers a callback that runs whenever a permission state changes.
+     * @param {Function} fn - Receives the current status object.
+     */
+    onChange(fn) {
+        this.listeners.push(fn);
+    }
+
+    /**
+     * Notifies every registered listener with the current status.
+     * @return {void}
+     */
+    emit() {
+        this.listeners.forEach(fn => {
+            try {
+                fn(this.status);
+            } catch (error) {
+                console.error('[Permissions] listener failed:', error);
+            }
+        });
     }
 }
 
