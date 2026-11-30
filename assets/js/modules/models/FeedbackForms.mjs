@@ -60,6 +60,23 @@ const setRating = value => {
 };
 
 /**
+ * Shows a custom validation message on a field. The message is cleared only when the user edits the field,
+ * so it stays visible. Does nothing when the field is missing from the template.
+ * @param {HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement|null|undefined} field
+ * @param {string} message
+ */
+const flagField = (field, message) => {
+    if (!field) return;
+    field.setCustomValidity(message);
+    field.reportValidity();
+    field.addEventListener(
+        "input",
+        () => field.setCustomValidity(""),
+        { once: true }
+    );
+};
+
+/**
  * Registers delegated listeners for drawer feedback rating stars, reset, and submission.
  * @param {Object} options
  * @param {Object} options.i18n - Translator instance providing transcript().
@@ -125,20 +142,12 @@ export const initFeedbackForms = ({ i18n }) => {
                     rating < 1 ||
                     rating > 5
                 ) {
-                    messageField.setCustomValidity(
-                        "Selecione uma avaliação de 1 a 5 estrelas."
-                    );
-                    messageField.reportValidity();
-                    messageField.setCustomValidity("");
+                    flagField(messageField, "Selecione uma avaliação de 1 a 5 estrelas.");
                     return;
                 }
 
                 if (message.length < 1 || message.length > 500) {
-                    messageField.setCustomValidity(
-                        "A mensagem deve conter entre 1 e 500 caracteres."
-                    );
-                    messageField.reportValidity();
-                    messageField.setCustomValidity("");
+                    flagField(messageField, "A mensagem deve conter entre 1 e 500 caracteres.");
                     return;
                 }
             }
@@ -155,20 +164,12 @@ export const initFeedbackForms = ({ i18n }) => {
                 ];
 
                 if (!allowedTypes.includes(typeField?.value)) {
-                    typeField?.setCustomValidity(
-                        "Selecione um tipo de erro válido."
-                    );
-                    typeField?.reportValidity();
-                    typeField?.setCustomValidity("");
+                    flagField(typeField, "Selecione um tipo de erro válido.");
                     return;
                 }
 
                 if (message.length < 1 || message.length > 280) {
-                    messageField.setCustomValidity(
-                        "A descrição deve conter entre 1 e 280 caracteres."
-                    );
-                    messageField.reportValidity();
-                    messageField.setCustomValidity("");
+                    flagField(messageField, "A descrição deve conter entre 1 e 280 caracteres.");
                     return;
                 }
             }
