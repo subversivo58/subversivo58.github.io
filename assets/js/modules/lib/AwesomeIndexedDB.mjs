@@ -437,8 +437,10 @@ class IDBStorage {
             read(data) { return handler.read(data); },
             update(data, method) { return handler.update(data, method); },
             delete(data) { return handler.delete(data); },
+            modify(data, mutate) { return handler.modify(data, mutate); },
             onChange(callback) { return handler.onChange(callback); },
-            get objects() { return handler.db ? handler.db.objectStoreNames : []; }
+            get objects() { return handler.db ? handler.db.objectStoreNames : []; },
+            get opened() { return handler.opened; }
         };
     }
 
@@ -576,6 +578,40 @@ class IDBStorage {
             if (method === 'one' && result === undefined) return false;
             return result;
         } catch (error) { this._report('read', error); throw error; }
+    }
+
+    /**
+     * Reads one record, transforms it and writes the result back, all in a single "readwrite" transaction.
+     * @param {Object} data - Query with "tbn" (store name) and "tbk" (key).
+     * @param {Function} mutate - Receives the current value (undefined when absent) and returns the new value. Must be synchronous.
+     * @return {Promise<*>} Resolves with the stored value after the transaction commits.
+     * @throws {TypeError} If the query or mutate function is invalid.
+     * @description The transaction aborts if mutate throws or any write fails. The change is announced only after the commit.
+     */
+    async modify(data, mutate) {
+        this._assertOpen('modify');
+        if (!isObject(data)) throw new TypeError('"modify" expects an object with "tbn" and "tbk".');
+        if (typeof mutate !== 'function') throw new TypeError('"modify" expects a mutate function.');
+        this._assertStore(data.tbn);
+
+        const transaction = this.db.transaction([data.tbn], 'readwrite');
+        const store = transaction.objectStore(data.tbn);
+        const done = transactionResult(transaction);
+        try {
+            const previous = await requestResult(store.get(data.tbk));
+            const next = mutate(previous);
+            if (next === undefined) throw new TypeError('"mutate" must return the new value.');
+            if (store.keyPath !== null && store.keyPath !== undefined) store.put(next);
+            else store.put(next, data.tbk);
+            await done;
+            this._announceChange('update', [data.tbn]);
+            return next;
+        } catch (error) {
+            try { transaction.abort(); } catch (_) { /* transaction may already be inactive */ }
+            await done.catch(() => {});
+            this._report('modify', error);
+            throw error;
+        }
     }
 
     /**
@@ -734,6 +770,7 @@ export default function MISH(one, two, tree) {
         eraseAll() { return handler.eraseAll(); },
         exists(name) { return handler.exists(name); },
         onChange(callback) { return handler.onChange(callback); },
+        modify(data, mutate) { return handler.modify(data, mutate); },
         // Explicit cleanup for listeners and BroadcastChannel resources.
         dispose() { return handler.dispose(); }
     };

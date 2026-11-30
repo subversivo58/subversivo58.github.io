@@ -124,13 +124,11 @@ function loadSettings() {
 
 /**
  * Opens or reuses the main IndexedDB connection configured in settings.json.
+ * A cached connection that has closed (version change or deletion) is dropped, so the next call reopens it.
  * @return {Promise<Object>}
  */
 function getDatabase() {
-    if (
-        databaseConnection &&
-        (!databaseConnection.db || !databaseConnection.opened)
-    ) {
+    if (databaseConnection && !databaseConnection.opened) {
         databasePromise = null;
         databaseConnection = null;
     }
@@ -143,9 +141,9 @@ function getDatabase() {
                 database.version,
                 false
             );
-            databaseConnection = connection;
-
             const db = await connection.open(database.indexed);
+
+            databaseConnection = db;
 
             db.onChange(event => {
                 if (event?.type === "deleted") {
@@ -166,52 +164,23 @@ function getDatabase() {
 
 /**
  * Appends an entry to a list stored in the database under a given key.
- * The read, the change and the write run inside one "readwrite" transaction, so
- * concurrent submissions cannot overwrite each other: each one sees the latest list.
+ * Read, change and write run in one "readwrite" transaction inside the library (db.modify),
+ * so concurrent submissions cannot overwrite each other.
  * @param {string} store - Object Store name.
  * @param {string} key - Record key.
  * @param {Object} entry - Entry to add to the end of the list.
  * @return {Promise<void>}
  */
 async function appendSubmission(store, key, entry) {
-    await getDatabase();
-    // The public connection wrapper does not expose transactions, so use the raw IDBDatabase it holds.
-    const connection = databaseConnection;
-    const idb = connection?.db;
-    if (!idb) throw new Error("IndexedDB connection is not open.");
-    if (!idb.objectStoreNames.contains(store)) {
-        throw new Error(`Object Store "${store}" does not exist.`);
-    }
-
-    await new Promise((resolve, reject) => {
-        const transaction = idb.transaction([store], "readwrite");
-        const objectStore = transaction.objectStore(store);
-        const hasKeyPath = objectStore.keyPath !== null && objectStore.keyPath !== undefined;
-
-        transaction.oncomplete = () => resolve();
-        transaction.onabort = () =>
-            reject(transaction.error || new Error("IndexedDB transaction aborted."));
-        transaction.onerror = () =>
-            reject(transaction.error || new Error("IndexedDB transaction failed."));
-
-        const readRequest = objectStore.get(key);
-        readRequest.onsuccess = () => {
-            const previous = readRequest.result;
-            if (previous !== undefined && !Array.isArray(previous)) {
-                // Unexpected record shape: abort instead of overwriting it.
-                transaction.abort();
-                return;
-            }
-            const list = Array.isArray(previous) ? [...previous] : [];
-            list.push(entry);
-            if (hasKeyPath) objectStore.put(list);
-            else objectStore.put(list, key);
-        };
-        readRequest.onerror = () => transaction.abort();
+    const db = await getDatabase();
+    await db.modify({ tbn: store, tbk: key }, previous => {
+        if (previous !== undefined && !Array.isArray(previous)) {
+            throw new TypeError(`Record "${key}" in "${store}" has an unexpected format.`);
+        }
+        const list = Array.isArray(previous) ? [...previous] : [];
+        list.push(entry);
+        return list;
     });
-
-    // Notify other instances of the change, as the wrapper does for its own writes.
-    connection._announceChange?.("create", [store]);
 }
 
 export {

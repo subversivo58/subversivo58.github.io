@@ -821,7 +821,6 @@ export function initFastNotes({ database = null, locale = null, translate = null
     let captureGeneration = 0;
     let micStarting = false;
     let videoStarting = false;
-    let notesQueue = Promise.resolve();
 
     const mediaStore = new Map();
     const editorControllers = new Set();
@@ -1991,48 +1990,34 @@ export function initFastNotes({ database = null, locale = null, translate = null
     };
 
     /**
-     * Runs note writes one after another so two quick deletions cannot overwrite each other.
-     * @param {Function} task - Async function that performs the write.
-     * @return {Promise<*>}
-     */
-    const queueNotesWrite = task => {
-        const run = notesQueue.then(task);
-        notesQueue = run.catch(() => {});
-        return run;
-    };
-
-    /**
      * Deletes a saved note by id (or index fallback) and refreshes the list.
-     * A failed read aborts the operation: it is never taken as an empty list, which would erase every note.
+     * The read, the filter and the write run in one "readwrite" transaction (database.modify),
+     * so the deletion is atomic: a failed read aborts it and can never erase the other notes.
      * @param {string} noteId
      * @param {number} fallbackIndex
      * @return {Promise<void>}
      */
-    const deleteSavedNote = (noteId, fallbackIndex) =>
-        queueNotesWrite(async () => {
-            if (!database) return;
+    const deleteSavedNote = async (noteId, fallbackIndex) => {
+        if (!database) return;
+        if (typeof database.modify !== "function") {
+            throw new Error("Database connection does not support atomic updates.");
+        }
 
-            const current = await readSavedNotes({ strict: true });
-            const next = current.filter((entry, idx) =>
-                noteId ? entry?.id !== noteId : idx !== fallbackIndex
-            );
-
-            if (next.length === current.length) {
-                // Nothing matched (the list is stale); leave the stored record untouched.
-                await refreshSavedNotes();
-                return;
-            }
-
-            await database.create([
-                {
-                    tbn: NOTES_STORAGE.store,
-                    tbk: NOTES_STORAGE.key,
-                    tbv: [next]
+        await database.modify(
+            { tbn: NOTES_STORAGE.store, tbk: NOTES_STORAGE.key },
+            previous => {
+                if (previous === undefined || previous === null) return [];
+                if (!Array.isArray(previous)) {
+                    throw new TypeError("Saved notes record has an unexpected format.");
                 }
-            ]);
+                return previous.filter((entry, idx) =>
+                    noteId ? entry?.id !== noteId : idx !== fallbackIndex
+                );
+            }
+        );
 
-            await refreshSavedNotes();
-        });
+        await refreshSavedNotes();
+    };
 
     /**
      * Renders a saved full-width <picture> element with click-to-zoom toggle.
