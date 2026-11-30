@@ -421,6 +421,32 @@ const SetupDOMReady = async evt => {
         case "404":
         case "nocookie": {
             await templatesReadyPromise;
+
+    // AuthChain: signaling node
+    const authChainNode = "https://signaling-um.onrender.com";
+    const authChain = globalThis.AuthChain;
+
+    if (authChain) {
+        try {
+            authChain.init({
+                nodes: [authChainNode],
+                target: "#auth-sign-login"
+            });
+        } catch (error) {
+            console.error(
+                "[AUTHCHAIN]: Initialization failed",
+                error
+            );
+        }
+    } else {
+        console.error(
+            "[AUTHCHAIN]: SDK not found. Check the script loading in index.html."
+        );
+    }
+
+
+
+          
             await showAdminShortcut(DBMethods);
 
             if (router === "index") {

@@ -86,9 +86,10 @@
                     class="cp">
             </picture>
 
-            <a class="i18n btn btn-sm btn-outline-none border-def contrast rounded-0 mt-0 cp d-none"
+            <a class="i18n btn btn-sm btn-outline-none border-def contrast rounded-0 mt-0 cp"
                 href="#"
-                data-i18n-html="navbar.signin"></a>
+                data-i18n-html="navbar.signin"
+                id="authchain-login"></a>
 
         </div>
 
