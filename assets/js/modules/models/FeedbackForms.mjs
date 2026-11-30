@@ -25,6 +25,12 @@ const FORM_STATUS = {
 };
 
 /**
+ * Form ids with a submission in progress. Prevents duplicate sends from repeated taps on Save.
+ * @type {Set<string>}
+ */
+const submitting = new Set();
+
+/**
  * Paints the feedback stars up to the given value.
  * @param {number} value
  */
@@ -83,6 +89,9 @@ export const initFeedbackForms = ({ i18n }) => {
         if (!keys) return;
 
         event.preventDefault();
+
+        // Ignore repeated taps while this form is already being sent.
+        if (submitting.has(form.id)) return;
 
         const status = dc.getElementById(`${form.id}-status`);
 
@@ -165,6 +174,17 @@ export const initFeedbackForms = ({ i18n }) => {
             }
         }
 
+        // Lock the form and its submit controls until the request finishes or fails.
+        const controls = [
+            ...form.querySelectorAll('button:not([type]), button[type="submit"], input[type="submit"]')
+        ];
+        const previouslyDisabled = controls.map(control => control.disabled);
+        submitting.add(form.id);
+        controls.forEach(control => {
+            control.disabled = true;
+        });
+        form.setAttribute("aria-busy", "true");
+
         try {
             const response = await fetch(form.action, {
                 method: "POST",
@@ -179,6 +199,12 @@ export const initFeedbackForms = ({ i18n }) => {
         } catch (error) {
             console.error("[FORM]:", error);
             showStatus(keys.fail, "text-danger");
+        } finally {
+            controls.forEach((control, index) => {
+                control.disabled = previouslyDisabled[index];
+            });
+            form.removeAttribute("aria-busy");
+            submitting.delete(form.id);
         }
     });
 };

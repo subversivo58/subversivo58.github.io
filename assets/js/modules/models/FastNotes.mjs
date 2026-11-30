@@ -138,6 +138,16 @@ const isLandscapeNow = () => {
 };
 
 /**
+ * Stops every track of a MediaStream, releasing the camera or microphone.
+ * @param {MediaStream|null} stream
+ * @return {void}
+ */
+const stopStreamTracks = stream => {
+    if (!stream || typeof stream.getTracks !== "function") return;
+    stream.getTracks().forEach(track => track.stop());
+};
+
+/**
  * Allowed structural/formatting tags kept when serializing or rendering rich note bodies.
  * @type {Set<string>}
  */
@@ -737,7 +747,6 @@ export function initFastNotes({ database = null, locale = null, translate = null
     }
 
     if (form.dataset.fastNotesBound === "1") return;
-    form.dataset.fastNotesBound = "1";
 
     const modal = document.getElementById("modal-fast-notes");
     const root = modal || form;
@@ -767,7 +776,19 @@ export function initFastNotes({ database = null, locale = null, translate = null
         savedList: root.querySelector("[data-notes-saved-list]")
     };
 
-    if (!elements.editor || !elements.mic) return;
+    // Validate the required elements BEFORE marking the form as initialized, so a later call can retry.
+    const requiredElements = [
+        elements.editor,
+        elements.mic,
+        elements.textInput,
+        elements.htmlInput,
+        elements.metaInput
+    ];
+    if (requiredElements.some(element => !element)) {
+        console.warn("[FastNotes]: Required editor elements are missing; the notes editor was not initialized.");
+        return;
+    }
+    form.dataset.fastNotesBound = "1";
 
     const meterBars = elements.recMeter
         ? [...elements.recMeter.querySelectorAll("span")]
@@ -796,6 +817,11 @@ export function initFastNotes({ database = null, locale = null, translate = null
     let canFlipLive = false;
     let isSwitchingCamera = false;
     let savedRange = null;
+    // Bumped when the modal closes, so capture requests answered after closing are discarded.
+    let captureGeneration = 0;
+    let micStarting = false;
+    let videoStarting = false;
+    let notesQueue = Promise.resolve();
 
     const mediaStore = new Map();
     const editorControllers = new Set();
@@ -1457,53 +1483,77 @@ export function initFastNotes({ database = null, locale = null, translate = null
 
     /**
      * Starts low-bitrate voice recording from the microphone.
+     * Every failure path releases the microphone stream and the recorder reference.
      * @return {Promise<void>}
      */
     const startRecording = async () => {
+        const generation = captureGeneration;
         pauseAllMedia(null);
         if (videoRecorder) stopVideoRecording();
 
         const stream = await requestVoiceStream();
-        const mimeType = pickMimeType();
+        if (generation !== captureGeneration) {
+            // The modal was closed while the permission prompt was open: release the microphone and stop.
+            stopStreamTracks(stream);
+            return;
+        }
 
-        recorder = createLowBitrateRecorder(stream, mimeType);
-        chunks = [];
-        discardAudio = false;
-
-        recorder.addEventListener("dataavailable", event => {
-            if (event.data && event.data.size > 0) chunks.push(event.data);
-        });
-
-        recorder.addEventListener("stop", () => {
-            stream.getTracks().forEach(track => track.stop());
-
-            const rawType = recorder.mimeType || mimeType || "audio/webm";
-            const type = rawType.split(";")[0] || "audio/webm";
-            const extension = type.includes("mp4")
-                ? "m4a"
-                : type.includes("ogg")
-                  ? "ogg"
-                  : "webm";
-            const seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
-
-            const shouldDiscard = discardAudio;
-            const capturedChunks = chunks.slice();
-            recorder = null;
+        let localRecorder = null;
+        try {
+            const mimeType = pickMimeType();
+            localRecorder = createLowBitrateRecorder(stream, mimeType);
+            recorder = localRecorder;
+            chunks = [];
             discardAudio = false;
-            stopRecordingUI();
 
-            if (shouldDiscard || !capturedChunks.length) return;
+            localRecorder.addEventListener("dataavailable", event => {
+                if (event.data && event.data.size > 0) chunks.push(event.data);
+            });
 
-            const blob = new Blob(capturedChunks, { type: rawType });
-            if (!blob.size) return;
+            localRecorder.addEventListener("stop", () => {
+                stopStreamTracks(stream);
 
-            const file = new File([blob], `note-audio.${extension}`, { type });
-            insertAudioAtCaret(file, seconds);
-        });
+                const rawType = localRecorder.mimeType || mimeType || "audio/webm";
+                const type = rawType.split(";")[0] || "audio/webm";
+                const extension = type.includes("mp4")
+                    ? "m4a"
+                    : type.includes("ogg")
+                      ? "ogg"
+                      : "webm";
+                const seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
 
-        startedAt = Date.now();
-        recorder.start(250);
-        startRecordingUI(stream);
+                const shouldDiscard = discardAudio;
+                const capturedChunks = chunks.slice();
+                if (recorder === localRecorder) recorder = null;
+                discardAudio = false;
+                stopRecordingUI();
+
+                if (shouldDiscard || !capturedChunks.length) return;
+
+                const blob = new Blob(capturedChunks, { type: rawType });
+                if (!blob.size) return;
+
+                const file = new File([blob], `note-audio.${extension}`, { type });
+                insertAudioAtCaret(file, seconds);
+            });
+
+            startedAt = Date.now();
+            localRecorder.start(250);
+            startRecordingUI(stream);
+        } catch (error) {
+            clearTimeout(stopTimer);
+            if (localRecorder && localRecorder.state !== "inactive") {
+                // The stop listener releases the UI and discards the partial capture.
+                discardAudio = true;
+                localRecorder.stop();
+            } else {
+                recorder = null;
+                chunks = [];
+                stopRecordingUI();
+            }
+            stopStreamTracks(stream);
+            throw error;
+        }
 
         stopTimer = setTimeout(() => stopRecording(false), MAX_RECORDING_MS);
     };
@@ -1633,9 +1683,15 @@ export function initFastNotes({ database = null, locale = null, translate = null
      * @return {Promise<void>}
      */
     const switchVideoCamera = async () => {
-        if (!videoRecorder || videoRecorder.state === "inactive" || isSwitchingCamera || !canFlipLive) {
+        const session = videoRecorder;
+        if (!session || session.state === "inactive" || isSwitchingCamera || !canFlipLive) {
             return;
         }
+
+        const generation = captureGeneration;
+        // True only while this same recording is still running and the modal has not been closed since the flip started.
+        const isCurrent = () =>
+            generation === captureGeneration && videoRecorder === session && session.state !== "inactive";
 
         isSwitchingCamera = true;
         if (elements.videoFlip) elements.videoFlip.disabled = true;
@@ -1644,18 +1700,31 @@ export function initFastNotes({ database = null, locale = null, translate = null
         const previousDeviceId = activeDeviceId;
         const nextFacing = previousFacing === "user" ? "environment" : "user";
 
-        // Release the active camera hardware first because mobile browsers restrict concurrent front/rear access.
+        // Release the active camera first because mobile browsers restrict concurrent front/rear access.
         activeVideoTracks.forEach(track => track.stop());
         activeVideoTracks = [];
 
         try {
-            let nextStream;
+            let nextStream = null;
             try {
                 nextStream = await requestCameraOnlyStream(nextFacing, previousDeviceId);
                 preferredFacing = nextFacing;
             } catch {
-                nextStream = await requestCameraOnlyStream(previousFacing, "");
+                nextStream = await requestCameraOnlyStream(previousFacing, "").catch(() => null);
                 preferredFacing = previousFacing;
+            }
+
+            if (!isCurrent()) {
+                // The recording ended or the modal closed during the request: do not reactivate the camera.
+                stopStreamTracks(nextStream);
+                return;
+            }
+
+            if (!nextStream) {
+                // Neither camera could be reopened. Stop and keep what was captured instead of recording a frozen or black feed.
+                console.warn("[FastNotes]: Camera flip failed; stopping the video note.");
+                stopVideoRecording(false);
+                return;
             }
 
             activeVideoTracks = nextStream.getVideoTracks();
@@ -1666,37 +1735,128 @@ export function initFastNotes({ database = null, locale = null, translate = null
             }
         } catch (error) {
             console.warn("[FastNotes]: Camera flip failed:", error);
+            if (isCurrent()) stopVideoRecording(false);
         } finally {
-            isSwitchingCamera = false;
-            if (elements.videoFlip) elements.videoFlip.disabled = false;
+            if (isCurrent()) {
+                isSwitchingCamera = false;
+                if (elements.videoFlip) elements.videoFlip.disabled = false;
+            }
         }
     };
 
     /**
+     * Counts the video input devices. Returns 0 when the count is unavailable, which keeps the flip button enabled.
+     * @return {Promise<number>}
+     */
+    const countVideoInputs = async () => {
+        try {
+            const devices = (await navigator.mediaDevices.enumerateDevices?.()) || [];
+            return devices.filter(d => d.kind === "videoinput").length;
+        } catch {
+            return 0;
+        }
+    };
+
+    /**
+     * Draws the live camera preview into a canvas and returns its video track, so the camera can be flipped mid-recording.
+     * Returns null when no frame is decoded yet or the canvas cannot be used; the caller then records the raw camera stream.
+     * @return {MediaStreamTrack[]|null}
+     */
+    const startComposedFrames = () => {
+        const video = elements.videoPreview;
+        if (!video || video.readyState < 2 || !(video.videoWidth > 0) || !(video.videoHeight > 0)) return null;
+        if (
+            typeof HTMLCanvasElement === "undefined" ||
+            typeof HTMLCanvasElement.prototype.captureStream !== "function"
+        ) {
+            return null;
+        }
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return null;
+
+        const frameSize = () => (isLandscapeNow() ? { w: 640, h: 360 } : { w: 360, h: 640 });
+        const initialFrame = frameSize();
+        canvas.width = initialFrame.w;
+        canvas.height = initialFrame.h;
+
+        const drawFrame = () => {
+            const vw = video.videoWidth;
+            const vh = video.videoHeight;
+            if (!vw || !vh) return;
+
+            const { w: targetW, h: targetH } = frameSize();
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            // The camera stream usually arrives in its sensor orientation (landscape),
+            // so rotate the drawn image whenever it does not match the screen orientation.
+            const screenIsLandscape = targetW > targetH;
+            const sourceIsLandscape = vw > vh;
+            const rotate = screenIsLandscape !== sourceIsLandscape;
+            const fitW = rotate ? vh : vw;
+            const fitH = rotate ? vw : vh;
+            const scale = Math.min(targetW / fitW, targetH / fitH);
+
+            ctx.fillStyle = "#000";
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.save();
+            ctx.translate(targetW / 2, targetH / 2);
+            if (rotate) ctx.rotate(Math.PI / 2);
+            ctx.drawImage(video, (-vw * scale) / 2, (-vh * scale) / 2, vw * scale, vh * scale);
+            ctx.restore();
+        };
+
+        drawFrame();
+        videoDrawTimer = setInterval(drawFrame, Math.round(1000 / 15));
+        composedTracks = canvas.captureStream(15).getVideoTracks();
+        return composedTracks;
+    };
+
+    /**
+     * Stops the canvas drawing loop and the tracks it produced.
+     * @return {void}
+     */
+    const releaseComposedFrames = () => {
+        if (videoDrawTimer) {
+            clearInterval(videoDrawTimer);
+            videoDrawTimer = null;
+        }
+        composedTracks.forEach(track => track.stop());
+        composedTracks = [];
+    };
+
+    /**
      * Starts ultra-compressed 360p/15fps audio+video recording from camera and microphone, supporting live front/rear flip.
+     * Every failure path releases the camera, the microphone and the recorder reference.
      * @return {Promise<void>}
      */
     const startVideoRecording = async () => {
+        const generation = captureGeneration;
         pauseAllMedia(null);
         if (recorder) stopRecording();
 
         const initialStream = await requestVideoStream(preferredFacing);
-        activeVideoTracks = initialStream.getVideoTracks();
-        activeAudioTracks = initialStream.getAudioTracks();
-        activeDeviceId = activeVideoTracks[0]?.getSettings?.().deviceId || "";
+        if (generation !== captureGeneration) {
+            // The modal was closed while the permission prompt was open: release the camera and stop.
+            stopStreamTracks(initialStream);
+            return;
+        }
 
-        const previewStream = typeof MediaStream === "function"
-            ? new MediaStream(activeVideoTracks)
-            : initialStream;
+        let localRecorder = null;
+        try {
+            activeVideoTracks = initialStream.getVideoTracks();
+            activeAudioTracks = initialStream.getAudioTracks();
+            activeDeviceId = activeVideoTracks[0]?.getSettings?.().deviceId || "";
+            canFlipLive = false;
 
-        let recordingStream = initialStream;
-        canFlipLive = false;
+            const previewStream = typeof MediaStream === "function"
+                ? new MediaStream(activeVideoTracks)
+                : initialStream;
 
-        if (
-            typeof HTMLCanvasElement !== "undefined" &&
-            typeof HTMLCanvasElement.prototype.captureStream === "function" &&
-            typeof MediaStream === "function"
-        ) {
             if (elements.videoBox) {
                 elements.videoBox.classList.remove("d-none");
                 elements.videoBox.classList.add("d-flex");
@@ -1707,104 +1867,84 @@ export function initFastNotes({ database = null, locale = null, translate = null
                 elements.videoPreview.play?.().catch(() => {});
             }
 
-            const { width: srcW, height: srcH } = await waitForVideoDimensions(elements.videoPreview);
-            const canvas = document.createElement("canvas");
-            const frameSize = () => (isLandscapeNow() ? { w: 640, h: 360 } : { w: 360, h: 640 });
-            const initialFrame = frameSize();
-            canvas.width = initialFrame.w;
-            canvas.height = initialFrame.h;
-
-            const ctx = canvas.getContext("2d");
-            const drawFrame = () => {
-                if (!ctx || !elements.videoPreview) return;
-                const vw = elements.videoPreview.videoWidth;
-                const vh = elements.videoPreview.videoHeight;
-                if (!vw || !vh) return;
-
-                const { w: targetW, h: targetH } = frameSize();
-                if (canvas.width !== targetW || canvas.height !== targetH) {
-                    canvas.width = targetW;
-                    canvas.height = targetH;
-                }
-
-                // The camera stream usually arrives in its sensor orientation (landscape),
-                // so rotate the drawn image whenever it does not match the screen orientation.
-                const screenIsLandscape = targetW > targetH;
-                const sourceIsLandscape = vw > vh;
-                const rotate = screenIsLandscape !== sourceIsLandscape;
-                const fitW = rotate ? vh : vw;
-                const fitH = rotate ? vw : vh;
-                const scale = Math.min(targetW / fitW, targetH / fitH);
-
-                ctx.fillStyle = "#000";
-                ctx.fillRect(0, 0, targetW, targetH);
-                ctx.save();
-                ctx.translate(targetW / 2, targetH / 2);
-                if (rotate) ctx.rotate(Math.PI / 2);
-                ctx.drawImage(
-                    elements.videoPreview,
-                    (-vw * scale) / 2,
-                    (-vh * scale) / 2,
-                    vw * scale,
-                    vh * scale
-                );
-                ctx.restore();
-            };
-
-            drawFrame();
-            videoDrawTimer = setInterval(drawFrame, Math.round(1000 / 15));
-
-            const canvasStream = canvas.captureStream(15);
-            composedTracks = canvasStream.getVideoTracks();
-            recordingStream = new MediaStream([...composedTracks, ...activeAudioTracks]);
-            canFlipLive = true;
-
-            try {
-                const devices = (await navigator.mediaDevices.enumerateDevices?.()) || [];
-                const cams = devices.filter(d => d.kind === "videoinput");
-                if (cams.length === 1) canFlipLive = false;
-            } catch {
-                // Keep flip enabled when device enumeration is unavailable
+            const cameraCount = await countVideoInputs();
+            await waitForVideoDimensions(elements.videoPreview);
+            if (generation !== captureGeneration) {
+                const cancelled = new Error("Video recording cancelled: the modal was closed.");
+                cancelled.name = "AbortError";
+                throw cancelled;
             }
-        }
 
-        const mimeType = pickVideoMimeType();
-        videoRecorder = createLowBitrateVideoRecorder(recordingStream, mimeType);
-        videoChunks = [];
-        discardVideo = false;
+            // Compose the preview through a canvas when possible so the camera can be flipped live.
+            // If the canvas has no 2D context or no frame is ready, record the raw camera stream instead of a black feed.
+            let recordingStream = initialStream;
+            try {
+                const frameTracks = startComposedFrames();
+                if (frameTracks && frameTracks.length) {
+                    recordingStream = new MediaStream([...frameTracks, ...activeAudioTracks]);
+                    canFlipLive = cameraCount !== 1;
+                } else {
+                    releaseComposedFrames();
+                }
+            } catch (error) {
+                console.warn("[FastNotes]: Canvas composition unavailable, recording the raw camera stream.", error);
+                releaseComposedFrames();
+            }
 
-        videoRecorder.addEventListener("dataavailable", event => {
-            if (event.data && event.data.size > 0) videoChunks.push(event.data);
-        });
-
-        videoRecorder.addEventListener("stop", () => {
-            cleanupVideoSession();
-
-            const rawType = videoRecorder.mimeType || mimeType || "video/webm";
-            const type = rawType.split(";")[0] || "video/webm";
-            const extension = type.includes("mp4") ? "mp4" : "webm";
-            const seconds = Math.max(1, Math.round((Date.now() - videoStartedAt) / 1000));
-
-            const shouldDiscard = discardVideo;
-            const capturedChunks = videoChunks.slice();
-            videoRecorder = null;
+            const mimeType = pickVideoMimeType();
+            localRecorder = createLowBitrateVideoRecorder(recordingStream, mimeType);
+            videoRecorder = localRecorder;
+            videoChunks = [];
             discardVideo = false;
-            stopVideoRecordingUI();
 
-            if (shouldDiscard || !capturedChunks.length) return;
+            localRecorder.addEventListener("dataavailable", event => {
+                if (event.data && event.data.size > 0) videoChunks.push(event.data);
+            });
 
-            const blob = new Blob(capturedChunks, { type: rawType });
-            if (!blob.size) return;
+            localRecorder.addEventListener("stop", () => {
+                cleanupVideoSession();
 
-            const file = new File([blob], `note-video.${extension}`, { type });
-            insertVideoAtCaret(file, seconds);
-        });
+                const rawType = localRecorder.mimeType || mimeType || "video/webm";
+                const type = rawType.split(";")[0] || "video/webm";
+                const extension = type.includes("mp4") ? "mp4" : "webm";
+                const seconds = Math.max(1, Math.round((Date.now() - videoStartedAt) / 1000));
 
-        videoStartedAt = Date.now();
-        videoRecorder.start(250);
-        startVideoRecordingUI(previewStream);
+                const shouldDiscard = discardVideo;
+                const capturedChunks = videoChunks.slice();
+                if (videoRecorder === localRecorder) videoRecorder = null;
+                discardVideo = false;
+                stopVideoRecordingUI();
 
-        videoStopTimer = setTimeout(() => stopVideoRecording(false), MAX_VIDEO_RECORDING_MS);
+                if (shouldDiscard || !capturedChunks.length) return;
+
+                const blob = new Blob(capturedChunks, { type: rawType });
+                if (!blob.size) return;
+
+                const file = new File([blob], `note-video.${extension}`, { type });
+                insertVideoAtCaret(file, seconds);
+            });
+
+            videoStartedAt = Date.now();
+            localRecorder.start(250);
+            startVideoRecordingUI(previewStream);
+            videoStopTimer = setTimeout(() => stopVideoRecording(false), MAX_VIDEO_RECORDING_MS);
+        } catch (error) {
+            clearTimeout(videoStopTimer);
+            if (localRecorder && localRecorder.state !== "inactive") {
+                // The stop listener finishes the cleanup and discards the partial capture.
+                discardVideo = true;
+                localRecorder.stop();
+            } else {
+                videoRecorder = null;
+                videoChunks = [];
+                cleanupVideoSession();
+                stopVideoRecordingUI();
+            }
+            stopStreamTracks(initialStream);
+
+            if (error?.name === "AbortError") return;
+            throw error;
+        }
     };
 
     /**
@@ -1828,46 +1968,71 @@ export function initFastNotes({ database = null, locale = null, translate = null
 
     /**
      * Reads saved notes from IndexedDB.
+     * @param {Object} [options={}]
+     * @param {boolean} [options.strict=false] - When true, read failures are rethrown instead of returned as an empty list.
      * @return {Promise<Array>}
      */
-    const readSavedNotes = async () => {
+    const readSavedNotes = async ({ strict = false } = {}) => {
         if (!database) return [];
         try {
             const list = await database.read({
                 tbn: NOTES_STORAGE.store,
                 tbk: NOTES_STORAGE.key
             });
-            return Array.isArray(list) ? list : [];
+            // The wrapper returns false (or nothing) only when the key does not exist yet.
+            if (list === false || list === undefined || list === null) return [];
+            if (Array.isArray(list)) return list;
+            throw new TypeError("Saved notes record has an unexpected format.");
         } catch (error) {
             console.error("[FastNotes]: Could not read saved notes:", error);
+            if (strict) throw error;
             return [];
         }
     };
 
     /**
+     * Runs note writes one after another so two quick deletions cannot overwrite each other.
+     * @param {Function} task - Async function that performs the write.
+     * @return {Promise<*>}
+     */
+    const queueNotesWrite = task => {
+        const run = notesQueue.then(task);
+        notesQueue = run.catch(() => {});
+        return run;
+    };
+
+    /**
      * Deletes a saved note by id (or index fallback) and refreshes the list.
+     * A failed read aborts the operation: it is never taken as an empty list, which would erase every note.
      * @param {string} noteId
      * @param {number} fallbackIndex
      * @return {Promise<void>}
      */
-    const deleteSavedNote = async (noteId, fallbackIndex) => {
-        if (!database) return;
+    const deleteSavedNote = (noteId, fallbackIndex) =>
+        queueNotesWrite(async () => {
+            if (!database) return;
 
-        const current = await readSavedNotes();
-        const next = current.filter((entry, idx) =>
-            noteId ? entry?.id !== noteId : idx !== fallbackIndex
-        );
+            const current = await readSavedNotes({ strict: true });
+            const next = current.filter((entry, idx) =>
+                noteId ? entry?.id !== noteId : idx !== fallbackIndex
+            );
 
-        await database.create([
-            {
-                tbn: NOTES_STORAGE.store,
-                tbk: NOTES_STORAGE.key,
-                tbv: [next]
+            if (next.length === current.length) {
+                // Nothing matched (the list is stale); leave the stored record untouched.
+                await refreshSavedNotes();
+                return;
             }
-        ]);
 
-        await refreshSavedNotes();
-    };
+            await database.create([
+                {
+                    tbn: NOTES_STORAGE.store,
+                    tbk: NOTES_STORAGE.key,
+                    tbv: [next]
+                }
+            ]);
+
+            await refreshSavedNotes();
+        });
 
     /**
      * Renders a saved full-width <picture> element with click-to-zoom toggle.
@@ -2194,13 +2359,17 @@ export function initFastNotes({ database = null, locale = null, translate = null
             return;
         }
 
-        if (!canStartCapture("microphone")) return;
+        // Ignore repeated taps while the microphone permission prompt is still open.
+        if (micStarting || !canStartCapture("microphone")) return;
 
+        micStarting = true;
         try {
             await startRecording();
         } catch (error) {
             stopRecordingUI();
             console.error("[FastNotes]: Microphone access failed:", error);
+        } finally {
+            micStarting = false;
         }
     });
 
@@ -2210,14 +2379,16 @@ export function initFastNotes({ database = null, locale = null, translate = null
             return;
         }
 
-        if (!canStartCapture("camera")) return;
+        // Ignore repeated taps while the camera permission prompt is still open.
+        if (videoStarting || !canStartCapture("camera")) return;
 
+        videoStarting = true;
         try {
             await startVideoRecording();
         } catch (error) {
-            cleanupVideoSession();
-            stopVideoRecordingUI();
             console.error("[FastNotes]: Camera access failed:", error);
+        } finally {
+            videoStarting = false;
         }
     });
 
@@ -2290,6 +2461,8 @@ export function initFastNotes({ database = null, locale = null, translate = null
     });
 
     modal?.addEventListener("hidden.bs.modal", () => {
+        // Invalidate capture requests still waiting for a permission answer; they release their streams when they resume.
+        captureGeneration++;
         stopRecording();
         stopVideoRecording();
         pauseAllMedia(null);
