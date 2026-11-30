@@ -740,7 +740,7 @@ const createAudioController = ({
  * @return {void}
  */
 export function initFastNotes({ database = null, locale = null, translate = null, permissions = null } = {}) {
-    const form = document.getElementById("fats-notes-form");
+    const form = document.getElementById("fasts-notes-form");
     if (!form) {
         console.warn("[FastNotes]: Notes form not found; the templates may not be loaded yet.");
         return;
@@ -1758,10 +1758,13 @@ export function initFastNotes({ database = null, locale = null, translate = null
 
     /**
      * Draws the live camera preview into a canvas and returns its video track, so the camera can be flipped mid-recording.
+     * The canvas size is fixed by the orientation captured at the start of the recording, so rotating the device
+     * afterwards does not change the resolution of the file.
      * Returns null when no frame is decoded yet or the canvas cannot be used; the caller then records the raw camera stream.
+     * @param {boolean} landscape - Orientation captured when the recording started.
      * @return {MediaStreamTrack[]|null}
      */
-    const startComposedFrames = () => {
+    const startComposedFrames = landscape => {
         const video = elements.videoPreview;
         if (!video || video.readyState < 2 || !(video.videoWidth > 0) || !(video.videoHeight > 0)) return null;
         if (
@@ -1775,21 +1778,18 @@ export function initFastNotes({ database = null, locale = null, translate = null
         const ctx = canvas.getContext("2d");
         if (!ctx) return null;
 
-        const frameSize = () => (isLandscapeNow() ? { w: 640, h: 360 } : { w: 360, h: 640 });
-        const initialFrame = frameSize();
-        canvas.width = initialFrame.w;
-        canvas.height = initialFrame.h;
+        // Fixed for the whole recording: the frame size does not follow later rotations.
+        const frameSize = landscape ? { w: 640, h: 360 } : { w: 360, h: 640 };
+        canvas.width = frameSize.w;
+        canvas.height = frameSize.h;
 
         const drawFrame = () => {
             const vw = video.videoWidth;
             const vh = video.videoHeight;
             if (!vw || !vh) return;
 
-            const { w: targetW, h: targetH } = frameSize();
-            if (canvas.width !== targetW || canvas.height !== targetH) {
-                canvas.width = targetW;
-                canvas.height = targetH;
-            }
+            const targetW = frameSize.w;
+            const targetH = frameSize.h;
 
             // The camera stream usually arrives in its sensor orientation (landscape),
             // so rotate the drawn image whenever it does not match the screen orientation.
@@ -1834,6 +1834,8 @@ export function initFastNotes({ database = null, locale = null, translate = null
      * @return {Promise<void>}
      */
     const startVideoRecording = async () => {
+        // Read the screen orientation once, at the start: the file keeps this orientation until it ends.
+        const landscapeAtStart = isLandscapeNow();
         const generation = captureGeneration;
         pauseAllMedia(null);
         if (recorder) stopRecording();
@@ -1878,7 +1880,7 @@ export function initFastNotes({ database = null, locale = null, translate = null
             // If the canvas has no 2D context or no frame is ready, record the raw camera stream instead of a black feed.
             let recordingStream = initialStream;
             try {
-                const frameTracks = startComposedFrames();
+                const frameTracks = startComposedFrames(landscapeAtStart);
                 if (frameTracks && frameTracks.length) {
                     recordingStream = new MediaStream([...frameTracks, ...activeAudioTracks]);
                     canFlipLive = cameraCount !== 1;

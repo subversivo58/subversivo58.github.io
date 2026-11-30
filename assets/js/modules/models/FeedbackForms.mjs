@@ -18,7 +18,7 @@ const FORM_STATUS = {
         ok: "drawer.feedback.notific.success.message",
         fail: "drawer.feedback.notific.error.message"
     },
-    "fats-notes-form": {
+    "fasts-notes-form": {
         ok: "drawer.notes_form.sent",
         fail: "drawer.notes_form.failed"
     }
