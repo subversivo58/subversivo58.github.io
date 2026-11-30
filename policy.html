@@ -93,13 +93,6 @@
                     <div class="col-12 px-3 py-3 py-md-5">
                         <div class="section-dividermask"></div>
                     </div>
-                    <div class="col-12 px-3">
-                        <p class="contrast i18n" data-i18n-html="pages.policy.overview.markdown1"></p>
-                        <p class="contrast i18n" data-i18n-html="pages.policy.overview.markdown2"></p>
-                    </div>
-                    <div class="col-12 px-3 py-3 py-md-5">
-                        <div class="section-dividermask"></div>
-                    </div>
 
                     <!-- PRIVACY POLICY -->
                     <div class="col-12 px-3">
@@ -136,158 +129,50 @@
                         </div>
 
                         <h3 class="h6 font-weight-bold text-decoration-underline mt-4">▪️ Definições</h3>
-                        <p>Classificamos os tipos de dados que podem ser coletados da seguinte maneira:</p>
+                        <p>Classificamos os tipos de dados tratados pelo Site da seguinte maneira:</p>
                         <ul>
-                            <li><strong>essenciais</strong>: registros de logs ou softwares de análise dos servidores coletados quando o usuário se conecta ao Site ou utiliza seus sistemas e serviços (dados de conexão) fundamentais para conexão, segurança, prestação de serviços e retenção legal do histórico de acesso</li>
-                            <li><strong>análise</strong>: dados oriundos da interação do Usuário com o Site, seus sistemas e serviços (tempo de atividade, páginas visitadas, interações "cliques", ...)</li>
-                            <li><strong>pessoais</strong>: dados do Usuário que permitem identificá-lo direta ou indiretamente em meio à base de usuários do Site, na internet ou no mundo físico (nome, endereço, telefone, data de nascimento, identificadores sociais, ...)</li>
-                            <li><strong>sensíveis</strong>: dados pessoais do Usuário que revelam suas características particulares e podem ensejar ato discriminatório na internet ou no mundo físico (origem racial ou étnica, convicções religiosas, políticas, filosóficas, informações genéticas, biométricas, saúde, ...)</li>
-                            <li><strong>anônimos</strong>: dados oriundos da interação do Usuário com o Site, seus sistemas e serviços que <strong>não permitem identificar o Usuário direta ou indiretamente em meio à base de usuários do Site, na internet ou no mundo físico</strong></li>
-                            <li><strong>anonimizados</strong>: dados que, após tratamento técnico (remoção ou cifragem de identificadores), <strong>não permitem identificar o Usuário direta ou indiretamente em meio à base de usuários do Site, na internet ou no mundo físico</strong></li>
-                            <li><strong>públicos</strong>: dados do usuário compartilhados com outros usuários ou na internet (fotos e nome de usuário, localização, biografia, links externos e outros itens de perfil "<strong>público</strong>", publicações, marcações e comentários realizados no Site, seus sistemas ou serviços)</li>
+                            <li><strong>essenciais</strong>: dados guardados no próprio aparelho para o funcionamento do Site, como preferências, cache para uso offline e rascunhos.</li>
+                            <li><strong>análise</strong>: estatísticas de uso, como páginas visitadas, navegador, sistema e idioma, sem informações que identifiquem o Usuário. Esse envio ocorre somente se o Usuário permitir, e é feito a serviços da Cloudflare Workers, que possui política própria e pode, e provavelmente o faz, coletar dados de conexão.</li>
+                            <li><strong>envios voluntários</strong>: o texto de feedback e de relatos de erro, que o Usuário envia por vontade própria. Esses envios também são feitos aos serviços da Cloudflare Workers, sujeitos à mesma observação sobre dados de conexão.</li>
                         </ul>
-                        <p><strong>Nota</strong>: As categorias acima combinam duas dimensões distintas: <strong>finalidade</strong> (essencial, análise, pessoal, sensível, público) e <strong>grau de identificação</strong> (pessoal, anonimizado, anônimo). Um mesmo dado pode ter mais de uma classificação.</p>
 
                         <h3 class="h6 font-weight-bold text-decoration-underline mt-4">▪️ Base Legal do Tratamento</h3>
-                        <p>O tratamento de dados pessoais neste Site observa as seguintes bases legais (LGPD, Art. 7º):</p>
+                        <p>O tratamento de dados neste Site observa as seguintes bases legais (LGPD, Art. 7º):</p>
                         <ul>
-                            <li><strong>Dados de conexão</strong>: cumprimento de obrigação legal (Marco Civil da Internet, Art. 15).</li>
-                            <li><strong>Dados de análise e de erro</strong>: legítimo interesse do controlador, para melhoria e segurança do serviço, observados os direitos do titular.</li>
-                            <li><strong>Feedback, mensagens e dados públicos</strong>: consentimento do titular, revogável a qualquer momento mediante solicitação ao DPO.</li>
-                            <li><strong>Mensagens vinculadas a funcionalidade contratada</strong>: execução de contrato.</li>
+                            <li><strong>Dados de análise</strong>: consentimento do Usuário, dado ao permitir o envio. A revogação é feita pelo próprio Usuário a qualquer momento, na guia de configurações, pois os dados enviados são anônimos e não podem ser localizados pelo DPO.</li>
+                            <li><strong>Envios voluntários (feedback e relatos de erro)</strong>: consentimento do Usuário, dado no momento do envio.</li>
+                            <li><strong>Dados de conexão</strong>: são recebidos pelos provedores de hospedagem e de execução (GitHub Pages e Cloudflare Workers), que os tratam conforme as próprias políticas.</li>
                         </ul>
                         <p>Este Site <strong>não coleta dados pessoais sensíveis</strong> (Art. 5º, II, LGPD).</p>
 
                         <h3 class="h6 font-weight-bold text-decoration-underline mt-4">▪️ Direitos do Titular (LGPD, Art. 18)</h3>
-                        <p>O titular pode exercer seus direitos mediante solicitação ao DPO através da <a href="./dpo.html" title="DPO">página dedicada do DPO</a> ou do e-mail <code>dpo.subversivo58@gmail.com</code>, requerendo:</p>
+                        <p>O titular pode exercer seus direitos mediante solicitação ao DPO pela <a href="./dpo.html" title="DPO">página dedicada do DPO</a> ou pelo e-mail <code>dpo.subversivo58@gmail.com</code>. Como o Site não mantém dados que identifiquem o Usuário, as solicitações de confirmação, acesso, correção, anonimização, bloqueio e eliminação serão respondidas com a informação de que não há dados localizáveis.</p>
                         <ul>
-                            <li>confirmação da existência de tratamento;</li>
-                            <li>acesso aos dados;</li>
-                            <li>correção de dados incompletos, inexatos ou desatualizados;</li>
-                            <li>anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desconformidade;</li>
-                            <li>portabilidade, conforme regulamentação da ANPD;</li>
-                            <li>eliminação dos dados tratados com consentimento, ressalvadas as hipóteses do Art. 16 da LGPD;</li>
-                            <li>informação sobre compartilhamento: os dados de conexão são compartilhados com GitHub Pages, conforme seção "Provedores de Serviço";</li>
+                            <li>informações de conexão são coletadas pelos provedores GitHub Pages e Cloudflare Workers, conforme seção "Provedores de Serviço";</li>
                             <li>informação sobre a possibilidade de não consentir e consequências: a negativa ao consentimento para dados de análise e feedback não impede o acesso ao Site, mas desativa as funcionalidades correspondentes;</li>
-                            <li>revogação do consentimento, a qualquer momento, mediante solicitação ao DPO.</li>
+                            <li>revogação do consentimento, a qualquer momento, na guia de configurações do Usuário.</li>
                         </ul>
                         <p>As solicitações serão respondidas em até <strong>30 dias</strong>, nos termos da regulamentação aplicável a agentes de tratamento de pequeno porte.</p>
 
-                        <h3 class="h6 font-weight-bold text-decoration-underline mt-4">▪️ Prazo de Retenção</h3>
-                        <p>Os dados são armazenados pelos prazos necessários às finalidades informadas:</p>
-                        <ul>
-                            <li>dados de conexão: <strong>6 meses</strong> (Marco Civil da Internet, Art. 15);</li>
-                            <li>dados de análise: <strong>6 meses</strong>, sendo anonimizados após;</li>
-                            <li>dados de erro: <strong>3 meses</strong>;</li>
-                            <li>feedback: <strong>12 meses</strong> ou até anonimização;</li>
-                            <li>dados pessoais: enquanto a conta existir e por <strong>6 meses</strong> após solicitação de exclusão, para exercício regular de direitos;</li>
-                            <li>dados públicos: enquanto o usuário mantiver publicados.</li>
-                        </ul>
-                        <p>Os prazos acima valem para os dados armazenados diretamente pelo Site. Provedor de serviço (GitHub Pages) possui políticas próprias de retenção, sobre as quais não temos controle.</p>
-
-                        <h3 class="h6 font-weight-bold text-decoration-underline mt-4">▪️ Provedores de serviço</h3>
-                        <h3 class="h6 font-weight-bold text-decoration-underline mt-4">▪️ Termos e Políticas de Terceiros</h3>
-                        <p>Utilizamos os serviços de hospedagem de páginas estáticas <a href="https://pages.github.com/" target="_blank" rel="nofollow noopener" class="ext-link-icon">GitHub Pages</a>.</p>
+                        <h3 class="h6 font-weight-bold text-decoration-underline mt-4">▪️ Provedores de serviço: Termos e Políticas de Terceiros</h3>
+                        <p>Utilizamos os serviços de hospedagem de páginas estáticas <a href="https://pages.github.com/" target="_blank" rel="nofollow noopener" class="ext-link-icon">GitHub Pages</a> e de execução de código na borda <a href="https://workers.cloudflare.com/" target="_blank" rel="nofollow noopener" class="ext-link-icon">Cloudflare Workers</a>.</p>
                         <p>Estas plataformas podem (e provavelmente o fazem) coletar dados de conexão tais como: endereço <strong>IP</strong>, <strong>data e hora</strong> de conexão bem como <strong>informações de seu navegador</strong> para uso e aprimoramento de suas próprias ferramentas. Não temos controle sobre como a coleta e uso destes dados ocorre; ao utilizar nosso Site o Usuário está "<strong>intrinsecamente concordando</strong>" não somente com nossos Termos e Políticas mas também com os Termos e Políticas destas plataformas que podem ou não estar em Português.</p>
-                        <p>Opcionalmente usuários que consentirem com o uso, manuseio, armazenamento e processamento de dados poderão utilizar <a href="https://authchainjs.github.io/" target="_blank" rel="nofollow noopener" class="ext-link-icon">AuthChainJS</a> para autenticação descentralizada, e <a href="https://pluggeding.github.io/" target="_blank" rel="nofollow noopener" class="ext-link-icon">Pluggeding</a> para o sistema de plugins e apps.</p>
                         <p>Para mais informações consulte:</p>
                         <ul>
                             <li><a href="https://docs.github.com/pt/github/site-policy/github-privacy-statement#github-pages" title="Declaração de privacidade do GitHub" target="_blank" rel="nofollow noopener" class="ext-link-icon">Declaração de privacidade do GitHub</a></li>
-                            <li><a href="https://authchainjs.github.io/legal.html" title="Declaração de privacidade de AuthChainJS" target="_blank" rel="nofollow noopener" class="ext-link-icon">Declaração de privacidade de AuthChainJS</a></li>
-                            <li><a href="https://pluggeding.github.io/privacy.html" title="Declaração de privacidade de Pluggeding" target="_blank" rel="nofollow noopener" class="ext-link-icon">Declaração de privacidade de Pluggeding</a></li>
+                            <li><a href="https://www.cloudflare.com/privacypolicy/" title="Declaração de privacidade da Cloudflare" target="_blank" rel="nofollow noopener" class="ext-link-icon">Declaração de privacidade da Cloudflare</a></li>
                         </ul>
                         <p>Em um futuro próximo esperamos implementar nossos próprios serviços para trazer mais qualidade ao Site e enriquecer a experiência de nossos usuários. Na medida que implementarmos novas funcionalidades atualizaremos nossas Políticas e Termos de Uso.</p>
 
                         <h3 class="h6 font-weight-bold text-decoration-underline mt-4">▪️ Consentimento</h3>
-                        <p>Com exceção de dados "essenciais" (dados de conexão), todos os demais processos, sistemas e serviços deste Site ou de terceiros que possam coletar, processar e (ou) armazenar dados do usuário passam pela expressa aprovação (consentimento) do Usuário.</p>
+                        <p>Com exceção de dados de conexão, todos os demais processos, sistemas e serviços deste Site ou de terceiros que possam coletar, processar e (ou) armazenar dados do usuário passam pela expressa aprovação (consentimento) do Usuário.</p>
 
                         <h3 class="h6 font-weight-bold text-decoration-underline mt-4">▪️ Menores de idade (crianças e adolescentes)</h3>
                         <p>Infelizmente este Site <strong>não possui uma Política de Privacidade para crianças e adolescentes</strong> uma vez que seu uso e acesso está condicionado apenas para "usuários legalmente <strong>capazes</strong> e <strong>responsáveis</strong> pelos seus atos perante suas legislações locais e (ou) aplicáveis" como descrito na seção <a href="#policy-section-2" data-anchor-mg="60" class="anchor-link">Elegibilidade</a> em nossa Política Geral.</p>
-                        <p>A tabela a seguir descreve quais tipos, descrição, motivo e dados que podem ser coletados e (ou) processados quando o usuário utiliza este Site, seus sistemas e serviços:</p>
-                        <div class="table-responsive">
-                            <table class="table table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Finalidade</th>
-                                        <th scope="col">Grau de identificação</th>
-                                        <th scope="col">Descrição</th>
-                                        <th scope="col">Motivo</th>
-                                        <th scope="col">Dados</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Essencial</td>
-                                        <td>Pessoal</td>
-                                        <td>Dados de conexão</td>
-                                        <td>Registro de atividades, análise de fluxo, aperfeiçoamento do sistema e cumprimento legal de retenção dos dados de acesso</td>
-                                        <td>Endereço IP, data e hora e informações de navegador</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Análise</td>
-                                        <td>Anonimizado</td>
-                                        <td>Dados de análise</td>
-                                        <td>Entender como a base de usuários do Site usa seus sistemas e serviços, aperfeiçoar o suporte e prestação de serviços</td>
-                                        <td>Tipo de navegação (desktop/mobile), APIs suportadas pelo navegador, idioma usado, preferências de interface, páginas visitadas e tempo de uso</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Análise</td>
-                                        <td>Anônimo</td>
-                                        <td>Dados de erros</td>
-                                        <td>Registrar e corrigir falhas na execução do Site, seus sistemas e serviços</td>
-                                        <td>Relatório de erros e depuração automatizados/relatório de erros fornecidos pelo Usuário</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Análise</td>
-                                        <td>Anonimizado</td>
-                                        <td>Feedback</td>
-                                        <td>Melhorar a interface do Site, seus sistemas e serviços, melhorar a experiência do Usuário</td>
-                                        <td>Avaliação (rating-system) e comentários sobre o Site</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Pessoal</td>
-                                        <td>Pessoal</td>
-                                        <td>Mensagens/comentários</td>
-                                        <td>Sistema de mensagens e comentários de publicações</td>
-                                        <td>Identificador WebPush para sistema de mensagens e comentários de publicações</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Público</td>
-                                        <td>Pessoal</td>
-                                        <td>Publicações/comentários/marcações</td>
-                                        <td>Interação social</td>
-                                        <td>Identificador WebPush para sistema de mensagens e comentários de publicações</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
 
-                        <h3 class="h6 font-weight-bold mt-4">▪️ 1- Dados: coleta e guarda</h3>
-                        <p>1.1- Utilizamos os serviços de hospedagem de páginas estáticas <a href="https://pages.github.com/" target="_blank" rel="nofollow noopener" class="ext-link-icon">GitHub Pages</a> esta plataforma pode (e provavelmente o faz) coletar dados de conexão tais como: endereço <strong>IP</strong>, <strong>data e hora</strong> de conexão bem como <strong>informações de seu navegador</strong> para uso e aprimoramento de suas próprias ferramentas. Não temos controle sobre como a coleta e uso destes dados ocorre; ao utilizar nosso Site o Usuário está "<strong>intrinsecamente concordando</strong>" não somente com nossos Termos e Políticas mas também com os Termos e Políticas destas plataformas que podem ou não estar em Português.</p>
-                        <p>Para mais informações consulte: <a href="https://docs.github.com/pt/github/site-policy/github-privacy-statement#github-pages" title="Declaração de privacidade do GitHub" target="_blank" rel="nofollow noopener" class="ext-link-icon">Declaração de privacidade do GitHub</a></p>
-                        <p>Em um futuro próximo esperamos implementar nossos próprios serviços para trazer mais qualidade ao Site e enriquecer a experiência de nossos usuários. Na medida que implementarmos novas funcionalidades atualizaremos nossas Políticas e Termos de Uso.</p>
-                        <p>1.2- Este Site usa cookies e outras tecnologias para armazenar preferências do Usuário em cache no seu dispositivo.</p>
-                        <p>[...]</p>
-                        <p>1.3- Os seguintes websites (sistemas e serviços operados por este Site) podem coletar dados do Usuário ou armazenar <strong>cookies</strong> no dispositivo do Usuário:</p>
-                        <ul>
-                            <li><strong><a href="https://package.pluggeding.workers.dev/">package.pluggeding.workers.dev</a></strong>: CloudFlare Workers - Browser Proxy para pacotes NPM (Pluggeding System)</li>
-                        </ul>
-                        <p>1.4- A listagem a seguir descreve:</p>
-                        <ul>
-                            <li><strong>Por que coletamos dados</strong>: coletamos dados para entender como nossos Usuários interagem com nosso Site e as funcionalidades dispostas no Site e para poder aprimorar nossos sistemas e serviços.</li>
-                            <li><strong>Como coletamos dados</strong>: coletamos dados através da conexão do Usuário quando este visualiza uma página do Site ou utiliza nossos sistemas e serviços bem como através de funcionalidades de depuração de erros, análise ou mesmo o "feedback" fornecido voluntariamente pelos nossos Usuários.</li>
-                            <li><strong>Como classificamos os dados coletados</strong>: a classificação está descrita na seção Definições e na tabela acima.</li>
-                            <li><strong>Como processamos os dados coletados</strong>: [...]</li>
-                            <li><strong>Por quanto tempo armazenamos estes dados</strong>: conforme seção "Prazo de Retenção".</li>
-                            <li><strong>Como o Usuário pode solicitar estes dados</strong>: o Usuário pode solicitar seus dados pessoais armazenados localmente (no cache de seu navegador) ou seus dados pessoais que estejam armazenados nos sistemas e serviços operados por este Site através da guia de configurações do Usuário.</li>
-                            <li><strong>Como o Usuário pode editar ou modificar estes dados</strong>: o Usuário pode editar e (ou) modificar seus dados pessoais diretamente na guia de configurações do Usuário.</li>
-                            <li><strong>Como o Usuário pode excluir estes dados</strong>: o Usuário pode excluir todos os seus dados armazenados localmente (no cache de seu navegador) ou seus dados pessoais que estejam armazenados nos sistemas e serviços operados por este Site diretamente na guia de configurações do Usuário.</li>
-                        </ul>
-                        <p>A forma como utilizamos cookies e outros dados de armazenamento pode mudar no futuro. Atualizaremos nossas Políticas e Termos na medida que estas mudanças ocorrerem.</p>
-
-                        <h3 class="h6 font-weight-bold mt-4">▪️ 2- Dados: segurança</h3>
-                        <p>2.1- Este Site utiliza tecnologias da Web seguindo as últimas e modernas APIs JavaScript (ES6 Syntax), HTML5 e CSS3; a segurança e persistência dos dados que o Usuário armazenar em seu dispositivo (navegador) podem ficar comprometidas nos casos da utilização de um navegador antigo ou mal configurado.</p>
-                        <p>2.2- A segurança dos dados é diretamente comprometida pela falta de atualização de sistemas, programas e navegadores do dispositivo do Usuário. <strong>Plugins de navegador também podem comprometer a privacidade e segurança dos dados</strong>.</p>
+                        <h3 class="h6 font-weight-bold mt-4">▪️ Dados: segurança</h3>
+                        <p>1.1- Este Site utiliza tecnologias da Web seguindo as últimas e modernas APIs JavaScript (ES6 Syntax), HTML5 e CSS3; a segurança e persistência dos dados que o Usuário armazenar em seu dispositivo (navegador) podem ficar comprometidas nos casos da utilização de um navegador antigo ou mal configurado.</p>
+                        <p>1.2- A segurança dos dados é diretamente comprometida pela falta de atualização de sistemas, programas e navegadores do dispositivo do Usuário. <strong>Plugins de navegador também podem comprometer a privacidade e segurança dos dados</strong>.</p>
                         <p>Na medida do possível, nos comprometemos a seguir boas práticas de codificação que levem em conta as vulnerabilidades do ecossistema JavaScript do navegador quando e se suportado pelo dispositivo e navegador do Usuário.</p>
                         <p>Considere fazer a leitura de nosso <a href="/you-in-control-of-your-data.html" title="White Paper" target="_blank" rel="nofollow noopener" class="ext-link-icon">White Paper</a> para mais dicas de segurança.</p>
                     </div>
