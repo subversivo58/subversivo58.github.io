@@ -250,6 +250,7 @@
         </section>
     </footer>
     <!-- JAVASCRIPT RESOURCES -->
+    <script src="https://authchainjs.github.io/sdk/authchain.js"></script>
     <script type="module" src="/assets/js/setup.mjs"></script>
 </body>
 </html>
