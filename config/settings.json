@@ -75,7 +75,7 @@
                     "privacy"
                 ],
                 "timestamp": 1796195394744,
-                "lastModified": 1796195394744,
+                "lastModified": 1796195995884,
                 "readingTime": 16
             },
             {
@@ -496,7 +496,7 @@
         "/assets/js/modules/lib/OfflineCache.mjs",
         "/assets/js/modules/lib/InstallPrompt.mjs"
     ],
-    "last_modified": 1796195394744,
+    "last_modified": 1796195995884,
     "submissions": {
         "routes": {
             "/bugs": {
