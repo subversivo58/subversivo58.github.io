@@ -72,11 +72,11 @@
 
         </ul>
 
-        <!-- MOBILE DRAWER AND SIGN IN -->
-        <div class="d-flex align-items-center ml-auto d-md-none">
+        <!-- DRAWER AND SIGN IN -->
+        <div class="d-flex align-items-center ml-auto">
 
             <picture id="drawer-menu-2"
-                class="navbar-brand py-0">
+                class="navbar-brand py-0 d-md-none">
                 <img alt="Brand"
                     src="/assets/media/image/1x1.gif"
                     data-src="/assets/media/image/icons/animated-cube.webp"
@@ -86,37 +86,28 @@
                     class="cp">
             </picture>
 
+            <ul class="navbar-nav flex-row d-none d-md-flex">
+                <li class="nav-item">
+                    <picture id="drawer-menu-1"
+                        class="navbar-brand py-0">
+                        <img alt="Brand"
+                            src="/assets/media/image/1x1.gif"
+                            data-src="/assets/media/image/icons/animated-cube.webp"
+                            data-lazy-target
+                            width="26px"
+                            height="26px"
+                            class="cp">
+                    </picture>
+                </li>
+            </ul>
+
+            <!-- SINGLE AUTHCHAIN LOGIN BUTTON -->
             <a class="i18n btn btn-sm btn-outline-none border-def contrast rounded-0 mt-0 cp"
                 href="#"
                 data-i18n-html="navbar.signin"
                 id="authchain-login"></a>
 
         </div>
-
-        <!-- DESKTOP DRAWER AND SIGN IN -->
-        <ul class="navbar-nav flex-row d-none d-md-flex">
-
-            <li class="nav-item">
-                <picture id="drawer-menu-1"
-                    class="navbar-brand py-0">
-                    <img alt="Brand"
-                        src="/assets/media/image/1x1.gif"
-                        data-src="/assets/media/image/icons/animated-cube.webp"
-                        data-lazy-target
-                        width="26px"
-                        height="26px"
-                        class="cp">
-                </picture>
-            </li>
-
-            <li class="nav-item">
-                <a class="i18n btn btn-sm btn-outline-none border-def contrast rounded-0 mt-0 cp"
-                    href="#"
-                    data-i18n-html="navbar.signin"
-                    id="authchain-login"></a>
-            </li>
-
-        </ul>
 
     </div>
 
