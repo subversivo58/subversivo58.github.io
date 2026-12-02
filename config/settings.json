@@ -75,8 +75,8 @@
                     "privacy"
                 ],
                 "timestamp": 1796195394744,
-                "lastModified": 1796195995884,
-                "readingTime": 16
+                "lastModified": 1796196382696,
+                "readingTime": 17
             },
             {
                 "slug": "webrtc-no-front-end-moderno",
@@ -496,7 +496,7 @@
         "/assets/js/modules/lib/OfflineCache.mjs",
         "/assets/js/modules/lib/InstallPrompt.mjs"
     ],
-    "last_modified": 1796195995884,
+    "last_modified": 1796196382696,
     "submissions": {
         "routes": {
             "/bugs": {
