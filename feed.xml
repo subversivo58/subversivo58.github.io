@@ -5,7 +5,7 @@
     <link>https://subversivo58.github.io/blog.html</link>
     <description>Publicações do Blog Subversivo58.</description>
     <language>pt-BR</language>
-    <lastBuildDate>Wed, 02 Dec 2026 07:26:22 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 07:31:19 GMT</lastBuildDate>
     <atom:link href="https://subversivo58.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <item>
         <title>AuthChainJS: Identidade e Liberdade Digital</title>
@@ -16,7 +16,7 @@
         <description>&lt;img src=&quot;https://subversivo58.github.io/assets/posts/images/5b7ad352598a5a406d9b534c4f40bb535b9e4b1a5cea904f8aed952967fadfb7.webp&quot; alt=&quot;AuthChainJS: Identidade e Liberdade Digital&quot; /&gt;
 &lt;p&gt;Uma pessoa pode ter várias identidades digitais sem ficar presa a uma única carteira ou plataforma. Conheça o AuthChainJS e sua proposta de liberdade e autonomia digital.&lt;/p&gt;</description>
         <pubDate>Wed, 02 Dec 2026 07:09:54 GMT</pubDate>
-        <atom:updated>2026-12-02T07:26:22.696Z</atom:updated>
+        <atom:updated>2026-12-02T07:31:19.307Z</atom:updated>
         <category>authchainjs</category>
         <category>identity</category>
         <category>cryptography</category>
