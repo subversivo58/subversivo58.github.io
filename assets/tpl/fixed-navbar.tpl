@@ -110,10 +110,10 @@
             </li>
 
             <li class="nav-item">
-                <a class="i18n btn btn-sm btn-outline-none border-def contrast rounded-0 mt-0 cp d-none"
+                <a class="i18n btn btn-sm btn-outline-none border-def contrast rounded-0 mt-0 cp"
                     href="#"
                     data-i18n-html="navbar.signin"
-                    disabled></a>
+                    id="authchain-login"></a>
             </li>
 
         </ul>
