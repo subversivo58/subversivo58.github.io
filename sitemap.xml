@@ -9,7 +9,7 @@
         <loc>https://subversivo58.github.io/blog.html</loc>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
-        <lastmod>2026-11-22</lastmod>
+        <lastmod>2026-12-02</lastmod>
     </url>
     <url>
         <loc>https://subversivo58.github.io/about.html</loc>
@@ -75,5 +75,11 @@
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
         <lastmod>2026-11-15</lastmod>
+    </url>
+    <url>
+        <loc>https://subversivo58.github.io/posts/authchainjs-identidade-e-liberdade-digital.html</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+        <lastmod>2026-12-02</lastmod>
     </url>
 </urlset>

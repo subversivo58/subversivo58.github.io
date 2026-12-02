@@ -58,6 +58,27 @@
     "articles": {
         "storage": [
             {
+                "slug": "authchainjs-identidade-e-liberdade-digital",
+                "author": "6475273",
+                "title": "AuthChainJS: Identidade e Liberdade Digital",
+                "summary": "Uma pessoa pode ter várias identidades digitais sem ficar presa a uma única carteira ou plataforma. Conheça o AuthChainJS e sua proposta de liberdade e autonomia digital.",
+                "path": "/posts/authchainjs-identidade-e-liberdade-digital.html",
+                "cover": "/assets/posts/images/5b7ad352598a5a406d9b534c4f40bb535b9e4b1a5cea904f8aed952967fadfb7.webp",
+                "images": [
+                    "/assets/posts/images/5b7ad352598a5a406d9b534c4f40bb535b9e4b1a5cea904f8aed952967fadfb7.webp"
+                ],
+                "tags": [
+                    "authchainjs",
+                    "identity",
+                    "cryptography",
+                    "blockchain",
+                    "privacy"
+                ],
+                "timestamp": 1796195394744,
+                "lastModified": 1796195394744,
+                "readingTime": 16
+            },
+            {
                 "slug": "webrtc-no-front-end-moderno",
                 "author": "6475273",
                 "title": "WebRTC no Front-End Moderno",
@@ -475,7 +496,7 @@
         "/assets/js/modules/lib/OfflineCache.mjs",
         "/assets/js/modules/lib/InstallPrompt.mjs"
     ],
-    "last_modified": 1795368900918,
+    "last_modified": 1796195394744,
     "submissions": {
         "routes": {
             "/bugs": {
