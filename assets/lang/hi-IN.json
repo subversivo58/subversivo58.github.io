@@ -516,7 +516,12 @@
         "connection": "कनेक्शन (स्थिति)",
         "notify_off": "सूचना अक्षम करें",
         "analytics": "विश्लेषण",
-        "analytics_toggle": "सक्षम या अक्षम करें"
+        "analytics_toggle": "सक्षम या अक्षम करें",
+        "preference_management": "प्राथमिकता प्रबंधन",
+        "clear_identity_preferences": "वर्तमान पहचान की प्राथमिकताएँ मिटाएँ",
+        "clear_anonymous_preferences": "गुमनाम प्राथमिकताएँ मिटाएँ",
+        "confirm_clear_identity_preferences": "क्या वर्तमान में जुड़ी पहचान की स्थानीय प्राथमिकताएँ मिटानी हैं? इससे आप साइन आउट नहीं होंगे।",
+        "confirm_clear_anonymous_preferences": "क्या गुमनाम स्थानीय प्राथमिकताएँ मिटानी हैं? AuthChainJS पहचानों से जुड़ी प्राथमिकताएँ प्रभावित नहीं होंगी।"
     },
     "palette": {
         "title": "रंग पैलेट",

@@ -516,7 +516,12 @@
         "connection": "接続（ステータス）",
         "notify_off": "通知を無効にする",
         "analytics": "アナリティクス",
-        "analytics_toggle": "有効化または無効化"
+        "analytics_toggle": "有効化または無効化",
+        "preference_management": "設定の管理",
+        "clear_identity_preferences": "現在のIDの設定を消去",
+        "clear_anonymous_preferences": "匿名設定を消去",
+        "confirm_clear_identity_preferences": "現在接続されているIDのローカル設定を消去しますか？ログアウトはされません。",
+        "confirm_clear_anonymous_preferences": "匿名のローカル設定を消去しますか？AuthChainJS IDに関連付けられた設定には影響しません。"
     },
     "palette": {
         "title": "カラーパレット",

@@ -516,7 +516,12 @@
         "connection": "Koneksi (status)",
         "notify_off": "nonaktifkan notifikasi",
         "analytics": "Analitik",
-        "analytics_toggle": "aktifkan atau nonaktifkan"
+        "analytics_toggle": "aktifkan atau nonaktifkan",
+        "preference_management": "Pengelolaan preferensi",
+        "clear_identity_preferences": "Hapus preferensi identitas saat ini",
+        "clear_anonymous_preferences": "Hapus preferensi anonim",
+        "confirm_clear_identity_preferences": "Hapus preferensi lokal untuk identitas yang sedang terhubung? Anda tidak akan keluar dari akun.",
+        "confirm_clear_anonymous_preferences": "Hapus preferensi lokal anonim? Preferensi yang terkait dengan identitas AuthChainJS tidak akan terpengaruh."
     },
     "palette": {
         "title": "Palet warna",

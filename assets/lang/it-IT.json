@@ -516,7 +516,12 @@
         "connection": "Connessione (stato)",
         "notify_off": "disattiva notifica",
         "analytics": "Analisi",
-        "analytics_toggle": "attiva o disattiva"
+        "analytics_toggle": "attiva o disattiva",
+        "preference_management": "Gestione delle preferenze",
+        "clear_identity_preferences": "Cancella le preferenze dell’identità attuale",
+        "clear_anonymous_preferences": "Cancella le preferenze anonime",
+        "confirm_clear_identity_preferences": "Cancellare le preferenze locali dell’identità attualmente connessa? Non verrà effettuata la disconnessione.",
+        "confirm_clear_anonymous_preferences": "Cancellare le preferenze locali anonime? Le preferenze associate alle identità AuthChainJS non saranno interessate."
     },
     "palette": {
         "title": "Tavolozza dei colori",
