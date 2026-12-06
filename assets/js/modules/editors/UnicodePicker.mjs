@@ -220,7 +220,7 @@ const recordRecentEmoji = character => {
     writeStoredArray(RECENT_EMOJIS_KEY, recent.slice(0, 24));
 };
 
-const STYLES = \`
+const STYLES = `
     :host {
         all: initial;
         color-scheme: light;
@@ -429,7 +429,7 @@ const STYLES = \`
         .wa-emoji-popup { height: min(330px, 55vh); }
         .wa-skin-tone { width: 38px; }
     }
-\`;
+`;
 
 const createElement = (tag, className, text) => {
     const element = document.createElement(tag);
