@@ -876,5 +876,21 @@
         "read_article": "Baca artikel",
         "back_to_blog": "Kembali ke blog",
         "copy_code": "Salin kode"
+    },
+    "comments": {
+        "placeholder": "• Tulis dalam teks biasa.\n• Anda dapat menggunakan emoji.\n• Pemformatan akan dihapus.",
+        "insert_emoji": "Sisipkan emoji",
+        "send": "Kirim komentar",
+        "signature_reason": "Tandatangani komentar",
+        "connection_error": "Tidak dapat terhubung ke server.",
+        "success": "Komentar berhasil dikirim.",
+        "invalid_data": "Data yang dikirim tidak valid.",
+        "authentication_failed": "Autentikasi atau verifikasi tanda tangan gagal.",
+        "unauthorized": "Tindakan ini tidak diizinkan.",
+        "server_error": "Terjadi kesalahan internal server.",
+        "request_failed": "Komentar tidak dapat dikirim. Silakan coba lagi.",
+        "signature_declined": "Anda menolak untuk menandatangani komentar.",
+        "signing_error": "Komentar tidak dapat ditandatangani. Silakan coba lagi.",
+        "endpoint_missing": "Server komentar belum dikonfigurasi."
     }
 }
