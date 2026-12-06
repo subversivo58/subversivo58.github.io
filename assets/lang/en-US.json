@@ -883,7 +883,7 @@
         "send": "Post comment",
         "signature_reason": "Sign comment",
         "connection_error": "Could not connect to the server.",
-        "success": "Comment submitted successfully.",
+        "success": "Comment submitted successfully! Awaiting moderation.",
         "invalid_data": "The submitted data is invalid.",
         "authentication_failed": "Authentication or signature verification failed.",
         "unauthorized": "This action is not authorized.",
