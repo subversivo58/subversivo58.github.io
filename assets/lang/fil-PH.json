@@ -33,7 +33,7 @@
         "logout": "mag-log out",
         "signup": "mag-sign up",
         "close": "isara",
-        "drawer": "drawer",
+        "drawer": "panel",
         "free": "libre",
         "search": "maghanap",
         "recover": "bawiin",
@@ -74,7 +74,7 @@
         "seelicenses": "Tingnan ang mga lisensya"
     },
     "navbar": {
-        "wiki": "WIKI",
+        "wiki": "Wiki",
         "blog": "blog",
         "dpo": "DPO",
         "colab": "makipagtulungan",
@@ -85,7 +85,7 @@
         "donations": "mga donasyon",
         "signin": "Mag-sign In",
         "docs": "dokumentasyon",
-        "home": "Home"
+        "home": "Tahanan"
     },
     "footer": {
         "content": {
@@ -103,7 +103,7 @@
             "desc2": "Ang site na ito ay patuloy na pinauunlad, huwag mag-atubiling magturo ng mga error o magmungkahi ng mga pagpapabuti.",
             "start": "Magsimula ngayon",
             "source": "Source Code",
-            "feedback": "Feedback",
+            "feedback": "Mga puna",
             "dpo": "Data Protection Officer (DPO)"
         },
         "author": "may-akda",
@@ -189,14 +189,14 @@
             "bug": "Mga Bug",
             "lab": "Laboratoryo",
             "not": "Mga Alerto",
-            "feedback": "Feedback",
+            "feedback": "Mga puna",
             "lang": "Mga Wika",
             "marks": "Bookmark",
             "admin": "Pamamahala",
             "share": "Ibahagi",
             "theme_light": "Maliwanag na tema",
             "theme_dark": "Madilim na tema",
-            "offline": "Offline",
+            "offline": "Walang internet",
             "install_app": "I-install ang app"
         },
         "version": "Bersyon",
@@ -384,7 +384,7 @@
             }
         },
         "dpo": {
-            "heading": "Data Protection Officer (DPO)",
+            "heading": "Opisyal sa Proteksyon ng Datos (DPO)",
             "intro1": "Alinsunod sa General Data Protection Law (LGPD - Batas Blg. 13.709/2018), ipinapaalam namin ang contact ng aming Data Protection Officer.",
             "intro2": "Ang DPO ang taong responsable sa pamamagitan ng komunikasyon sa pagitan ng Site, ng mga may-ari ng data (ikaw) at ng National Data Protection Authority (ANPD).",
             "contact_title": "Impormasyon sa Pakikipag-ugnayan",
