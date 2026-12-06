@@ -435,6 +435,17 @@
                               data-records-count="errors">—</span>
                     </button>
 
+                    <button
+                        type="button"
+                        class="nav-link"
+                        data-records-tab="comments"
+                        role="tab"
+                        aria-selected="false">
+                        Comentários
+                        <span class="badge badge-secondary ml-1"
+                              data-records-count="comments">—</span>
+                    </button>
+
                 </nav>
 
                 <!-- ANALYTICS -->
@@ -468,6 +479,18 @@
                     <div data-records-list="errors"></div>
 
                     <div data-records-pagination="errors"
+                         class="mt-3"></div>
+
+                </div>
+
+                <!-- COMMENTS -->
+                <div data-records-panel="comments"
+                     role="tabpanel"
+                     hidden>
+
+                    <div data-records-list="comments"></div>
+
+                    <div data-records-pagination="comments"
                          class="mt-3"></div>
 
                 </div>
