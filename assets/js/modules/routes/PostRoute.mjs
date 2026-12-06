@@ -70,13 +70,19 @@ export const initPostCodeEnhancements = async (
  * @param {Object} options.lazyLoad - LazyLoad observer instance.
  * @param {string} options.language - Active language tag.
  * @param {Promise<void>} [options.codeEnhancementsPromise] - Pre-started code enhancement promise.
+ * @param {Object|null} options.database - Existing shared IndexedDB connection.
+ * @param {Object} options.settings - Application settings.
+ * @param {Function} options.CommentsManager - Comments manager class.
  * @return {Promise<void>}
  */
 export const initPostRoute = async ({
     i18n,
     lazyLoad,
     language,
-    codeEnhancementsPromise
+    codeEnhancementsPromise,
+    database,
+    settings,
+    CommentsManager
 }) => {
     const box = document.getElementById("index-central-block");
     if (!box) return;
@@ -116,4 +122,14 @@ export const initPostRoute = async ({
     await (codeEnhancementsPromise || initPostCodeEnhancements(box));
 
     lazyLoad.observe(box);
+
+    if (typeof CommentsManager === "function") {
+        const commentsManager = new CommentsManager({
+            database,
+            settings,
+            i18n
+        });
+
+        await commentsManager.init();
+    }
 };
