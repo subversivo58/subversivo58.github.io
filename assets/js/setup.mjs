@@ -270,8 +270,12 @@ const SetupDOMReady = async evt => {
 
     const postRoutePromise =
         router === "post"
-            ? import("./modules/routes/PostRoute.mjs").then(mod => ({
+            ? Promise.all([
+                  import("./modules/routes/PostRoute.mjs"),
+                  import("./modules/models/CommentsManager.mjs")
+              ]).then(([mod, commentsModule]) => ({
                   mod,
+                  CommentsManager: commentsModule.default,
                   codeEnhancementsPromise: mod.initPostCodeEnhancements()
               }))
             : null;
@@ -483,12 +487,20 @@ const SetupDOMReady = async evt => {
                     }
                 );
             } else if (router === "post" && postRoutePromise) {
-                const { mod, codeEnhancementsPromise } = await postRoutePromise;
+                const {
+                    mod,
+                    CommentsManager,
+                    codeEnhancementsPromise
+                } = await postRoutePromise;
+
                 await mod.initPostRoute({
                     i18n,
                     lazyLoad,
                     language: PolicyHandler.language,
-                    codeEnhancementsPromise
+                    codeEnhancementsPromise,
+                    database: DBMethods,
+                    settings,
+                    CommentsManager
                 });
             } else if (router === "blog") {
                 const { initBlogRoute } = await import(
