@@ -1028,19 +1028,23 @@ const SetupDOMReady = async evt => {
             theme: activeProfile.theme,
             preferences: { ...activeProfile.preferences },
             avatar: activeProfile.avatar || null,
-            avatarHash: activeProfile.avatarHash || null,
-            commentsPublicProfile: activeProfile.commentsPublicProfile === true
+            avatarHash: activeProfile.avatarHash || null
         };
 
         preferenceSaveQueue = preferenceSaveQueue
             .then(() =>
-                DBMethods.update([
+                DBMethods.modify(
                     {
                         tbn: "config",
-                        tbk: activePreferenceKey,
-                        tbv: record
-                    }
-                ])
+                        tbk: activePreferenceKey
+                    },
+                    current => ({
+                        ...(current && typeof current === "object" && !Array.isArray(current)
+                            ? current
+                            : {}),
+                        ...record
+                    })
+                )
             )
             .catch(error => {
                 console.error(
