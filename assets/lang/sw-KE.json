@@ -891,6 +891,8 @@
         "request_failed": "Maoni hayakuweza kutumwa. Tafadhali jaribu tena.",
         "signature_declined": "Umekataa kusaini maoni.",
         "signing_error": "Maoni hayakuweza kusainiwa. Tafadhali jaribu tena.",
-        "endpoint_missing": "Seva ya maoni haijasanidiwa."
+        "endpoint_missing": "Seva ya maoni haijasanidiwa.",
+        "public_profile": "Onyesha wasifu wangu kwenye maoni",
+        "public_profile_description": "Ikiwashwa, jina la utambulisho la pochi yako na avatar maalum vitaonyeshwa ikiwa vinapatikana."
     }
 }
