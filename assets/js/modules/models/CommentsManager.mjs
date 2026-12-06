@@ -238,6 +238,7 @@ export default class CommentsManager {
             ".post-comments-editor:empty::before {",
             "    content: attr(data-placeholder);",
             "    color: #6c757d;",
+            "    white-space: pre-line;",
             "    pointer-events: none;",
             "}",
             ".post-comments-status:empty { display: none; }",
@@ -273,11 +274,11 @@ export default class CommentsManager {
         this.editor.setAttribute("aria-multiline", "true");
         this.editor.setAttribute("data-placeholder", this.translate(
             "comments.placeholder",
-            "Escreva seu comentário em texto simples. Formatação HTML será removida."
+            "• Escreva em texto simples.\n• Você pode usar emojis.\n• Formatações serão removidas."
         ));
         this.editor.setAttribute("aria-label", this.translate(
             "comments.placeholder",
-            "Escreva seu comentário em texto simples. Formatação HTML será removida."
+            "Escreva em texto simples. Você pode usar emojis. Formatações serão removidas."
         ));
 
         this.counter = createElement(
