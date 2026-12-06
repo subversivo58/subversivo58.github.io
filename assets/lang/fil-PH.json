@@ -878,6 +878,7 @@
         "copy_code": "Kopyahin ang code"
     },
     "comments": {
+        "title": "Mga Komento",
         "placeholder": "• Sumulat gamit ang simpleng teksto.\n• Maaari kang gumamit ng emoji.\n• Aalisin ang pag-format.",
         "insert_emoji": "Maglagay ng emoji",
         "send": "Ipadala ang komento",
