@@ -883,7 +883,7 @@
         "send": "Kirim komentar",
         "signature_reason": "Tandatangani komentar",
         "connection_error": "Tidak dapat terhubung ke server.",
-        "success": "Komentar berhasil dikirim.",
+        "success": "Komentar berhasil dikirim! Menunggu moderasi.",
         "invalid_data": "Data yang dikirim tidak valid.",
         "authentication_failed": "Autentikasi atau verifikasi tanda tangan gagal.",
         "unauthorized": "Tindakan ini tidak diizinkan.",
