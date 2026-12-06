@@ -102,6 +102,21 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
                 <a href="/blog.html" class="i18n btn btn-outline-secondary btn-sm rounded-0" data-i18n-html="blog.back_to_blog">Voltar para o blog</a>
             </div>
+
+            <section id="post-comments" class="w-100" aria-labelledby="post-comments-title">
+                <header class="post-comments-header d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <h2 id="post-comments-title" class="h4 mb-0">
+                        Comentários <span class="post-comments-count" data-comments-count>0</span>
+                    </h2>
+                    <div class="post-comments-likes">
+                        <button type="button" class="btn btn-link text-danger p-0" data-post-like aria-label="Curtir postagem">
+                            <span aria-hidden="true">♥</span>
+                            <span data-post-likes-count>0</span>
+                        </button>
+                    </div>
+                </header>
+                <div class="post-comments-list" data-comments-list></div>
+            </section>
         </div>
     </section>
 
