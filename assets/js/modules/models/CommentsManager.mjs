@@ -259,7 +259,7 @@ export default class CommentsManager {
             "}",
             ".post-comments-status:empty { display: none; }",
             ".post-comments-composer[hidden] { display: none !important; }",
-            ".post-comment-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(108, 117, 125, .2); }",
+            ".post-comment-item { display: flex; align-items: flex-start; gap: 12px; padding: 22px 0; border-bottom: 1px solid rgba(108, 117, 125, .2); }",
             ".post-comment-avatar { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; object-fit: cover; }",
             ".post-comment-avatar-fallback { display: flex; align-items: center; justify-content: center; background: #e9ecef; color: #6c757d; font-size: 20px; }",
             ".post-comment-main { flex: 1 1 auto; min-width: 0; }",
