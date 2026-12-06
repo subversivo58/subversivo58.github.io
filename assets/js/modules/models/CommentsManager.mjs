@@ -707,7 +707,23 @@ export default class CommentsManager {
 
         const identityId = this.session.id;
         const key = "preferences:authchain:" + identityId;
-        const stored = await this.readIdentityProfile(identityId) || {};
+
+        if (typeof this.database.modify !== "function") {
+            return;
+        }
+
+        const updatedProfile = await this.database.modify(
+            {
+                tbn: "config",
+                tbk: key
+            },
+            stored => ({
+                ...(stored && typeof stored === "object" && !Array.isArray(stored)
+                    ? stored
+                    : {}),
+                commentsPublicProfile: this.publicProfileEnabled
+            })
+        );
 
         if (
             !this.isAuthenticated() ||
@@ -715,19 +731,6 @@ export default class CommentsManager {
         ) {
             return;
         }
-
-        const updatedProfile = {
-            ...stored,
-            commentsPublicProfile: this.publicProfileEnabled
-        };
-
-        await this.database.update([
-            {
-                tbn: "config",
-                tbk: key,
-                tbv: updatedProfile
-            }
-        ]);
 
         this.identityProfile = updatedProfile;
     }
