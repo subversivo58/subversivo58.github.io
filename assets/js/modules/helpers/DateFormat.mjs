@@ -85,9 +85,8 @@ function toValidDate(value) {
 /**
  * Formats a date using Intl/toLocaleDateString for the resolved locale.
  * @param {number|string|Date} value
- * @param {string|Function|null} [locale] - Locale tag or provider function.
- * @param {Object} [options={}] - Formatting and fallback options.
- * @param {string} [options.dateStyle="medium"]
+ * @param {string|Function|null} [locale]
+ * @param {Object} [options={}]
  * @param {string} [options.emptyFallback=""]
  * @param {string} [options.invalidFallback=""]
  * @return {string}
@@ -122,8 +121,8 @@ export function formatDate(value, locale, options = {}) {
 /**
  * Formats a date and time using toLocaleString for the resolved locale.
  * @param {number|string|Date} value
- * @param {string|Function|null} [locale] - Locale tag or provider function.
- * @param {Object} [options={}] - Formatting and fallback options.
+ * @param {string|Function|null} [locale]
+ * @param {Object} [options={}]
  * @param {string} [options.emptyFallback=""]
  * @param {string} [options.invalidFallback=""]
  * @return {string}
@@ -151,10 +150,87 @@ export function formatDateTime(value, locale, options = {}) {
 }
 
 /**
+ * Formats the elapsed time from a date to now using the active locale.
+ * Uses Intl.RelativeTimeFormat, so relative-time wording is localized by the
+ * browser without requiring translation-dictionary entries.
+ * @param {number|string|Date} value
+ * @param {string|Function|null} [locale]
+ * @param {Object} [options={}]
+ * @param {string} [options.emptyFallback=""]
+ * @param {string} [options.invalidFallback=""]
+ * @param {number|Date} [options.now=Date.now()] - Reference time, useful for deterministic output.
+ * @param {"long"|"short"|"narrow"} [options.style="long"]
+ * @return {string}
+ */
+export function formatRelativeTime(value, locale, options = {}) {
+    const {
+        emptyFallback = "",
+        invalidFallback = "",
+        now = Date.now(),
+        style = "long"
+    } = options;
+
+    if (value === null || value === undefined || value === "" || value === 0) {
+        return emptyFallback;
+    }
+
+    const date = toValidDate(value);
+    if (!date) {
+        return invalidFallback;
+    }
+
+    const referenceTime = now instanceof Date ? now.getTime() : Number(now);
+    if (!Number.isFinite(referenceTime)) {
+        return invalidFallback;
+    }
+
+    const elapsedSeconds = (date.getTime() - referenceTime) / 1000;
+    const elapsedMinutes = elapsedSeconds / 60;
+    const elapsedHours = elapsedMinutes / 60;
+    const elapsedDays = elapsedHours / 24;
+    const elapsedWeeks = elapsedDays / 7;
+    const elapsedMonths = elapsedDays / 30;
+    const elapsedYears = elapsedDays / 365;
+
+    let valueToFormat;
+    let unit;
+
+    if (Math.abs(elapsedSeconds) < 60) {
+        valueToFormat = Math.round(elapsedSeconds);
+        unit = "second";
+    } else if (Math.abs(elapsedMinutes) < 60) {
+        valueToFormat = Math.round(elapsedMinutes);
+        unit = "minute";
+    } else if (Math.abs(elapsedHours) < 24) {
+        valueToFormat = Math.round(elapsedHours);
+        unit = "hour";
+    } else if (Math.abs(elapsedDays) < 7) {
+        valueToFormat = Math.round(elapsedDays);
+        unit = "day";
+    } else if (Math.abs(elapsedWeeks) < 4) {
+        valueToFormat = Math.round(elapsedWeeks);
+        unit = "week";
+    } else if (Math.abs(elapsedMonths) < 12) {
+        valueToFormat = Math.round(elapsedMonths);
+        unit = "month";
+    } else {
+        valueToFormat = Math.round(elapsedYears);
+        unit = "year";
+    }
+
+    const formatter = new Intl.RelativeTimeFormat(resolveLocale(locale), {
+        numeric: "auto",
+        style
+    });
+
+    return formatter.format(valueToFormat, unit);
+}
+
+/**
  * Formats a date as an ISO 8601 string (full timestamp or YYYY-MM-DD).
  * @param {number|string|Date} value
  * @param {Object} [options={}]
- * @param {boolean} [options.dateOnly=false] - When true, returns only YYYY-MM-DD.
+ * @param {boolean} [options.dateOnly=false]
  * @return {string} Empty string when the value is invalid.
  */
 export function formatISODate(value, { dateOnly = false } = {}) {
