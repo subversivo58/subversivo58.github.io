@@ -891,6 +891,8 @@
         "request_failed": "Hindi naipadala ang komento. Subukang muli.",
         "signature_declined": "Tinanggihan mong lagdaan ang komento.",
         "signing_error": "Hindi malagdaan ang komento. Subukang muli.",
-        "endpoint_missing": "Hindi naka-configure ang server ng mga komento."
+        "endpoint_missing": "Hindi naka-configure ang server ng mga komento.",
+        "public_profile": "Ipakita ang aking profile sa mga komento",
+        "public_profile_description": "Kapag naka-on, ipapakita ang alias ng iyong wallet at custom na avatar kung mayroon."
     }
 }
