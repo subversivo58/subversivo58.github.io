@@ -894,6 +894,7 @@
         "signing_error": "コメントに署名できませんでした。もう一度お試しください。",
         "endpoint_missing": "コメントサーバーが設定されていません。",
         "public_profile": "コメントにプロフィールを表示",
-        "public_profile_description": "有効にすると、利用可能な場合にウォレットのエイリアスとカスタムアバターが表示されます。"
+        "public_profile_description": "有効にすると、利用可能な場合にウォレットのエイリアスとカスタムアバターが表示されます。",
+        "likes": "いいね"
     }
 }
