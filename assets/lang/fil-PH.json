@@ -878,7 +878,7 @@
         "copy_code": "Kopyahin ang code"
     },
     "comments": {
-        "title": "Mga Komento",
+        "title": "mga komento",
         "placeholder": "• Sumulat gamit ang simpleng teksto.\n• Maaari kang gumamit ng emoji.\n• Aalisin ang pag-format.",
         "insert_emoji": "Maglagay ng emoji",
         "send": "Ipadala ang komento",
@@ -894,6 +894,7 @@
         "signing_error": "Hindi malagdaan ang komento. Subukang muli.",
         "endpoint_missing": "Hindi naka-configure ang server ng mga komento.",
         "public_profile": "Ipakita ang aking profile sa mga komento",
-        "public_profile_description": "Kapag naka-on, ipapakita ang alias ng iyong wallet at custom na avatar kung mayroon."
+        "public_profile_description": "Kapag naka-on, ipapakita ang alias ng iyong wallet at custom na avatar kung mayroon.",
+        "likes": "mga like"
     }
 }
