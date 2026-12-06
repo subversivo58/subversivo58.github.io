@@ -891,6 +891,8 @@
         "request_failed": "Der Kommentar konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
         "signature_declined": "Sie haben das Signieren des Kommentars abgelehnt.",
         "signing_error": "Der Kommentar konnte nicht signiert werden. Bitte versuchen Sie es erneut.",
-        "endpoint_missing": "Der Kommentarserver ist nicht konfiguriert."
+        "endpoint_missing": "Der Kommentarserver ist nicht konfiguriert.",
+        "public_profile": "Mein Profil in Kommentaren anzeigen",
+        "public_profile_description": "Wenn aktiviert, werden Ihr Wallet-Alias und Ihr benutzerdefinierter Avatar angezeigt, sofern vorhanden."
     }
 }
