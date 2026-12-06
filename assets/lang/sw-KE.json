@@ -876,5 +876,21 @@
         "read_article": "Soma makala",
         "back_to_blog": "Rudi kwenye blogu",
         "copy_code": "Nakili msimbo"
+    },
+    "comments": {
+        "placeholder": "• Andika kwa maandishi ya kawaida.\n• Unaweza kutumia emoji.\n• Uumbizaji utaondolewa.",
+        "insert_emoji": "Weka emoji",
+        "send": "Tuma maoni",
+        "signature_reason": "Saini maoni",
+        "connection_error": "Imeshindwa kuunganishwa na seva.",
+        "success": "Maoni yametumwa kwa mafanikio.",
+        "invalid_data": "Data iliyotumwa si sahihi.",
+        "authentication_failed": "Uthibitishaji au ukaguzi wa sahihi umeshindwa.",
+        "unauthorized": "Kitendo hiki hakijaidhinishwa.",
+        "server_error": "Hitilafu ya ndani ya seva.",
+        "request_failed": "Maoni hayakuweza kutumwa. Tafadhali jaribu tena.",
+        "signature_declined": "Umekataa kusaini maoni.",
+        "signing_error": "Maoni hayakuweza kusainiwa. Tafadhali jaribu tena.",
+        "endpoint_missing": "Seva ya maoni haijasanidiwa."
     }
 }
