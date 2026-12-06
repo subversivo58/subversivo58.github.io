@@ -22,8 +22,11 @@ const NO_CACHE_PREFIXES = ["/admin", "/admin-auth/"];
  */
 async function isOfflineEnabled() {
     const database = await getDatabase();
-    const preferences = await database.read({ tbn: "config", tbk: "preferences" });
-    return preferences?.offlineStorage === true;
+    const offlineStorage = await database.read({
+        tbn: "config",
+        tbk: "offlineStorage"
+    });
+    return offlineStorage?.enabled === true;
 }
 
 /**
