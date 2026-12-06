@@ -700,7 +700,7 @@ export default class CommentsManager {
         if (
             !this.isAuthenticated() ||
             !this.database ||
-            typeof this.database.update !== "function"
+            typeof this.database.modify !== "function"
         ) {
             return;
         }
