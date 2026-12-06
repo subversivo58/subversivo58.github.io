@@ -8,9 +8,11 @@
 "use strict";
 
 import UnicodePicker from "../editors/UnicodePicker.mjs";
+import { formatRelativeTime } from "../helpers/DateFormat.mjs";
 
 const MAX_COMMENT_LENGTH = 2000;
 const COMMENTS_ENDPOINT = "/v1/comments";
+const COMMENTS_PAGE_LIMIT = 20;
 
 /**
  * Creates a DOM element with optional classes and text.
@@ -140,6 +142,16 @@ export default class CommentsManager {
         this.publicProfileEnabled = false;
         this.identityProfile = null;
         this.picker = null;
+
+        this.commentsList = this.root?.querySelector("[data-comments-list]") || null;
+        this.commentsCount = this.root?.querySelector("[data-comments-count]") || null;
+        this.commentsPage = 0;
+        this.commentsLimit = COMMENTS_PAGE_LIMIT;
+        this.commentsTotal = 0;
+        this.commentsLoading = false;
+        this.commentsHasMore = true;
+        this.commentsObserver = null;
+        this.commentsEndMessage = null;
     }
 
     /**
@@ -152,6 +164,7 @@ export default class CommentsManager {
         }
 
         this.mountComposer();
+        await this.loadComments();
 
         await this.handleAuthChange(
             this.authChain?.getSession?.() || null
@@ -245,7 +258,14 @@ export default class CommentsManager {
             "    pointer-events: none;",
             "}",
             ".post-comments-status:empty { display: none; }",
-            ".post-comments-composer[hidden] { display: none !important; }"
+            ".post-comments-composer[hidden] { display: none !important; }",
+            ".post-comment-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(108, 117, 125, .2); }",
+            ".post-comment-avatar { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; object-fit: cover; }",
+            ".post-comment-avatar-fallback { display: flex; align-items: center; justify-content: center; background: #e9ecef; color: #6c757d; font-size: 20px; }",
+            ".post-comment-main { flex: 1 1 auto; min-width: 0; }",
+            ".post-comment-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 5px; }",
+            ".post-comment-content { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }",
+            ".post-comments-end { padding: 16px 0; text-align: center; color: #6c757d; }"
         ].join("\n");
 
         this.root.appendChild(style);
@@ -445,6 +465,255 @@ export default class CommentsManager {
         });
 
         this.updateCharacterCount();
+    }
+
+
+    /**
+     * Loads one page of publicly visible, approved comments.
+     * @return {Promise<void>}
+     */
+    async loadComments() {
+        if (
+            this.commentsLoading ||
+            !this.commentsHasMore ||
+            !this.commentsList
+        ) {
+            return;
+        }
+
+        const endpoint = this.settings?.jwt?.records?.endpoint;
+
+        if (typeof endpoint !== "string" || !endpoint) {
+            this.showCommentsEnd();
+            return;
+        }
+
+        this.commentsLoading = true;
+
+        const nextPage = this.commentsPage + 1;
+        const url = new URL(
+            endpoint.replace(/\\/+$/, "") + COMMENTS_ENDPOINT,
+            globalThis.location?.origin || "https://localhost"
+        );
+
+        url.searchParams.set("post_id", this.postId);
+        url.searchParams.set("page", String(nextPage));
+        url.searchParams.set("limit", String(this.commentsLimit));
+
+        try {
+            const response = await fetch(url.toString(), {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Comments request failed with status " + response.status);
+            }
+
+            const result = await response.json();
+            const comments = Array.isArray(result?.comments)
+                ? result.comments
+                : [];
+
+            if (comments.length === 0) {
+                this.commentsHasMore = false;
+                this.commentsPage = nextPage;
+                this.updateCommentsCount(result?.total);
+                this.showCommentsEnd();
+                return;
+            }
+
+            comments.forEach(comment => {
+                const element = this.renderComment(comment);
+                if (element) {
+                    this.commentsList.appendChild(element);
+                }
+            });
+
+            this.commentsPage = Number(result.page) || nextPage;
+            this.updateCommentsCount(result.total);
+
+            this.commentsHasMore = result.has_more === true;
+
+            if (this.commentsHasMore) {
+                this.observeLastComment();
+            } else {
+                this.showCommentsEnd();
+            }
+        } catch (error) {
+            console.error("[COMMENTS]: Could not load public comments.", error);
+            this.commentsHasMore = false;
+            this.showCommentsEnd(
+                this.translate(
+                    "comments.load_error",
+                    "Não foi possível carregar os comentários."
+                )
+            );
+        } finally {
+            this.commentsLoading = false;
+        }
+    }
+
+    /**
+     * Creates the public presentation for one approved comment.
+     * Only text nodes are used for user-provided content.
+     * @param {Object} comment
+     * @return {HTMLElement|null}
+     */
+    renderComment(comment) {
+        if (!comment || typeof comment !== "object") {
+            return null;
+        }
+
+        const item = createElement("article", "post-comment-item");
+        if (comment.id !== undefined && comment.id !== null) {
+            item.dataset.commentId = String(comment.id);
+        }
+
+        const avatar = createElement("div", "post-comment-avatar post-comment-avatar-fallback", "👤");
+        avatar.setAttribute("aria-hidden", "true");
+
+        if (
+            typeof comment.avatar === "string" &&
+            comment.avatar.startsWith("data:image/webp;base64,")
+        ) {
+            const image = createElement("img", "post-comment-avatar");
+            image.src = comment.avatar;
+            image.alt = "";
+            image.width = 40;
+            image.height = 40;
+            image.decoding = "async";
+            avatar.replaceWith(image);
+        }
+
+        const main = createElement("div", "post-comment-main");
+        const meta = createElement("div", "post-comment-meta");
+        const name = createElement(
+            "strong",
+            "post-comment-author",
+            typeof comment.alias === "string" && comment.alias.trim()
+                ? comment.alias.trim()
+                : "Anonymous"
+        );
+
+        meta.appendChild(name);
+
+        const relativeTime = formatRelativeTime(
+            comment.created_at,
+            document.documentElement.lang,
+            { invalidFallback: "" }
+        );
+
+        if (relativeTime) {
+            const time = createElement("time", "small text-muted", relativeTime);
+            const timestamp = new Date(
+                typeof comment.created_at === "number" &&
+                comment.created_at <= 1e12
+                    ? comment.created_at * 1000
+                    : comment.created_at
+            );
+
+            if (!Number.isNaN(timestamp.getTime())) {
+                time.dateTime = timestamp.toISOString();
+                time.title = timestamp.toLocaleString(document.documentElement.lang);
+            }
+
+            meta.appendChild(time);
+        }
+
+        const content = createElement(
+            "div",
+            "post-comment-content",
+            typeof comment.content === "string" ? comment.content : ""
+        );
+
+        main.append(meta, content);
+        item.append(avatar, main);
+
+        return item;
+    }
+
+    /**
+     * Updates the visible approved-comment count.
+     * @param {number|string|undefined} total
+     */
+    updateCommentsCount(total) {
+        const parsed = Number(total);
+
+        if (Number.isFinite(parsed) && parsed >= 0) {
+            this.commentsTotal = parsed;
+        } else {
+            this.commentsTotal = this.commentsList?.querySelectorAll(
+                "[data-comment-id]"
+            ).length || 0;
+        }
+
+        if (this.commentsCount) {
+            this.commentsCount.textContent = String(this.commentsTotal);
+        }
+    }
+
+    /**
+     * Observes the last rendered comment to request the next page automatically.
+     */
+    observeLastComment() {
+        if (
+            !this.commentsList ||
+            typeof IntersectionObserver !== "function"
+        ) {
+            return;
+        }
+
+        const lastComment = this.commentsList.lastElementChild;
+        if (!lastComment || lastComment === this.commentsEndMessage) {
+            return;
+        }
+
+        if (!this.commentsObserver) {
+            this.commentsObserver = new IntersectionObserver(entries => {
+                const visible = entries.some(entry => entry.isIntersecting);
+                if (!visible || this.commentsLoading || !this.commentsHasMore) {
+                    return;
+                }
+
+                this.commentsObserver.disconnect();
+                this.loadComments();
+            }, {
+                root: null,
+                rootMargin: "160px 0px",
+                threshold: 0
+            });
+        }
+
+        this.commentsObserver.disconnect();
+        this.commentsObserver.observe(lastComment);
+    }
+
+    /**
+     * Displays the end-of-list message and stops pagination.
+     * @param {string} [message]
+     */
+    showCommentsEnd(message = "Sem mais comentários.") {
+        if (!this.commentsList) {
+            return;
+        }
+
+        this.commentsObserver?.disconnect();
+
+        if (!this.commentsEndMessage) {
+            this.commentsEndMessage = createElement(
+                "div",
+                "post-comments-end small",
+                message
+            );
+            this.commentsEndMessage.setAttribute("role", "status");
+            this.commentsList.appendChild(this.commentsEndMessage);
+            return;
+        }
+
+        this.commentsEndMessage.textContent = message;
     }
 
     /**
@@ -882,7 +1151,7 @@ export default class CommentsManager {
                 this.resetComposer();
                 this.showStatus(this.translate(
                     "comments.success",
-                    "Enviado com sucesso!"
+                    "Comentário enviado com sucesso! Aguardando moderação."
                 ), "success");
                 return;
             }
@@ -927,6 +1196,9 @@ export default class CommentsManager {
             this.unsubscribeAuth();
             this.unsubscribeAuth = null;
         }
+
+        this.commentsObserver?.disconnect();
+        this.commentsObserver = null;
 
         this.picker?.destroy();
         this.picker = null;
