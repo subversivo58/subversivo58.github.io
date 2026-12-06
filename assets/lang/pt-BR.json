@@ -925,6 +925,8 @@
     "request_failed": "Não foi possível enviar o comentário. Tente novamente.",
     "signature_declined": "Você recusou assinar o comentário.",
     "signing_error": "Não foi possível assinar o comentário. Tente novamente.",
-    "endpoint_missing": "O servidor de comentários não está configurado."
+    "endpoint_missing": "O servidor de comentários não está configurado.",
+    "public_profile": "Exibir meu perfil nos comentários",
+    "public_profile_description": "Quando ativado, seu alias da carteira e seu avatar personalizado serão exibidos, se disponíveis."
   }
 }
