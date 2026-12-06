@@ -883,7 +883,7 @@
         "send": "Ipadala ang komento",
         "signature_reason": "Lagdaan ang komento",
         "connection_error": "Hindi makakonekta sa server.",
-        "success": "Matagumpay na naipadala ang komento.",
+        "success": "Matagumpay na naisumite ang komento! Naghihintay ito ng moderasyon.",
         "invalid_data": "Hindi wasto ang ipinadalang datos.",
         "authentication_failed": "Nabigo ang pagpapatunay o beripikasyon ng lagda.",
         "unauthorized": "Hindi pinahihintulutan ang pagkilos na ito.",
