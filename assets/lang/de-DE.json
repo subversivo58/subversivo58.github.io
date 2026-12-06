@@ -878,7 +878,7 @@
         "copy_code": "Code kopieren"
     },
     "comments": {
-        "title": "Kommentare",
+        "title": "kommentare",
         "placeholder": "• Schreiben Sie als einfachen Text.\n• Sie können Emojis verwenden.\n• Formatierungen werden entfernt.",
         "insert_emoji": "Emoji einfügen",
         "send": "Kommentar senden",
@@ -894,6 +894,7 @@
         "signing_error": "Der Kommentar konnte nicht signiert werden. Bitte versuchen Sie es erneut.",
         "endpoint_missing": "Der Kommentarserver ist nicht konfiguriert.",
         "public_profile": "Mein Profil in Kommentaren anzeigen",
-        "public_profile_description": "Wenn aktiviert, werden Ihr Wallet-Alias und Ihr benutzerdefinierter Avatar angezeigt, sofern vorhanden."
+        "public_profile_description": "Wenn aktiviert, werden Ihr Wallet-Alias und Ihr benutzerdefinierter Avatar angezeigt, sofern vorhanden.",
+        "likes": "Gefällt mir"
     }
 }
