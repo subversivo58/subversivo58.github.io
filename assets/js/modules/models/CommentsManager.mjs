@@ -135,6 +135,7 @@ export default class CommentsManager {
         this.status = null;
         this.likeButton = null;
         this.likeCount = null;
+        this.avatarPreview = null;
         this.picker = null;
     }
 
@@ -149,17 +150,22 @@ export default class CommentsManager {
 
         this.mountComposer();
 
+        await this.handleAuthChange(
+            this.authChain?.getSession?.() || null
+        );
+
         if (
             this.authChain &&
             typeof this.authChain.onAuthChange === "function"
         ) {
             this.unsubscribeAuth = this.authChain.onAuthChange(session => {
-                this.handleAuthChange(session);
+                this.handleAuthChange(session).catch(error => {
+                    console.error(
+                        "[COMMENTS]: Could not update the active identity.",
+                        error
+                    );
+                });
             });
-        } else {
-            this.handleAuthChange(
-                this.authChain?.getSession?.() || null
-            );
         }
 
         return this;
@@ -186,6 +192,18 @@ export default class CommentsManager {
 
         const style = createElement("style");
         style.textContent = [
+            ".post-comments-composer-main {",
+            "    display: flex;",
+            "    align-items: flex-start;",
+            "    gap: 12px;",
+            "}",
+            ".post-comments-avatar {",
+            "    width: 48px;",
+            "    height: 48px;",
+            "    flex: 0 0 48px;",
+            "    object-fit: cover;",
+            "    border-radius: 50%;",
+            "}",
             ".post-comments-editor {",
             "    min-height: 112px;",
             "    white-space: pre-wrap;",
@@ -233,6 +251,22 @@ export default class CommentsManager {
 
         editorGroup.appendChild(this.editor);
 
+        this.avatarPreview = createElement(
+            "img",
+            "post-comments-avatar"
+        );
+        this.avatarPreview.alt = "";
+        this.avatarPreview.width = 48;
+        this.avatarPreview.height = 48;
+        this.avatarPreview.decoding = "async";
+        this.avatarPreview.hidden = true;
+
+        const composerMain = createElement(
+            "div",
+            "post-comments-composer-main"
+        );
+        composerMain.append(this.avatarPreview, editorGroup);
+
         const toolbar = createElement(
             "div",
             "d-flex flex-wrap justify-content-between align-items-center"
@@ -275,7 +309,7 @@ export default class CommentsManager {
         this.sendButton.type = "button";
 
         toolbar.append(tools, this.sendButton);
-        wrapper.append(this.status, editorGroup, toolbar);
+        wrapper.append(this.status, composerMain, toolbar);
 
         const list = this.root.querySelector("[data-comments-list]");
         if (list) {
@@ -384,25 +418,62 @@ export default class CommentsManager {
      * Updates the composer visibility when the AuthChain session changes.
      * @param {Object|null} session
      */
-    handleAuthChange(session) {
+    async handleAuthChange(session) {
         this.session = session || null;
 
+        const authenticated = this.isAuthenticated();
+
         if (this.form) {
-            this.form.hidden = !this.isAuthenticated();
+            this.form.hidden = !authenticated;
         }
 
         if (this.likeButton) {
-            this.likeButton.disabled = !this.isAuthenticated();
+            this.likeButton.disabled = !authenticated;
             this.likeButton.setAttribute(
                 "aria-disabled",
-                String(!this.isAuthenticated())
+                String(!authenticated)
             );
         }
 
-        if (!this.isAuthenticated()) {
+        if (!authenticated) {
             this.liked = false;
             this.likeButton?.setAttribute("aria-pressed", "false");
             this.likeButton?.classList.remove("active");
+            this.avatarPreview?.removeAttribute("src");
+
+            if (this.avatarPreview) {
+                this.avatarPreview.hidden = true;
+            }
+
+            return;
+        }
+
+        const identityId = this.session.id;
+        let avatar = null;
+
+        try {
+            avatar = await this.readIdentityAvatar(identityId);
+        } catch (error) {
+            console.error(
+                "[COMMENTS]: Could not read the active identity avatar.",
+                error
+            );
+        }
+
+        if (
+            !this.isAuthenticated() ||
+            this.session.id !== identityId ||
+            !this.avatarPreview
+        ) {
+            return;
+        }
+
+        if (avatar) {
+            this.avatarPreview.src = avatar;
+            this.avatarPreview.hidden = false;
+        } else {
+            this.avatarPreview.removeAttribute("src");
+            this.avatarPreview.hidden = true;
         }
     }
 
