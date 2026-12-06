@@ -876,5 +876,21 @@
         "read_article": "글 읽기",
         "back_to_blog": "블로그로 돌아가기",
         "copy_code": "코드 복사"
+    },
+    "comments": {
+        "placeholder": "• 일반 텍스트로 작성하세요.\n• 이모지를 사용할 수 있습니다.\n• 서식은 제거됩니다.",
+        "insert_emoji": "이모지 삽입",
+        "send": "댓글 게시",
+        "signature_reason": "댓글 서명",
+        "connection_error": "서버에 연결할 수 없습니다.",
+        "success": "댓글이 성공적으로 전송되었습니다.",
+        "invalid_data": "전송한 데이터가 올바르지 않습니다.",
+        "authentication_failed": "인증 또는 서명 확인에 실패했습니다.",
+        "unauthorized": "이 작업은 허용되지 않습니다.",
+        "server_error": "서버 내부 오류가 발생했습니다.",
+        "request_failed": "댓글을 전송하지 못했습니다. 다시 시도하세요.",
+        "signature_declined": "댓글 서명을 거부했습니다.",
+        "signing_error": "댓글에 서명하지 못했습니다. 다시 시도하세요.",
+        "endpoint_missing": "댓글 서버가 설정되지 않았습니다."
     }
 }
