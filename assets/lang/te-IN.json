@@ -74,7 +74,7 @@
         "seelicenses": "లైసెన్స్‌లను చూడండి"
     },
     "navbar": {
-        "wiki": "WIKI",
+        "wiki": "వికీ",
         "blog": "బ్లాగ్",
         "dpo": "DPO",
         "colab": "సహకరించు",
@@ -196,7 +196,7 @@
             "share": "పంచుకోండి",
             "theme_light": "లైట్ థీమ్",
             "theme_dark": "డార్క్ థీమ్",
-            "offline": "Offline",
+            "offline": "ఆఫ్‌లైన్",
             "install_app": "యాప్ ఇన్‌స్టాల్ చేయండి"
         },
         "version": "వెర్షన్",
@@ -270,11 +270,11 @@
             "ph_category": "వర్గం",
             "ph_tags": "ట్యాగ్‌లు",
             "ph_note": "మీ గమనిక ఇక్కడ...",
-            "tab_new": "New note",
-            "tab_saved": "Saved",
-            "empty": "No saved notes yet.",
-            "untitled": "Untitled",
-            "delete": "Delete note"
+            "tab_new": "కొత్త గమనిక",
+            "tab_saved": "సేవ్ చేసినవి",
+            "empty": "ఇంకా గమనికలు సేవ్ చేయబడలేదు.",
+            "untitled": "శీర్షిక లేదు",
+            "delete": "గమనికను తొలగించు"
         },
         "offline": {
             "title": "ఆఫ్‌లైన్ ఉపయోగం కోసం సేవ్ చేయి",
@@ -539,7 +539,7 @@
         },
         "close_editor": "ఎడిటర్‌ను మూసివేయి",
         "footoodles": {
-            "tab": "Footoodles",
+            "tab": "ఫుటూడుల్స్ నిర్వహణ",
             "title": "Footoodles నిర్వహించండి",
             "empty": "ఏ Footoodle నమోదు కాలేదు.",
             "loading": "Footoodles లోడ్ అవుతున్నాయి...",
