@@ -136,6 +136,9 @@ export default class CommentsManager {
         this.likeButton = null;
         this.likeCount = null;
         this.avatarPreview = null;
+        this.publicProfileSwitch = null;
+        this.publicProfileEnabled = false;
+        this.identityProfile = null;
         this.picker = null;
     }
 
@@ -307,6 +310,43 @@ export default class CommentsManager {
         );
         composerMain.append(this.avatarPreview, editorGroup);
 
+        const publicProfileControl = createElement(
+            "div",
+            "custom-control custom-checkbox mt-3"
+        );
+        this.publicProfileSwitch = createElement(
+            "input",
+            "custom-control-input"
+        );
+        this.publicProfileSwitch.type = "checkbox";
+        this.publicProfileSwitch.id = "comments-public-profile";
+        this.publicProfileSwitch.checked = false;
+
+        const publicProfileLabel = createElement(
+            "label",
+            "custom-control-label",
+            this.translate(
+                "comments.public_profile",
+                "Exibir meu perfil nos comentários"
+            )
+        );
+        publicProfileLabel.htmlFor = this.publicProfileSwitch.id;
+
+        const publicProfileDescription = createElement(
+            "small",
+            "form-text text-muted",
+            this.translate(
+                "comments.public_profile_description",
+                "Quando ativado, seu alias e seu avatar personalizado serão exibidos, se disponíveis."
+            )
+        );
+
+        publicProfileControl.append(
+            this.publicProfileSwitch,
+            publicProfileLabel,
+            publicProfileDescription
+        );
+
         const toolbar = createElement(
             "div",
             "d-flex flex-wrap justify-content-end align-items-center post-comments-toolbar mt-2"
@@ -335,7 +375,12 @@ export default class CommentsManager {
         this.sendButton.type = "button";
 
         toolbar.append(this.emojiButton, this.sendButton);
-        wrapper.append(this.status, composerMain, toolbar);
+        wrapper.append(
+            this.status,
+            composerMain,
+            publicProfileControl,
+            toolbar
+        );
 
         const list = this.root.querySelector("[data-comments-list]");
         if (list) {
@@ -370,6 +415,16 @@ export default class CommentsManager {
 
         this.sendButton.addEventListener("click", () => {
             this.submitComment();
+        });
+
+        this.publicProfileSwitch.addEventListener("change", () => {
+            this.publicProfileEnabled = this.publicProfileSwitch.checked;
+            this.savePublicProfilePreference().catch(error => {
+                console.error(
+                    "[COMMENTS]: Could not save the public profile preference.",
+                    error
+                );
+            });
         });
 
         this.likeButton?.addEventListener("click", event => {
@@ -466,6 +521,13 @@ export default class CommentsManager {
         }
 
         if (!authenticated) {
+            this.publicProfileEnabled = false;
+            this.identityProfile = null;
+
+            if (this.publicProfileSwitch) {
+                this.publicProfileSwitch.checked = false;
+            }
+
             this.liked = false;
             this.likeButton?.setAttribute("aria-pressed", "false");
             this.likeButton?.classList.remove("active");
@@ -479,13 +541,13 @@ export default class CommentsManager {
         }
 
         const identityId = this.session.id;
-        let avatar = null;
+        let profile = null;
 
         try {
-            avatar = await this.readIdentityAvatar(identityId);
+            profile = await this.readIdentityProfile(identityId);
         } catch (error) {
             console.error(
-                "[COMMENTS]: Could not read the active identity avatar.",
+                "[COMMENTS]: Could not read the active identity profile.",
                 error
             );
         }
@@ -497,6 +559,16 @@ export default class CommentsManager {
         ) {
             return;
         }
+
+        this.identityProfile = profile || {};
+        this.publicProfileEnabled =
+            profile?.commentsPublicProfile === true;
+
+        if (this.publicProfileSwitch) {
+            this.publicProfileSwitch.checked = this.publicProfileEnabled;
+        }
+
+        const avatar = this.getCustomAvatar(profile);
 
         if (avatar) {
             this.avatarPreview.src = avatar;
@@ -519,6 +591,10 @@ export default class CommentsManager {
 
         if (this.likeButton) {
             this.likeButton.disabled = value || !this.isAuthenticated();
+        }
+
+        if (this.publicProfileSwitch) {
+            this.publicProfileSwitch.disabled = value || !this.isAuthenticated();
         }
     }
 
@@ -583,11 +659,11 @@ export default class CommentsManager {
     }
 
     /**
-     * Reads the custom WebP avatar stored for the current AuthChain identity.
+     * Reads the stored preferences and custom avatar for an AuthChain identity.
      * @param {string} identityId
-     * @return {Promise<string|null>}
+     * @return {Promise<Object|null>}
      */
-    async readIdentityAvatar(identityId) {
+    async readIdentityProfile(identityId) {
         if (!this.database || typeof this.database.read !== "function") {
             return null;
         }
@@ -597,6 +673,15 @@ export default class CommentsManager {
             tbk: "preferences:authchain:" + identityId
         });
 
+        return profile && typeof profile === "object" ? profile : null;
+    }
+
+    /**
+     * Returns the custom WebP avatar from a stored identity profile.
+     * @param {Object|null} profile
+     * @return {string|null}
+     */
+    getCustomAvatar(profile) {
         const avatar = profile?.avatar;
 
         return (
@@ -605,6 +690,46 @@ export default class CommentsManager {
         )
             ? avatar
             : null;
+    }
+
+    /**
+     * Persists the public-profile choice in the existing identity preference record.
+     * @return {Promise<void>}
+     */
+    async savePublicProfilePreference() {
+        if (
+            !this.isAuthenticated() ||
+            !this.database ||
+            typeof this.database.update !== "function"
+        ) {
+            return;
+        }
+
+        const identityId = this.session.id;
+        const key = "preferences:authchain:" + identityId;
+        const stored = await this.readIdentityProfile(identityId) || {};
+
+        if (
+            !this.isAuthenticated() ||
+            this.session.id !== identityId
+        ) {
+            return;
+        }
+
+        const updatedProfile = {
+            ...stored,
+            commentsPublicProfile: this.publicProfileEnabled
+        };
+
+        await this.database.update([
+            {
+                tbn: "config",
+                tbk: key,
+                tbv: updatedProfile
+            }
+        ]);
+
+        this.identityProfile = updatedProfile;
     }
 
     /**
@@ -633,12 +758,22 @@ export default class CommentsManager {
             return;
         }
 
+        const alias =
+            this.publicProfileEnabled &&
+            typeof session.profile?.nickname === "string"
+                ? session.profile.nickname.trim()
+                : "";
+
         const payload = {
             post_id: this.postId,
             identity_id: session.id,
             content,
             liked: this.liked
         };
+
+        if (alias) {
+            payload.alias = alias;
+        }
 
         this.setSubmitting(true);
         this.clearStatus();
@@ -675,10 +810,14 @@ export default class CommentsManager {
 
             let avatar = null;
 
-            try {
-                avatar = await this.readIdentityAvatar(session.id);
-            } catch (error) {
-                console.error("[COMMENTS]: Could not read the stored identity avatar.", error);
+            if (this.publicProfileEnabled) {
+                try {
+                    avatar = this.getCustomAvatar(
+                        await this.readIdentityProfile(session.id)
+                    );
+                } catch (error) {
+                    console.error("[COMMENTS]: Could not read the stored identity avatar.", error);
+                }
             }
 
             const endpoint = this.settings?.jwt?.records?.endpoint;
