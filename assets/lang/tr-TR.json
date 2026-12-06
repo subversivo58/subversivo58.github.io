@@ -883,7 +883,7 @@
         "send": "Yorumu gönder",
         "signature_reason": "Yorumu imzala",
         "connection_error": "Sunucuya bağlanılamadı.",
-        "success": "Yorum başarıyla gönderildi.",
+        "success": "Yorum başarıyla gönderildi! Moderasyon bekliyor.",
         "invalid_data": "Gönderilen veriler geçersiz.",
         "authentication_failed": "Kimlik doğrulama veya imza doğrulaması başarısız oldu.",
         "unauthorized": "Bu işleme izin verilmiyor.",
