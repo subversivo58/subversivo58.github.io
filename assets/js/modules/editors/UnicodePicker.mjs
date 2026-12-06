@@ -813,6 +813,21 @@ export default class UnicodePicker {
             this.render();
         };
 
+        defaultButton.addEventListener("click", event => {
+            event.stopPropagation();
+            const defaultValue = info.sameTemplate
+                ? baseCharacter
+                : fillTemplate(info.template, tones.map(() => -1));
+            commit(defaultValue);
+        });
+
+        selectedButton.addEventListener("click", event => {
+            event.stopPropagation();
+            if (!selectedButton.disabled) {
+                commit(valueFor(info, tones));
+            }
+        });
+
         const renderTones = () => {
             rows.forEach((row, index) => {
                 row.textContent = "";
@@ -846,20 +861,10 @@ export default class UnicodePicker {
                 : fillTemplate(info.template, tones.map(() => -1));
 
             defaultButton.textContent = defaultValue;
-            defaultButton.addEventListener("click", event => {
-                event.stopPropagation();
-                commit(defaultValue);
-            }, { once: true });
-
             selectedButton.textContent = "";
 
             if (complete) {
-                const value = valueFor(info, tones);
-                selectedButton.textContent = value;
-                selectedButton.addEventListener("click", event => {
-                    event.stopPropagation();
-                    commit(value);
-                }, { once: true });
+                selectedButton.textContent = valueFor(info, tones);
             } else {
                 for (let index = 0; index < info.slots; index++) {
                     selectedButton.appendChild(
