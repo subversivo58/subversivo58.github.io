@@ -216,12 +216,18 @@ export default class CommentsManager {
             ".post-comments-editor {",
             "    box-sizing: border-box;",
             "    width: 100%;",
+            "    height: auto;",
             "    min-height: 112px;",
             "    padding-bottom: 32px;",
+            "    overflow-y: hidden;",
             "    white-space: pre-wrap;",
             "    overflow-wrap: anywhere;",
             "    word-break: break-word;",
             "    cursor: text;",
+            "}",
+            ".post-comments-toolbar {",
+            "    column-gap: 20px;",
+            "    row-gap: 8px;",
             "}",
             ".post-comments-counter {",
             "    position: absolute;",
@@ -302,12 +308,12 @@ export default class CommentsManager {
 
         const toolbar = createElement(
             "div",
-            "d-flex flex-wrap justify-content-end align-items-center mt-2"
+            "d-flex flex-wrap justify-content-end align-items-center post-comments-toolbar mt-2"
         );
 
         this.emojiButton = createElement(
             "button",
-            "btn btn-outline-secondary btn-sm rounded-0 mr-3",
+            "btn btn-outline-secondary btn-sm rounded-0",
             "☺"
         );
         this.emojiButton.type = "button";
@@ -390,6 +396,10 @@ export default class CommentsManager {
      */
     updateCharacterCount() {
         this.enforceCharacterLimit();
+
+        this.editor.style.height = "auto";
+        this.editor.style.height =
+            Math.max(this.editor.scrollHeight, 112) + "px";
 
         const length = countCharacters(readEditorText(this.editor));
         this.counter.textContent = length + "/" + MAX_COMMENT_LENGTH;
