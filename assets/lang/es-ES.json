@@ -883,7 +883,7 @@
         "send": "Publicar comentario",
         "signature_reason": "Firmar comentario",
         "connection_error": "No se pudo conectar con el servidor.",
-        "success": "Comentario enviado correctamente.",
+        "success": "¡Comentario enviado correctamente! Está pendiente de moderación.",
         "invalid_data": "Los datos enviados no son válidos.",
         "authentication_failed": "Falló la autenticación o la verificación de la firma.",
         "unauthorized": "Esta acción no está autorizada.",
