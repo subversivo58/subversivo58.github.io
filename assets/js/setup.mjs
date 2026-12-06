@@ -391,7 +391,8 @@ const SetupDOMReady = async evt => {
         theme: getSavedTheme(),
         preferences: {},
         avatar: null,
-        avatarHash: null
+        avatarHash: null,
+        commentsPublicProfile: false
     };
     let profileReady = false;
     let activeProfileCleared = false;
@@ -1027,7 +1028,8 @@ const SetupDOMReady = async evt => {
             theme: activeProfile.theme,
             preferences: { ...activeProfile.preferences },
             avatar: activeProfile.avatar || null,
-            avatarHash: activeProfile.avatarHash || null
+            avatarHash: activeProfile.avatarHash || null,
+            commentsPublicProfile: activeProfile.commentsPublicProfile === true
         };
 
         preferenceSaveQueue = preferenceSaveQueue
@@ -1084,7 +1086,9 @@ const SetupDOMReady = async evt => {
                 avatarHash:
                     typeof stored?.avatarHash === "string"
                         ? stored.avatarHash
-                        : null
+                        : null,
+                commentsPublicProfile:
+                    stored?.commentsPublicProfile === true
             }
         };
     };
@@ -1230,7 +1234,8 @@ const SetupDOMReady = async evt => {
                     avatarHash:
                         isIdentity && typeof storedProfile?.avatarHash === "string"
                             ? storedProfile.avatarHash
-                            : null
+                            : null,
+                    commentsPublicProfile: false
                 };
 
                 activeProfile = defaults;
