@@ -388,6 +388,15 @@ const SetupDOMReady = async evt => {
         preferences: {}
     };
     let profileReady = false;
+    let activeProfileCleared = false;
+    const clearedProfileStorageKey = "subversivo58:cleared-preference-profile";
+    let clearedProfileMarker = null;
+    try {
+        clearedProfileMarker = wd.sessionStorage.getItem(
+            clearedProfileStorageKey
+        );
+    } catch {
+    }
     let persistActiveProfile = async () => Promise.resolve();
 
     dc.addEventListener("click", async evt => {
@@ -723,6 +732,15 @@ console.log("[AUTHCHAIN] Inicialização concluída.");
     persistActiveProfile = patch => {
         if (!DBMethods || !profileReady) return Promise.resolve();
 
+        activeProfileCleared = false;
+        if (clearedProfileMarker === activePreferenceKey) {
+            try {
+                wd.sessionStorage.removeItem(clearedProfileStorageKey);
+            } catch {
+            }
+            clearedProfileMarker = null;
+        }
+
         activeProfile = {
             ...activeProfile,
             ...patch,
@@ -795,12 +813,30 @@ console.log("[AUTHCHAIN] Inicialização concluída.");
     const activatePreferenceProfile = async identityId => {
         if (identityId === activeIdentityId && profileReady) return;
 
+        if (
+            profileReady &&
+            activeIdentityId === null &&
+            identityId !== null &&
+            !activeProfileCleared
+        ) {
+            await persistActiveProfile({});
+        }
+
         await preferenceSaveQueue;
 
         const next = await readPreferenceProfile(identityId);
 
+        if (activeProfileCleared && activePreferenceKey !== next.key) {
+            try {
+                wd.sessionStorage.removeItem(clearedProfileStorageKey);
+            } catch {
+            }
+            clearedProfileMarker = null;
+        }
+
         activeIdentityId = identityId;
         activePreferenceKey = next.key;
+        activeProfileCleared = clearedProfileMarker === next.key;
         activeProfile = next.profile;
 
         profilePreferenceKeys.forEach(key => {
@@ -874,6 +910,16 @@ console.log("[AUTHCHAIN] Inicialização concluída.");
                 (isIdentity && activeIdentityId === identityId) ||
                 (!isIdentity && activeIdentityId === null)
             ) {
+                activeProfileCleared = true;
+                clearedProfileMarker = key;
+                try {
+                    wd.sessionStorage.setItem(
+                        clearedProfileStorageKey,
+                        key
+                    );
+                } catch {
+                }
+
                 const defaults = {
                     language: getDefaultLanguage(),
                     theme: "light",
