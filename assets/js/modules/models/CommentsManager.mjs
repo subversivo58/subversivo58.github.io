@@ -513,6 +513,7 @@ export default class CommentsManager {
             }
 
             const result = await response.json();
+            this.updatePostLikes(result?.likes);
             const comments = Array.isArray(result?.comments)
                 ? result.comments
                 : [];
@@ -557,6 +558,22 @@ export default class CommentsManager {
     }
 
     /**
+     * Updates the visible post-like total using the value stored by the server.
+     * @param {number|string|undefined} total
+     */
+    updatePostLikes(total) {
+        const parsed = Number(total);
+
+        if (
+            this.likeCount &&
+            Number.isSafeInteger(parsed) &&
+            parsed >= 0
+        ) {
+            this.likeCount.textContent = String(parsed);
+        }
+    }
+
+    /**
      * Creates the public presentation for one approved comment.
      * Only text nodes are used for user-provided content.
      * @param {Object} comment
@@ -577,7 +594,7 @@ export default class CommentsManager {
 
         if (
             typeof comment.avatar === "string" &&
-            comment.avatar.startsWith("data:image/webp;base64,")
+            /^data:image\/[a-z0-9.+-]+;base64,/i.test(comment.avatar)
         ) {
             const image = createElement("img", "post-comment-avatar");
             image.src = comment.avatar;
