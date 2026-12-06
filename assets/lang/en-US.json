@@ -891,6 +891,8 @@
         "request_failed": "The comment could not be submitted. Please try again.",
         "signature_declined": "You declined to sign the comment.",
         "signing_error": "The comment could not be signed. Please try again.",
-        "endpoint_missing": "The comments server is not configured."
+        "endpoint_missing": "The comments server is not configured.",
+        "public_profile": "Show my profile in comments",
+        "public_profile_description": "When enabled, your wallet alias and custom avatar will be shown when available."
     }
 }
