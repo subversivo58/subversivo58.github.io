@@ -105,7 +105,8 @@
 
             <section id="post-comments" class="w-100" aria-labelledby="post-comments-title">
                 <header class="post-comments-header d-flex flex-wrap justify-content-between align-items-center mb-3">
-                    <h2 id="post-comments-title" class="h5 mb-0 i18n" data-i18n-html="comments.title">
+                    <h2 id="post-comments-title" class="h6 mb-0">
+                        <span class="i18n" data-i18n-html="comments.title">Comentários</span>
                         <span class="post-comments-count" data-comments-count>0</span>
                     </h2>
                     <div class="post-comments-likes">
