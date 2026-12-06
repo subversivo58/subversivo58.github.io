@@ -516,7 +516,12 @@
         "connection": "Verbindung (Status)",
         "notify_off": "Benachrichtigung deaktivieren",
         "analytics": "Analysen",
-        "analytics_toggle": "aktivieren oder deaktivieren"
+        "analytics_toggle": "aktivieren oder deaktivieren",
+        "preference_management": "Einstellungen verwalten",
+        "clear_identity_preferences": "Einstellungen der aktuellen Identität löschen",
+        "clear_anonymous_preferences": "Anonyme Einstellungen löschen",
+        "confirm_clear_identity_preferences": "Möchten Sie die lokalen Einstellungen der aktuell verbundenen Identität löschen? Sie werden dadurch nicht abgemeldet.",
+        "confirm_clear_anonymous_preferences": "Möchten Sie die anonymen lokalen Einstellungen löschen? Einstellungen von AuthChainJS-Identitäten bleiben unberührt."
     },
     "palette": {
         "title": "Farbpalette",

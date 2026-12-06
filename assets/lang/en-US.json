@@ -516,7 +516,12 @@
         "connection": "Connection (status)",
         "notify_off": "disable notification",
         "analytics": "Analytics",
-        "analytics_toggle": "enable or disable"
+        "analytics_toggle": "enable or disable",
+        "preference_management": "Preference management",
+        "clear_identity_preferences": "Clear preferences for the current identity",
+        "clear_anonymous_preferences": "Clear anonymous preferences",
+        "confirm_clear_identity_preferences": "Clear the local preferences for the currently connected identity? This will not sign you out.",
+        "confirm_clear_anonymous_preferences": "Clear the anonymous local preferences? Preferences associated with AuthChainJS identities will not be affected."
     },
     "palette": {
         "title": "Color palette",

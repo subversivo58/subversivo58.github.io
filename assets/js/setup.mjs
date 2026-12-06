@@ -380,6 +380,16 @@ const SetupDOMReady = async evt => {
         );
     });
 
+    let activeIdentityId = null;
+    let activePreferenceKey = "preferences";
+    let activeProfile = {
+        language: PolicyHandler.language,
+        theme: getSavedTheme(),
+        preferences: {}
+    };
+    let profileReady = false;
+    let persistActiveProfile = async () => Promise.resolve();
+
     dc.addEventListener("click", async evt => {
         if (evt.target.closest("#drawer-language-selector")) {
             const current = PolicyHandler.language;
@@ -397,6 +407,7 @@ const SetupDOMReady = async evt => {
         }
 
         try {
+            await persistActiveProfile({ language: option.id });
             await AWCookies.set("i18n", option.id, {
                 expire: 365,
                 secure: wd.location.protocol === "https:"
@@ -628,8 +639,7 @@ console.log("[AUTHCHAIN] Inicialização concluída.");
         "sets-geo-stats": "geoStats",
         "sets-effect-audio": "effectAudio",
         "sets-effect-notific": "effectNotific",
-        "sets-conn-notific": "connNotific",
-        "sets-conn-notific2": "connNotific2"
+        "sets-conn-notific": "connNotific"
     };
 
     const userPreferences = {
@@ -640,40 +650,40 @@ console.log("[AUTHCHAIN] Inicialização concluída.");
         effectAudio: false,
         effectNotific: false,
         connNotific: false,
-        connNotific2: false
+        connNotific2: Boolean(Policy.analyticsEnabled)
     };
 
-    if (DBMethods) {
-        try {
-            const savedPreferences = await DBMethods.read({
-                tbn: "config",
-                tbk: "preferences"
-            });
+    const profilePreferenceKeys = Object.values(preferenceSwitches);
+    let preferenceSaveQueue = Promise.resolve();
+    let profileSwitchQueue = Promise.resolve();
 
-            if (
-                savedPreferences &&
-                typeof savedPreferences === "object" &&
-                !Array.isArray(savedPreferences)
-            ) {
-                Object.keys(userPreferences).forEach(key => {
-                    if (typeof savedPreferences[key] === "boolean") {
-                        userPreferences[key] = savedPreferences[key];
-                    }
-                });
-            }
-        } catch (error) {
-            console.error("[SETUP]: Could not load user preferences", error);
-            SiteAnalytics?.trackError("preferences", error).catch(() => {});
+    const getDefaultLanguage = () => {
+        for (const candidate of (navigator.languages || [])) {
+            const prefix = String(candidate).split("-")[0].toLowerCase();
+            const match = settings.source.language.find(
+                code => code.split("-")[0].toLowerCase() === prefix
+            );
+            if (match) return match;
         }
+        return "en-US";
+    };
 
-        userPreferences.connNotific2 = Boolean(Policy.analyticsEnabled);
-    }
+    const getProfilePreferences = stored => {
+        const source =
+            stored?.preferences &&
+            typeof stored.preferences === "object" &&
+            !Array.isArray(stored.preferences)
+                ? stored.preferences
+                : stored;
 
-    /**
-     * Shows the state of a preference with a coloured indicator.
-     * @param {string} id - Element identifier.
-     * @param {boolean} enabled
-     */
+        const preferences = {};
+        profilePreferenceKeys.forEach(key => {
+            preferences[key] =
+                typeof source?.[key] === "boolean" ? source[key] : false;
+        });
+        return preferences;
+    };
+
     const renderPreferenceSwitch = (id, enabled) => {
         const element = dc.getElementById(id);
         if (!element) return;
@@ -684,19 +694,250 @@ console.log("[AUTHCHAIN] Inicialização concluída.");
         indicator.textContent = enabled ? "🟢" : "🔴";
     };
 
-    Object.entries(preferenceSwitches).forEach(([id, key]) => {
-        renderPreferenceSwitch(id, userPreferences[key]);
-    });
+    const renderAllPreferenceSwitches = () => {
+        Object.entries(preferenceSwitches).forEach(([id, key]) => {
+            renderPreferenceSwitch(id, userPreferences[key]);
+        });
+        renderPreferenceSwitch("sets-conn-notific2", userPreferences.connNotific2);
+    };
 
-    let preferenceSaveQueue = Promise.resolve();
+    const applyProfileLanguage = async language => {
+        const nextLanguage = settings.source.language.includes(language)
+            ? language
+            : getDefaultLanguage();
+
+        activeProfile.language = nextLanguage;
+
+        if (PolicyHandler.language !== nextLanguage) {
+            await AWCookies.set("i18n", nextLanguage, {
+                expire: 365,
+                secure: wd.location.protocol === "https:"
+            });
+            wd.location.reload();
+            return false;
+        }
+
+        return true;
+    };
+
+    persistActiveProfile = patch => {
+        if (!DBMethods || !profileReady) return Promise.resolve();
+
+        activeProfile = {
+            ...activeProfile,
+            ...patch,
+            preferences: {
+                ...activeProfile.preferences,
+                ...(patch.preferences || {})
+            }
+        };
+
+        const record = {
+            language: activeProfile.language,
+            theme: activeProfile.theme,
+            preferences: { ...activeProfile.preferences }
+        };
+
+        preferenceSaveQueue = preferenceSaveQueue
+            .then(() =>
+                DBMethods.update([
+                    {
+                        tbn: "config",
+                        tbk: activePreferenceKey,
+                        tbv: record
+                    }
+                ])
+            )
+            .catch(error => {
+                console.error(
+                    "[SETUP]: Could not save the active preference profile",
+                    error
+                );
+            });
+
+        return preferenceSaveQueue;
+    };
+
+    const readPreferenceProfile = async (identityId = null) => {
+        const key = identityId
+            ? "preferences:authchain:" + identityId
+            : "preferences";
+
+        const stored = DBMethods
+            ? await DBMethods.read({ tbn: "config", tbk: key })
+            : false;
+
+        const exists =
+            stored &&
+            typeof stored === "object" &&
+            !Array.isArray(stored);
+
+        const preferences = getProfilePreferences(exists ? stored : null);
+
+        return {
+            key,
+            profile: {
+                language: exists
+                    ? stored.language || (identityId ? getDefaultLanguage() : PolicyHandler.language)
+                    : identityId
+                      ? getDefaultLanguage()
+                      : PolicyHandler.language,
+                theme: exists
+                    ? stored.theme === "dark" ? "dark" : stored.theme === "light" ? "light" : identityId ? "light" : getSavedTheme()
+                    : identityId
+                      ? "light"
+                      : getSavedTheme(),
+                preferences
+            }
+        };
+    };
+
+    const activatePreferenceProfile = async identityId => {
+        if (identityId === activeIdentityId && profileReady) return;
+
+        await preferenceSaveQueue;
+
+        const next = await readPreferenceProfile(identityId);
+
+        activeIdentityId = identityId;
+        activePreferenceKey = next.key;
+        activeProfile = next.profile;
+
+        profilePreferenceKeys.forEach(key => {
+            userPreferences[key] = activeProfile.preferences[key];
+        });
+
+        userPreferences.connNotific2 = Boolean(Policy.analyticsEnabled);
+
+        if (!identityId && DBMethods) {
+            const legacy = await DBMethods.read({
+                tbn: "config",
+                tbk: "preferences"
+            });
+
+            const offlineRecord = await DBMethods.read({
+                tbn: "config",
+                tbk: "offlineStorage"
+            });
+
+            if (
+                offlineRecord === false &&
+                typeof legacy?.offlineStorage === "boolean"
+            ) {
+                await DBMethods.update([
+                    {
+                        tbn: "config",
+                        tbk: "offlineStorage",
+                        tbv: { enabled: legacy.offlineStorage }
+                    }
+                ]);
+            }
+
+            userPreferences.offlineStorage =
+                typeof offlineRecord?.enabled === "boolean"
+                    ? offlineRecord.enabled
+                    : Boolean(legacy?.offlineStorage);
+        } else if (DBMethods) {
+            const offlineRecord = await DBMethods.read({
+                tbn: "config",
+                tbk: "offlineStorage"
+            });
+            userPreferences.offlineStorage = Boolean(offlineRecord?.enabled);
+        }
+
+        applyTheme(activeProfile.theme, { persist: true });
+        renderAllPreferenceSwitches();
+        profileReady = true;
+
+        return applyProfileLanguage(activeProfile.language);
+    };
+
+    const clearPreferenceProfile = async identityId => {
+        if (!DBMethods) return;
+
+        const isIdentity = typeof identityId === "string" && identityId.length > 0;
+        const key = isIdentity
+            ? "preferences:authchain:" + identityId
+            : "preferences";
+
+        const messageKey = isIdentity
+            ? "settings_slide.confirm_clear_identity_preferences"
+            : "settings_slide.confirm_clear_anonymous_preferences";
+
+        const confirmation = i18n.getWord(messageKey);
+        if (!wd.confirm(confirmation)) return;
+
+        try {
+            await DBMethods.delete({ tbn: "config", tbk: key });
+
+            if (
+                (isIdentity && activeIdentityId === identityId) ||
+                (!isIdentity && activeIdentityId === null)
+            ) {
+                const defaults = {
+                    language: getDefaultLanguage(),
+                    theme: "light",
+                    preferences: Object.fromEntries(
+                        profilePreferenceKeys.map(key => [key, false])
+                    )
+                };
+
+                activeProfile = defaults;
+                profilePreferenceKeys.forEach(key => {
+                    userPreferences[key] = false;
+                });
+
+                applyTheme("light", { persist: true });
+                renderAllPreferenceSwitches();
+                await applyProfileLanguage(defaults.language);
+            }
+        } catch (error) {
+            console.error("[SETUP]: Could not clear preference profile", error);
+            SiteAnalytics?.trackError("preferences", error).catch(() => {});
+        }
+    };
+
+    if (DBMethods) {
+        try {
+            await activatePreferenceProfile(null);
+        } catch (error) {
+            console.error("[SETUP]: Could not load anonymous preferences", error);
+            SiteAnalytics?.trackError("preferences", error).catch(() => {});
+        }
+    } else {
+        profileReady = true;
+        userPreferences.connNotific2 = Boolean(Policy.analyticsEnabled);
+        renderAllPreferenceSwitches();
+    }
 
     dc.addEventListener("click", evt => {
         const element = evt.target.closest(
             "#settings-slide .preference-switch"
         );
 
+        if (!element) return;
+
+        if (element.id === "sets-conn-notific2") {
+            userPreferences.connNotific2 = !userPreferences.connNotific2;
+            renderPreferenceSwitch(
+                "sets-conn-notific2",
+                userPreferences.connNotific2
+            );
+
+            Policy.setAnalyticsConsent(
+                userPreferences.connNotific2,
+                DBMethods
+            )
+                .then(() =>
+                    SiteAnalytics?.setEnabled(userPreferences.connNotific2)
+                )
+                .catch(error =>
+                    console.error("[SETUP]: Could not save analytics consent", error)
+                );
+            return;
+        }
+
         if (
-            !element ||
             !Object.prototype.hasOwnProperty.call(
                 preferenceSwitches,
                 element.id
@@ -706,47 +947,75 @@ console.log("[AUTHCHAIN] Inicialização concluída.");
         }
 
         const key = preferenceSwitches[element.id];
-
         userPreferences[key] = !userPreferences[key];
+        activeProfile.preferences[key] = userPreferences[key];
 
         renderPreferenceSwitch(element.id, userPreferences[key]);
 
-        if (!DBMethods) {
-            console.error(
-                "[SETUP]: IndexedDB connection unavailable; preference not saved."
-            );
+        persistActiveProfile({
+            preferences: { [key]: userPreferences[key] }
+        });
+    });
+
+    dc.addEventListener("click", evt => {
+        const themeButton = evt.target.closest(
+            "#drawer-theme-dark, #drawer-theme-light"
+        );
+        if (!themeButton) return;
+
+        const theme = dc.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        persistActiveProfile({ theme });
+    });
+
+    dc.addEventListener("click", evt => {
+        const identityButton = evt.target.closest(
+            "#settings-clear-identity-preferences"
+        );
+        if (identityButton && activeIdentityId) {
+            clearPreferenceProfile(activeIdentityId);
             return;
         }
 
-        const preferencesToSave = { ...userPreferences };
-
-        preferenceSaveQueue = preferenceSaveQueue
-            .then(async () => {
-                await DBMethods.update([
-                    {
-                        tbn: "config",
-                        tbk: "preferences",
-                        tbv: preferencesToSave
-                    }
-                ]);
-
-                if (key === "connNotific2") {
-                    await Policy.setAnalyticsConsent(
-                        preferencesToSave.connNotific2,
-                        DBMethods
-                    );
-                    await SiteAnalytics?.setEnabled(
-                        preferencesToSave.connNotific2
-                    );
-                }
-            })
-            .catch(error => {
-                console.error(
-                    "[SETUP]: Could not save user preferences",
-                    error
-                );
-            });
+        const anonymousButton = evt.target.closest(
+            "#settings-clear-anonymous-preferences"
+        );
+        if (anonymousButton) {
+            clearPreferenceProfile(null);
+        }
     });
+
+    const identityClearButton = dc.getElementById(
+        "settings-clear-identity-preferences"
+    );
+    identityClearButton?.classList.toggle("d-none", !activeIdentityId);
+
+    const authChainPreferences = globalThis.AuthChain;
+    if (
+        authChainPreferences &&
+        typeof authChainPreferences.onAuthChange === "function"
+    ) {
+        authChainPreferences.onAuthChange(session => {
+            const identityId =
+                typeof session?.id === "string" && session.id
+                    ? session.id
+                    : null;
+
+            profileSwitchQueue = profileSwitchQueue
+                .then(() => activatePreferenceProfile(identityId))
+                .then(() => {
+                    identityClearButton?.classList.toggle(
+                        "d-none",
+                        !activeIdentityId
+                    );
+                })
+                .catch(error => {
+                    console.error(
+                        "[AUTHCHAIN]: Could not activate identity preferences",
+                        error
+                    );
+                });
+        });
+    }
 
     DrawerEvents(BrowserPermissions, Notify);
 

@@ -90,4 +90,17 @@
             </div>
         </div>
     </div>
+    <div class="col-12 px-0 mt-4 i18n" style="border-bottom: 1px solid #e4e4e4;" data-i18n-html="settings_slide.preference_management"></div>
+    <div class="row mt-2">
+        <div class="col-12 mb-2">
+            <button id="settings-clear-identity-preferences" type="button" class="btn btn-outline-light btn-sm btn-block d-none">
+                <span class="i18n" data-i18n-html="settings_slide.clear_identity_preferences"></span>
+            </button>
+        </div>
+        <div class="col-12">
+            <button id="settings-clear-anonymous-preferences" type="button" class="btn btn-outline-light btn-sm btn-block">
+                <span class="i18n" data-i18n-html="settings_slide.clear_anonymous_preferences"></span>
+            </button>
+        </div>
+    </div>
 </aside>
