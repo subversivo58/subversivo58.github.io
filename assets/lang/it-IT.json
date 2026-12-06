@@ -52,11 +52,11 @@
         "now": "ora",
         "rememberme": "ricordami",
         "source": "sorgente",
-        "mail": "email",
+        "mail": "posta elettronica",
         "page": "pagina",
         "pwd": "password",
         "token": "token",
-        "media": "media",
+        "media": "contenuti multimediali",
         "settings": "impostazioni",
         "version": "versione",
         "ooops": "ops...",
@@ -69,12 +69,12 @@
         "clear_exit": "Pulisci ed esci",
         "not_show_again": "non mostrare più",
         "powered": "Distribuito da",
-        "copyr": "Copyright",
+        "copyr": "Diritto d'autore",
         "knowmore": "Scopri di più",
         "seelicenses": "Vedi le licenze"
     },
     "navbar": {
-        "wiki": "WIKI",
+        "wiki": "Wiki",
         "blog": "blog",
         "dpo": "DPO",
         "colab": "collabora",
@@ -85,7 +85,7 @@
         "donations": "donazioni",
         "signin": "Accedi",
         "docs": "documentazione",
-        "home": "Home"
+        "home": "Pagina iniziale"
     },
     "footer": {
         "content": {
@@ -110,7 +110,7 @@
         "about": "info",
         "licit": "legale",
         "cookie": "cookie",
-        "privacci": "privacy",
+        "privacci": "riservatezza",
         "footoodle": {
             "title": "Iscriviti a Collabore",
             "description": "<p>Collabore apre le porte a sviluppatori e appassionati. Trasforma il tuo servizio di pagine statiche in pagine dinamiche.</p><p>Attraverso un'interfaccia semplice ma potente potrai modificare, revisionare e creare nuove pubblicazioni, aggiungere plugin e app alle tue pagine o integrare le tue estensioni.</p><p>Tutto questo tramite un codice sorgente aperto progettato per espandersi. Utilizza il sistema di autenticazione integrato consentendo agli utenti Collabore di registrarsi alla tua pagina in pochi clic e, soprattutto, di autenticarsi automaticamente nei plugin e nelle app della tua pagina.</p><p class='mt-5 ct'>Fai parte di questo sistema collaborativo, <a href='/signup' class='white tdu'>registrati ora!</a></p>"
@@ -196,7 +196,7 @@
             "share": "Condividi",
             "theme_light": "Tema chiaro",
             "theme_dark": "Tema scuro",
-            "offline": "Offline",
+            "offline": "Non in linea",
             "install_app": "Installa app"
         },
         "version": "Versione",
@@ -451,7 +451,7 @@
                     "link": "Scopri di più nel nostro \"White Paper\""
                 },
                 "privacy": {
-                    "title": "Privacy",
+                    "title": "Riservatezza",
                     "description": "L'informativa sulla privacy descrive perché questo Sito richiede dati, come questi vengono elaborati e come l'utente può modificare, scaricare o eliminare i propri dati.",
                     "link": "Leggi la nostra Informativa sulla Privacy"
                 },
@@ -476,7 +476,7 @@
                 "markdown2": "Lì troverai questa e qualsiasi altra versione precedente di queste Informative così come il codice sorgente di questo Sito; puoi anche stamparle cliccando sull'icona di stampa <span class=\"badge badge-light border-def contrast\">Stampa&nbsp;🖨️</span> presente nella parte superiore della nostra Informativa Generale."
             },
             "privacy": {
-                "heading": "Privacy",
+                "heading": "Riservatezza",
                 "image_alt": "Hai delle scelte",
                 "image_title": "Hai delle scelte",
                 "paragraph1": "Crediamo che il principio della privacy sia la libertà di scelta. L'Utente non dovrebbe dover rinunciare ai propri dati con un solo clic o con termini che lo obblighino a cedere una grande quantità di dati pur di utilizzare un determinato strumento.",
