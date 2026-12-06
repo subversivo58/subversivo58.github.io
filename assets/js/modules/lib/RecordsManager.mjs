@@ -334,7 +334,7 @@ export default class RecordsManager {
             );
         }
 
-        if (!response.ok || data.success !== true) {
+        if (!response.ok || data.success === false) {
             throw new Error(
                 data.error ||
                 `Falha na operação: HTTP ${response.status}.`
