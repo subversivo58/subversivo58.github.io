@@ -654,6 +654,10 @@ export default class CommentsManager {
             });
         } catch (error) {
             this.setSubmitting(false);
+            this.showStatus(this.translate(
+                "comments.signing_error",
+                "Não foi possível assinar o comentário. Tente novamente."
+            ));
             console.error("[COMMENTS]: Could not open the signing flow.", error);
             return;
         }
@@ -680,7 +684,11 @@ export default class CommentsManager {
             const endpoint = this.settings?.jwt?.records?.endpoint;
 
             if (typeof endpoint !== "string" || !endpoint) {
-                throw new Error("The Blog Records endpoint is not configured.");
+                this.showStatus(this.translate(
+                    "comments.endpoint_missing",
+                    "O servidor de comentários não está configurado."
+                ));
+                return;
             }
 
             const requestBody = {
@@ -740,7 +748,10 @@ export default class CommentsManager {
                 500: ["comments.server_error", "Erro interno do servidor."]
             };
 
-            const message = messages[response.status] || messages[500];
+            const message = messages[response.status] || [
+                "comments.request_failed",
+                "Não foi possível enviar o comentário. Tente novamente."
+            ];
 
             this.showStatus(this.translate(message[0], message[1]));
         } catch (error) {
@@ -751,6 +762,10 @@ export default class CommentsManager {
                     "Você recusou assinar o comentário."
                 ));
             } else {
+                this.showStatus(this.translate(
+                    "comments.signing_error",
+                    "Não foi possível assinar o comentário. Tente novamente."
+                ));
                 console.error("[COMMENTS]: Could not sign or prepare the comment.", error);
             }
         } finally {
