@@ -883,7 +883,7 @@
         "send": "コメントを投稿",
         "signature_reason": "コメントに署名",
         "connection_error": "サーバーに接続できませんでした。",
-        "success": "コメントを送信しました。",
+        "success": "コメントを送信しました。現在、モデレーション待ちです。",
         "invalid_data": "送信されたデータが無効です。",
         "authentication_failed": "認証または署名の検証に失敗しました。",
         "unauthorized": "この操作は許可されていません。",
