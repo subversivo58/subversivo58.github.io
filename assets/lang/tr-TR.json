@@ -878,6 +878,7 @@
         "copy_code": "Kodu kopyala"
     },
     "comments": {
+        "title": "Yorumlar",
         "placeholder": "• Düz metin olarak yazın.\n• Emoji kullanabilirsiniz.\n• Biçimlendirme kaldırılacaktır.",
         "insert_emoji": "Emoji ekle",
         "send": "Yorumu gönder",
