@@ -876,5 +876,21 @@
         "read_article": "Basahin ang artikulo",
         "back_to_blog": "Bumalik sa blog",
         "copy_code": "Kopyahin ang code"
+    },
+    "comments": {
+        "placeholder": "• Sumulat gamit ang simpleng teksto.\n• Maaari kang gumamit ng emoji.\n• Aalisin ang pag-format.",
+        "insert_emoji": "Maglagay ng emoji",
+        "send": "Ipadala ang komento",
+        "signature_reason": "Lagdaan ang komento",
+        "connection_error": "Hindi makakonekta sa server.",
+        "success": "Matagumpay na naipadala ang komento.",
+        "invalid_data": "Hindi wasto ang ipinadalang datos.",
+        "authentication_failed": "Nabigo ang pagpapatunay o beripikasyon ng lagda.",
+        "unauthorized": "Hindi pinahihintulutan ang pagkilos na ito.",
+        "server_error": "Panloob na error sa server.",
+        "request_failed": "Hindi naipadala ang komento. Subukang muli.",
+        "signature_declined": "Tinanggihan mong lagdaan ang komento.",
+        "signing_error": "Hindi malagdaan ang komento. Subukang muli.",
+        "endpoint_missing": "Hindi naka-configure ang server ng mga komento."
     }
 }
