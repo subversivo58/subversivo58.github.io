@@ -437,6 +437,8 @@ const SetupDOMReady = async evt => {
     bindThemeControls(_.DOM);
 
     // router
+    let postRouteContext = null;
+
     switch (router) {
         case "index":
         case "dpo":
@@ -487,21 +489,7 @@ const SetupDOMReady = async evt => {
                     }
                 );
             } else if (router === "post" && postRoutePromise) {
-                const {
-                    mod,
-                    CommentsManager,
-                    codeEnhancementsPromise
-                } = await postRoutePromise;
-
-                await mod.initPostRoute({
-                    i18n,
-                    lazyLoad,
-                    language: PolicyHandler.language,
-                    codeEnhancementsPromise,
-                    database: DBMethods,
-                    settings,
-                    CommentsManager
-                });
+                postRouteContext = await postRoutePromise;
             } else if (router === "blog") {
                 const { initBlogRoute } = await import(
                     "./modules/routes/BlogRoute.mjs"
@@ -1386,6 +1374,26 @@ const SetupDOMReady = async evt => {
                         error
                     );
                 });
+        });
+    }
+
+    if (router === "post" && postRouteContext) {
+        await profileSwitchQueue;
+
+        const {
+            mod,
+            CommentsManager,
+            codeEnhancementsPromise
+        } = postRouteContext;
+
+        await mod.initPostRoute({
+            i18n,
+            lazyLoad,
+            language: PolicyHandler.language,
+            codeEnhancementsPromise,
+            database: DBMethods,
+            settings,
+            CommentsManager
         });
     }
 
