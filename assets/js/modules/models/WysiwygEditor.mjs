@@ -7,6 +7,7 @@
  */
 import _ from "../helpers/Exporter.mjs";
 import PostManager from './PostManager.mjs'
+import UnicodePicker from '../editors/UnicodePicker.mjs'
 import AdminPosts from './AdminPosts.mjs'
 import ImageProcessor from '../lib/ImageProcessor.mjs'
 import {
@@ -128,6 +129,7 @@ class WysiwygEditor {
             addImage: this.root.querySelector('#post-add-image'),
             imageInput: this.root.querySelector('#post-image-input'),
             microphone: this.root.querySelector('#post-microphone'),
+            emojiButton: this.root.querySelector('#post-emoji-button'),
             sourceToggle: this.root.querySelector('#post-source-toggle'),
 
             linkBar: this.root.querySelector('#wysiwyg-link-bar'),
@@ -173,6 +175,13 @@ class WysiwygEditor {
         this.initializeSpeechRecognition()
         this.updateMicrophoneButton()
         this.bindEvents()
+        this.emojiPicker?.destroy()
+        this.emojiPicker = this.elements.emojiButton
+            ? new UnicodePicker({
+                trigger: this.elements.emojiButton,
+                target: this.elements.content
+            })
+            : null
         this.updateDerivedMetadata()
         this.startAutoSaveTimer()
         this.bindLifecycle()
@@ -959,6 +968,8 @@ class WysiwygEditor {
             this.autoSaveTimer = null
         }
         this.unbindLifecycle()
+        this.emojiPicker?.destroy()
+        this.emojiPicker = null
         if (this.hasChanges) this.autoSave()
         this.releaseMedia()
         this.isMounted = false
