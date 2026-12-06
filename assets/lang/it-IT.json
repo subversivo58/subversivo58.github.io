@@ -891,6 +891,8 @@
         "request_failed": "Impossibile inviare il commento. Riprova.",
         "signature_declined": "Hai rifiutato di firmare il commento.",
         "signing_error": "Impossibile firmare il commento. Riprova.",
-        "endpoint_missing": "Il server dei commenti non è configurato."
+        "endpoint_missing": "Il server dei commenti non è configurato.",
+        "public_profile": "Mostra il mio profilo nei commenti",
+        "public_profile_description": "Quando è attiva, verranno mostrati l'alias del portafoglio e l'avatar personalizzato, se disponibili."
     }
 }
