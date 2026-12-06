@@ -204,12 +204,30 @@ export default class CommentsManager {
             "    object-fit: cover;",
             "    border-radius: 50%;",
             "}",
+            ".post-comments-editor-group {",
+            "    flex: 1 1 auto;",
+            "    min-width: 0;",
+            "    margin-bottom: 0 !important;",
+            "}",
+            ".post-comments-editor-wrap {",
+            "    position: relative;",
+            "    width: 100%;",
+            "}",
             ".post-comments-editor {",
+            "    box-sizing: border-box;",
+            "    width: 100%;",
             "    min-height: 112px;",
+            "    padding-bottom: 32px;",
             "    white-space: pre-wrap;",
             "    overflow-wrap: anywhere;",
             "    word-break: break-word;",
             "    cursor: text;",
+            "}",
+            ".post-comments-counter {",
+            "    position: absolute;",
+            "    right: 12px;",
+            "    bottom: 8px;",
+            "    pointer-events: none;",
             "}",
             ".post-comments-editor:empty::before {",
             "    content: attr(data-placeholder);",
@@ -232,7 +250,14 @@ export default class CommentsManager {
         this.status.setAttribute("role", "status");
         this.status.setAttribute("aria-live", "polite");
 
-        const editorGroup = createElement("div", "form-group mb-2");
+        const editorGroup = createElement(
+            "div",
+            "form-group post-comments-editor-group"
+        );
+        const editorWrap = createElement(
+            "div",
+            "post-comments-editor-wrap"
+        );
         this.editor = createElement(
             "div",
             "form-control rounded-0 post-comments-editor"
@@ -242,14 +267,22 @@ export default class CommentsManager {
         this.editor.setAttribute("aria-multiline", "true");
         this.editor.setAttribute("data-placeholder", this.translate(
             "comments.placeholder",
-            "Escreva um comentário..."
+            "Escreva seu comentário em texto simples. Formatação HTML será removida."
         ));
         this.editor.setAttribute("aria-label", this.translate(
             "comments.placeholder",
-            "Escreva um comentário..."
+            "Escreva seu comentário em texto simples. Formatação HTML será removida."
         ));
 
-        editorGroup.appendChild(this.editor);
+        this.counter = createElement(
+            "small",
+            "text-muted post-comments-counter",
+            "0/" + MAX_COMMENT_LENGTH
+        );
+        this.counter.setAttribute("data-comments-character-count", "");
+
+        editorWrap.append(this.editor, this.counter);
+        editorGroup.appendChild(editorWrap);
 
         this.avatarPreview = createElement(
             "img",
@@ -269,17 +302,12 @@ export default class CommentsManager {
 
         const toolbar = createElement(
             "div",
-            "d-flex flex-wrap justify-content-between align-items-center"
-        );
-
-        const tools = createElement(
-            "div",
-            "d-flex align-items-center"
+            "d-flex flex-wrap justify-content-end align-items-center mt-2"
         );
 
         this.emojiButton = createElement(
             "button",
-            "btn btn-outline-secondary btn-sm rounded-0 mr-2",
+            "btn btn-outline-secondary btn-sm rounded-0 mr-3",
             "☺"
         );
         this.emojiButton.type = "button";
@@ -292,15 +320,6 @@ export default class CommentsManager {
             "Inserir emoji"
         );
 
-        this.counter = createElement(
-            "small",
-            "text-muted",
-            "0/" + MAX_COMMENT_LENGTH
-        );
-        this.counter.setAttribute("data-comments-character-count", "");
-
-        tools.append(this.emojiButton, this.counter);
-
         this.sendButton = createElement(
             "button",
             "btn btn-primary btn-sm rounded-0",
@@ -308,7 +327,7 @@ export default class CommentsManager {
         );
         this.sendButton.type = "button";
 
-        toolbar.append(tools, this.sendButton);
+        toolbar.append(this.emojiButton, this.sendButton);
         wrapper.append(this.status, composerMain, toolbar);
 
         const list = this.root.querySelector("[data-comments-list]");
@@ -545,6 +564,8 @@ export default class CommentsManager {
             message.includes("operation canceled") ||
             message.includes("signature cancelled") ||
             message.includes("signature canceled") ||
+            message.includes("signing cancelled") ||
+            message.includes("signing canceled") ||
             message.includes("user rejected") ||
             message.includes("user declined")
         );
