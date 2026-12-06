@@ -385,7 +385,9 @@ const SetupDOMReady = async evt => {
     let activeProfile = {
         language: PolicyHandler.language,
         theme: getSavedTheme(),
-        preferences: {}
+        preferences: {},
+        avatar: null,
+        avatarHash: null
     };
     let profileReady = false;
     let activeProfileCleared = false;
@@ -663,6 +665,279 @@ const SetupDOMReady = async evt => {
     let preferenceSaveQueue = Promise.resolve();
     let profileSwitchQueue = Promise.resolve();
 
+    /**
+     * Identifies the generic SVG avatar supplied when an identity has no custom image.
+     * @param {*} avatar
+     * @return {boolean}
+     */
+    const isGenericIdentityAvatar = avatar => {
+        if (typeof avatar !== "string" || !avatar.trim()) return true;
+
+        const value = avatar.trim().toLowerCase();
+
+        return (
+            value.startsWith("data:image/svg+xml") ||
+            value.startsWith("<svg") ||
+            /(?:^|\\/) [^/?#]+\\.svg(?:[?#]|$)/.test(value.replace(/\\s+/g, ""))
+        );
+    };
+
+    /**
+     * Loads an avatar source into an HTMLImageElement.
+     * @param {string} source
+     * @return {Promise<HTMLImageElement>}
+     */
+    const loadIdentityAvatarImage = source =>
+        new Promise((resolve, reject) => {
+            const image = new Image();
+
+            if (/^https?:\\/\\//i.test(source)) {
+                image.crossOrigin = "anonymous";
+            }
+
+            image.onload = () => resolve(image);
+            image.onerror = () =>
+                reject(new Error("Could not load the AuthChainJS avatar."));
+
+            image.src = source;
+        });
+
+    /**
+     * Calculates a 64-bit difference hash for visual image comparison.
+     * @param {CanvasImageSource} image
+     * @return {string}
+     */
+    const calculateAvatarHash = image => {
+        const canvas = dc.createElement("canvas");
+        canvas.width = 9;
+        canvas.height = 8;
+
+        const context = canvas.getContext("2d", {
+            willReadFrequently: true
+        });
+
+        if (!context) {
+            throw new Error("Canvas 2D context is unavailable.");
+        }
+
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, 9, 8);
+        context.drawImage(image, 0, 0, 9, 8);
+
+        const pixels = context.getImageData(0, 0, 9, 8).data;
+        const bits = [];
+
+        for (let y = 0; y < 8; y++) {
+            for (let x = 0; x < 8; x++) {
+                const left = (y * 9 + x) * 4;
+                const right = left + 4;
+
+                const leftGray =
+                    pixels[left] * 0.299 +
+                    pixels[left + 1] * 0.587 +
+                    pixels[left + 2] * 0.114;
+
+                const rightGray =
+                    pixels[right] * 0.299 +
+                    pixels[right + 1] * 0.587 +
+                    pixels[right + 2] * 0.114;
+
+                bits.push(leftGray > rightGray ? 1 : 0);
+            }
+        }
+
+        let hash = "";
+
+        for (let index = 0; index < bits.length; index += 4) {
+            hash += parseInt(bits.slice(index, index + 4).join(""), 2)
+                .toString(16);
+        }
+
+        return hash;
+    };
+
+    /**
+     * Counts the differing bits between two perceptual hashes.
+     * @param {string} first
+     * @param {string} second
+     * @return {number}
+     */
+    const getAvatarHashDistance = (first, second) => {
+        if (
+            typeof first !== "string" ||
+            typeof second !== "string" ||
+            first.length !== second.length
+        ) {
+            return Infinity;
+        }
+
+        let distance = 0;
+
+        for (let index = 0; index < first.length; index++) {
+            let value = parseInt(first[index], 16) ^
+                parseInt(second[index], 16);
+
+            while (value) {
+                distance++;
+                value &= value - 1;
+            }
+        }
+
+        return distance;
+    };
+
+    /**
+     * Produces the local 96x96 WebP avatar and its perceptual hash.
+     * @param {string} source
+     * @return {Promise<{avatar: string, avatarHash: string}>}
+     */
+    const prepareIdentityAvatar = async source => {
+        const image = await loadIdentityAvatarImage(source);
+        const avatarHash = calculateAvatarHash(image);
+        const canvas = dc.createElement("canvas");
+
+        canvas.width = 96;
+        canvas.height = 96;
+
+        const context = canvas.getContext("2d");
+
+        if (!context) {
+            throw new Error("Canvas 2D context is unavailable.");
+        }
+
+        const side = Math.min(image.naturalWidth, image.naturalHeight);
+        const sourceX = (image.naturalWidth - side) / 2;
+        const sourceY = (image.naturalHeight - side) / 2;
+
+        context.drawImage(
+            image,
+            sourceX,
+            sourceY,
+            side,
+            side,
+            0,
+            0,
+            96,
+            96
+        );
+
+        const avatar = canvas.toDataURL("image/webp", 0.82);
+
+        if (!avatar.startsWith("data:image/webp")) {
+            throw new Error("The browser could not encode the avatar as WebP.");
+        }
+
+        return { avatar, avatarHash };
+    };
+
+    /**
+     * Synchronizes an avatar only inside the preference record of its own identity.
+     * @param {string} identityId
+     * @param {string|null} source
+     * @return {Promise<void>}
+     */
+    const syncIdentityAvatar = async (identityId, source) => {
+        if (!DBMethods || typeof identityId !== "string" || !identityId) {
+            return;
+        }
+
+        await preferenceSaveQueue;
+
+        const key = "preferences:authchain:" + identityId;
+        const stored = await DBMethods.read({
+            tbn: "config",
+            tbk: key
+        });
+
+        const currentRecord =
+            stored && typeof stored === "object" && !Array.isArray(stored)
+                ? stored
+                : {};
+
+        if (isGenericIdentityAvatar(source)) {
+            if (
+                Object.prototype.hasOwnProperty.call(currentRecord, "avatar") ||
+                Object.prototype.hasOwnProperty.call(currentRecord, "avatarHash")
+            ) {
+                const nextRecord = { ...currentRecord };
+                delete nextRecord.avatar;
+                delete nextRecord.avatarHash;
+
+                if (Object.keys(nextRecord).length) {
+                    await DBMethods.update([
+                        {
+                            tbn: "config",
+                            tbk: key,
+                            tbv: nextRecord
+                        }
+                    ]);
+                } else {
+                    await DBMethods.delete({
+                        tbn: "config",
+                        tbk: key
+                    });
+                }
+
+                if (activeIdentityId === identityId) {
+                    activeProfile.avatar = null;
+                    activeProfile.avatarHash = null;
+                }
+            }
+
+            return;
+        }
+
+        if (typeof source !== "string") return;
+
+        const prepared = await prepareIdentityAvatar(source);
+        const storedAvatar = currentRecord.avatar;
+
+        if (typeof storedAvatar === "string" && storedAvatar) {
+            const storedHash =
+                currentRecord.avatarHash ||
+                calculateAvatarHash(await loadIdentityAvatarImage(storedAvatar));
+
+            if (getAvatarHashDistance(storedHash, prepared.avatarHash) <= 6) {
+                if (!currentRecord.avatarHash) {
+                    await DBMethods.update([
+                        {
+                            tbn: "config",
+                            tbk: key,
+                            tbv: {
+                                ...currentRecord,
+                                avatarHash: storedHash
+                            }
+                        }
+                    ]);
+                }
+
+                if (activeIdentityId === identityId) {
+                    activeProfile.avatar = storedAvatar;
+                    activeProfile.avatarHash = storedHash;
+                }
+
+                return;
+            }
+        }
+
+        await DBMethods.update([
+            {
+                tbn: "config",
+                tbk: key,
+                tbv: {
+                    ...currentRecord,
+                    avatar: prepared.avatar,
+                    avatarHash: prepared.avatarHash
+                }
+            }
+        ]);
+
+        if (activeIdentityId === identityId) {
+            activeProfile.avatar = prepared.avatar;
+            activeProfile.avatarHash = prepared.avatarHash;
+        }
+    };
+
     const getDefaultLanguage = () => {
         for (const candidate of (navigator.languages || [])) {
             const prefix = String(candidate).split("-")[0].toLowerCase();
@@ -750,7 +1025,9 @@ const SetupDOMReady = async evt => {
         const record = {
             language: activeProfile.language,
             theme: activeProfile.theme,
-            preferences: { ...activeProfile.preferences }
+            preferences: { ...activeProfile.preferences },
+            avatar: activeProfile.avatar || null,
+            avatarHash: activeProfile.avatarHash || null
         };
 
         preferenceSaveQueue = preferenceSaveQueue
@@ -802,7 +1079,12 @@ const SetupDOMReady = async evt => {
                     : identityId
                       ? "light"
                       : getSavedTheme(),
-                preferences
+                preferences,
+                avatar: typeof stored?.avatar === "string" ? stored.avatar : null,
+                avatarHash:
+                    typeof stored?.avatarHash === "string"
+                        ? stored.avatarHash
+                        : null
             }
         };
     };
@@ -901,7 +1183,25 @@ const SetupDOMReady = async evt => {
         if (!wd.confirm(confirmation)) return;
 
         try {
-            await DBMethods.delete({ tbn: "config", tbk: key });
+            const storedProfile = await DBMethods.read({
+                tbn: "config",
+                tbk: key
+            });
+
+            if (isIdentity && storedProfile?.avatar) {
+                await DBMethods.update([
+                    {
+                        tbn: "config",
+                        tbk: key,
+                        tbv: {
+                            avatar: storedProfile.avatar,
+                            avatarHash: storedProfile.avatarHash || null
+                        }
+                    }
+                ]);
+            } else {
+                await DBMethods.delete({ tbn: "config", tbk: key });
+            }
 
             if (
                 (isIdentity && activeIdentityId === identityId) ||
@@ -922,7 +1222,15 @@ const SetupDOMReady = async evt => {
                     theme: "light",
                     preferences: Object.fromEntries(
                         profilePreferenceKeys.map(key => [key, false])
-                    )
+                    ),
+                    avatar:
+                        isIdentity && typeof storedProfile?.avatar === "string"
+                            ? storedProfile.avatar
+                            : null,
+                    avatarHash:
+                        isIdentity && typeof storedProfile?.avatarHash === "string"
+                            ? storedProfile.avatarHash
+                            : null
                 };
 
                 activeProfile = defaults;
@@ -1045,11 +1353,20 @@ const SetupDOMReady = async evt => {
 
             profileSwitchQueue = profileSwitchQueue
                 .then(() => activatePreferenceProfile(identityId))
-                .then(() => {
+                .then(async () => {
                     identityClearButton?.classList.toggle(
                         "d-none",
                         !activeIdentityId
                     );
+
+                    if (identityId) {
+                        await syncIdentityAvatar(
+                            identityId,
+                            typeof session?.profile?.avatar === "string"
+                                ? session.profile.avatar
+                                : null
+                        );
+                    }
                 })
                 .catch(error => {
                     console.error(
