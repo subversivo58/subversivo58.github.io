@@ -196,7 +196,7 @@
             "share": "แชร์",
             "theme_light": "ธีมสว่าง",
             "theme_dark": "ธีมมืด",
-            "offline": "Offline",
+            "offline": "ออฟไลน์",
             "install_app": "ติดตั้งแอป"
         },
         "version": "เวอร์ชัน",
@@ -270,11 +270,11 @@
             "ph_category": "หมวดหมู่",
             "ph_tags": "แท็ก",
             "ph_note": "บันทึกของคุณที่นี่...",
-            "tab_new": "New note",
-            "tab_saved": "Saved",
-            "empty": "No saved notes yet.",
-            "untitled": "Untitled",
-            "delete": "Delete note"
+            "tab_new": "บันทึกใหม่",
+            "tab_saved": "ที่บันทึกไว้",
+            "empty": "ยังไม่มีบันทึกที่บันทึกไว้",
+            "untitled": "ไม่มีชื่อเรื่อง",
+            "delete": "ลบบันทึก"
         },
         "offline": {
             "title": "บันทึกไว้ใช้งานออฟไลน์",
@@ -505,10 +505,10 @@
     },
     "settings_slide": {
         "title": "การตั้งค่าเว็บไซต์",
-        "media_api": "Media API",
+        "media_api": "API สื่อ",
         "auto_audio": "เรียกใช้เสียงอัตโนมัติหลังจากได้รับอนุญาตครั้งแรก",
         "auto_video": "เรียกใช้วิดีโออัตโนมัติหลังจากได้รับอนุญาตครั้งแรก",
-        "geo_api": "Geolocation API",
+        "geo_api": "API ตำแหน่งทางภูมิศาสตร์",
         "geo_share": "แชร์การวิเคราะห์การติดตามตำแหน่งทางภูมิศาสตร์",
         "audio_effects": "เอฟเฟกต์เสียง",
         "audio_effects_on": "เปิดใช้งานเอฟเฟกต์เสียง",
@@ -539,7 +539,7 @@
         },
         "close_editor": "ปิดตัวแก้ไข",
         "footoodles": {
-            "tab": "Footoodles",
+            "tab": "จัดการ Footoodles",
             "title": "จัดการ Footoodles",
             "empty": "ยังไม่มี Footoodle ที่ลงทะเบียน",
             "loading": "กำลังโหลด Footoodles...",
@@ -616,8 +616,8 @@
             "draft_open": "เปิดฉบับร่าง",
             "draft_save": "บันทึกฉบับร่าง",
             "generate": "สร้างบทความ",
-            "slug_label": "URL Slug",
-            "slug_placeholder": "my-article",
+            "slug_label": "ชื่อ URL",
+            "slug_placeholder": "บทความของฉัน",
             "slug_unlock_title": "ปลดล็อกหรือล็อกการแก้ไข Slug",
             "summary_restore_title": "คืนค่าสรุปย่ออัตโนมัติ",
             "undo_title": "เลิกทำ (Ctrl+Z)",
