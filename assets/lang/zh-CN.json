@@ -883,7 +883,7 @@
         "send": "发布评论",
         "signature_reason": "签署评论",
         "connection_error": "无法连接到服务器。",
-        "success": "评论已成功发送。",
+        "success": "评论已成功提交！正在等待审核。",
         "invalid_data": "提交的数据无效。",
         "authentication_failed": "身份验证或签名验证失败。",
         "unauthorized": "此操作未获授权。",
