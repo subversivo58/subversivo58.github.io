@@ -878,6 +878,7 @@
         "copy_code": "Copy code"
     },
     "comments": {
+        "title": "Comments",
         "placeholder": "• Write in plain text.\n• You can use emojis.\n• Formatting will be removed.",
         "insert_emoji": "Insert emoji",
         "send": "Post comment",
