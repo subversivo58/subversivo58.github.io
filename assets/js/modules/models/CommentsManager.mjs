@@ -202,6 +202,8 @@ export default class CommentsManager {
             ".post-comments-composer[hidden] { display: none !important; }"
         ].join("\n");
 
+        this.root.appendChild(style);
+
         const wrapper = createElement("div", "post-comments-composer mt-4");
         wrapper.dataset.commentsComposer = "";
 
@@ -286,6 +288,7 @@ export default class CommentsManager {
 
         this.likeButton = this.root.querySelector("[data-post-like]");
         this.likeCount = this.root.querySelector("[data-post-likes-count]");
+        this.likeButton?.setAttribute("aria-pressed", "false");
 
         this.editor.addEventListener("input", () => {
             this.updateCharacterCount();
@@ -298,7 +301,7 @@ export default class CommentsManager {
                 event.clipboardData?.getData("text/plain") || "";
 
             insertPlainText(this.editor, pastedText);
-            this.enforceCharacterLimit();
+            this.updateCharacterCount();
         });
 
         this.emojiButton.addEventListener("click", () => {
@@ -400,6 +403,21 @@ export default class CommentsManager {
             this.liked = false;
             this.likeButton?.setAttribute("aria-pressed", "false");
             this.likeButton?.classList.remove("active");
+        }
+    }
+
+    /**
+     * Enables or disables the composer controls during the signing and submission flow.
+     * @param {boolean} value
+     */
+    setSubmitting(value) {
+        this.isSubmitting = value;
+        this.sendButton.disabled = value;
+        this.editor.contentEditable = value ? "false" : "true";
+        this.emojiButton.disabled = value;
+
+        if (this.likeButton) {
+            this.likeButton.disabled = value || !this.isAuthenticated();
         }
     }
 
@@ -519,8 +537,7 @@ export default class CommentsManager {
             liked: this.liked
         };
 
-        this.isSubmitting = true;
-        this.sendButton.disabled = true;
+        this.setSubmitting(true);
         this.clearStatus();
 
         let signingPromise;
@@ -533,8 +550,7 @@ export default class CommentsManager {
                 )
             });
         } catch (error) {
-            this.isSubmitting = false;
-            this.sendButton.disabled = false;
+            this.setSubmitting(false);
             console.error("[COMMENTS]: Could not open the signing flow.", error);
             return;
         }
@@ -550,7 +566,14 @@ export default class CommentsManager {
                 throw new Error("The wallet did not return a signed payload.");
             }
 
-            const avatar = await this.readIdentityAvatar(session.id);
+            let avatar = null;
+
+            try {
+                avatar = await this.readIdentityAvatar(session.id);
+            } catch (error) {
+                console.error("[COMMENTS]: Could not read the stored identity avatar.", error);
+            }
+
             const endpoint = this.settings?.jwt?.records?.endpoint;
 
             if (typeof endpoint !== "string" || !endpoint) {
@@ -561,7 +584,7 @@ export default class CommentsManager {
                 post_id: this.postId,
                 identity_id: session.id,
                 content,
-                liked: this.liked,
+                liked: payload.liked,
                 node_url: session.serverUrl,
                 signature: signed.signature,
                 signed_payload: signed.payloadText
@@ -594,7 +617,7 @@ export default class CommentsManager {
             }
 
             if (response.status === 201) {
-                if (this.liked && this.likeCount) {
+                if (payload.liked && this.likeCount) {
                     const currentCount = Number(this.likeCount.textContent) || 0;
                     this.likeCount.textContent = String(currentCount + 1);
                 }
@@ -628,8 +651,7 @@ export default class CommentsManager {
                 console.error("[COMMENTS]: Could not sign or prepare the comment.", error);
             }
         } finally {
-            this.isSubmitting = false;
-            this.sendButton.disabled = false;
+            this.setSubmitting(false);
         }
     }
 
