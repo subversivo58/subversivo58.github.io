@@ -74,7 +74,7 @@
         "seelicenses": "查看许可证"
     },
     "navbar": {
-        "wiki": "WIKI",
+        "wiki": "维基",
         "blog": "博客",
         "dpo": "DPO",
         "colab": "协作",
@@ -196,7 +196,7 @@
             "share": "分享",
             "theme_light": "浅色主题",
             "theme_dark": "深色主题",
-            "offline": "Offline",
+            "offline": "离线",
             "install_app": "安装应用"
         },
         "version": "版本",
@@ -270,11 +270,11 @@
             "ph_category": "分类",
             "ph_tags": "标签",
             "ph_note": "在此输入您的笔记...",
-            "tab_new": "New note",
-            "tab_saved": "Saved",
-            "empty": "No saved notes yet.",
-            "untitled": "Untitled",
-            "delete": "Delete note"
+            "tab_new": "新建笔记",
+            "tab_saved": "已保存",
+            "empty": "尚无已保存的笔记。",
+            "untitled": "无标题",
+            "delete": "删除笔记"
         },
         "offline": {
             "title": "保存以供离线使用",
@@ -531,15 +531,15 @@
         "menu": "菜单",
         "new_post": "新建文章",
         "settings": {
-            "tab": "GitHub Config",
-            "title": "GitHub Config",
+            "tab": "GitHub 配置",
+            "title": "GitHub 配置",
             "save": "保存",
             "clear_credentials": "清除 GitHub 凭据",
             "clear": "清除"
         },
         "close_editor": "关闭编辑器",
         "footoodles": {
-            "tab": "Footoodles",
+            "tab": "管理 Footoodles",
             "title": "管理 Footoodles",
             "empty": "尚未注册任何 Footoodle。",
             "loading": "正在加载 Footoodles...",
@@ -617,7 +617,7 @@
             "draft_save": "保存草稿",
             "generate": "生成文章",
             "slug_label": "URL 别名 (Slug)",
-            "slug_placeholder": "my-article",
+            "slug_placeholder": "我的文章",
             "slug_unlock_title": "解锁或锁定别名编辑",
             "summary_restore_title": "恢复自动摘要",
             "undo_title": "撤销 (Ctrl+Z)",
