@@ -876,5 +876,21 @@
         "read_article": "阅读文章",
         "back_to_blog": "返回博客",
         "copy_code": "复制代码"
+    },
+    "comments": {
+        "placeholder": "• 请使用纯文本输入。\n• 可以使用表情符号。\n• 格式设置将被移除。",
+        "insert_emoji": "插入表情符号",
+        "send": "发布评论",
+        "signature_reason": "签署评论",
+        "connection_error": "无法连接到服务器。",
+        "success": "评论已成功发送。",
+        "invalid_data": "提交的数据无效。",
+        "authentication_failed": "身份验证或签名验证失败。",
+        "unauthorized": "此操作未获授权。",
+        "server_error": "服务器内部错误。",
+        "request_failed": "无法发送评论，请重试。",
+        "signature_declined": "您已拒绝为评论签名。",
+        "signing_error": "无法为评论签名，请重试。",
+        "endpoint_missing": "尚未配置评论服务器。"
     }
 }
