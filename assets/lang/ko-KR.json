@@ -74,7 +74,7 @@
         "seelicenses": "라이선스 보기"
     },
     "navbar": {
-        "wiki": "WIKI",
+        "wiki": "위키",
         "blog": "블로그",
         "dpo": "DPO",
         "colab": "협업",
@@ -196,7 +196,7 @@
             "share": "공유",
             "theme_light": "라이트 테마",
             "theme_dark": "다크 테마",
-            "offline": "Offline",
+            "offline": "오프라인",
             "install_app": "앱 설치"
         },
         "version": "버전",
@@ -270,11 +270,11 @@
             "ph_category": "카테고리",
             "ph_tags": "태그",
             "ph_note": "여기에 메모를 입력하세요...",
-            "tab_new": "New note",
-            "tab_saved": "Saved",
-            "empty": "No saved notes yet.",
-            "untitled": "Untitled",
-            "delete": "Delete note"
+            "tab_new": "새 메모",
+            "tab_saved": "저장됨",
+            "empty": "저장된 메모가 아직 없습니다.",
+            "untitled": "제목 없음",
+            "delete": "메모 삭제"
         },
         "offline": {
             "title": "오프라인 사용을 위해 저장",
@@ -539,7 +539,7 @@
         },
         "close_editor": "편집기 닫기",
         "footoodles": {
-            "tab": "Footoodles",
+            "tab": "Footoodles 관리",
             "title": "Footoodles 관리",
             "empty": "등록된 Footoodle이 없습니다.",
             "loading": "Footoodles 불러오는 중...",
@@ -617,7 +617,7 @@
             "draft_save": "임시 저장",
             "generate": "게시물 생성",
             "slug_label": "URL 슬러그",
-            "slug_placeholder": "my-article",
+            "slug_placeholder": "내 글",
             "slug_unlock_title": "슬러그 편집 잠금 해제 또는 잠금",
             "summary_restore_title": "자동 요약 복원",
             "undo_title": "실행 취소 (Ctrl+Z)",
