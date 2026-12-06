@@ -883,7 +883,7 @@
         "send": "Invia commento",
         "signature_reason": "Firma il commento",
         "connection_error": "Impossibile connettersi al server.",
-        "success": "Commento inviato correttamente.",
+        "success": "Commento inviato con successo! In attesa di moderazione.",
         "invalid_data": "I dati inviati non sono validi.",
         "authentication_failed": "Autenticazione o verifica della firma non riuscita.",
         "unauthorized": "Questa operazione non è autorizzata.",
