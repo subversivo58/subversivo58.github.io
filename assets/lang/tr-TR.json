@@ -878,7 +878,7 @@
         "copy_code": "Kodu kopyala"
     },
     "comments": {
-        "title": "Yorumlar",
+        "title": "yorumlar",
         "placeholder": "• Düz metin olarak yazın.\n• Emoji kullanabilirsiniz.\n• Biçimlendirme kaldırılacaktır.",
         "insert_emoji": "Emoji ekle",
         "send": "Yorumu gönder",
@@ -894,6 +894,7 @@
         "signing_error": "Yorum imzalanamadı. Lütfen tekrar deneyin.",
         "endpoint_missing": "Yorum sunucusu yapılandırılmamış.",
         "public_profile": "Yorumlarda profilimi göster",
-        "public_profile_description": "Etkinleştirildiğinde, varsa cüzdan takma adınız ve özel avatarınız gösterilir."
+        "public_profile_description": "Etkinleştirildiğinde, varsa cüzdan takma adınız ve özel avatarınız gösterilir.",
+        "likes": "beğeni"
     }
 }
