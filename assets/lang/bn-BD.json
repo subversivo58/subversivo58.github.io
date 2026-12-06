@@ -74,7 +74,7 @@
         "seelicenses": "লাইসেন্স দেখুন"
     },
     "navbar": {
-        "wiki": "WIKI",
+        "wiki": "উইকি",
         "blog": "ব্লগ",
         "dpo": "DPO",
         "colab": "সহযোগিতা",
@@ -196,7 +196,7 @@
             "share": "শেয়ার",
             "theme_light": "হালকা থিম",
             "theme_dark": "গাঢ় থিম",
-            "offline": "Offline",
+            "offline": "অফলাইন",
             "install_app": "অ্যাপ ইনস্টল করুন"
         },
         "version": "সংস্করণ",
@@ -270,11 +270,11 @@
             "ph_category": "বিভাগ",
             "ph_tags": "ট্যাগ",
             "ph_note": "আপনার নোট এখানে...",
-            "tab_new": "New note",
-            "tab_saved": "Saved",
-            "empty": "No saved notes yet.",
-            "untitled": "Untitled",
-            "delete": "Delete note"
+            "tab_new": "নতুন নোট",
+            "tab_saved": "সংরক্ষিত",
+            "empty": "এখনও কোনো নোট সংরক্ষিত নেই।",
+            "untitled": "শিরোনামহীন",
+            "delete": "নোট মুছুন"
         },
         "offline": {
             "title": "অফলাইন ব্যবহারের জন্য সংরক্ষণ করুন",
@@ -531,8 +531,8 @@
         "menu": "মেনু",
         "new_post": "নতুন পোস্ট",
         "settings": {
-            "tab": "GitHub Config",
-            "title": "GitHub Config",
+            "tab": "GitHub কনফিগারেশন",
+            "title": "GitHub কনফিগারেশন",
             "save": "সংরক্ষণ",
             "clear_credentials": "GitHub শংসাপত্র মুছুন",
             "clear": "পরিষ্কার"
