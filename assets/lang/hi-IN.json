@@ -74,7 +74,7 @@
         "seelicenses": "लाइसेंस देखें"
     },
     "navbar": {
-        "wiki": "WIKI",
+        "wiki": "विकी",
         "blog": "ब्लॉग",
         "dpo": "DPO",
         "colab": "सहयोग करें",
@@ -196,7 +196,7 @@
             "share": "साझा करें",
             "theme_light": "लाइट थीम",
             "theme_dark": "डार्क थीम",
-            "offline": "Offline",
+            "offline": "ऑफ़लाइन",
             "install_app": "ऐप इंस्टॉल करें"
         },
         "version": "संस्करण",
@@ -270,11 +270,11 @@
             "ph_category": "श्रेणी",
             "ph_tags": "टैग",
             "ph_note": "आपका नोट यहाँ...",
-            "tab_new": "New note",
-            "tab_saved": "Saved",
-            "empty": "No saved notes yet.",
-            "untitled": "Untitled",
-            "delete": "Delete note"
+            "tab_new": "नया नोट",
+            "tab_saved": "सहेजे गए",
+            "empty": "अभी तक कोई नोट सहेजा नहीं गया है।",
+            "untitled": "शीर्षकहीन",
+            "delete": "नोट हटाएं"
         },
         "offline": {
             "title": "ऑफ़लाइन उपयोग के लिए सहेजें",
@@ -531,8 +531,8 @@
         "menu": "मेनू",
         "new_post": "नई पोस्ट",
         "settings": {
-            "tab": "GitHub Config",
-            "title": "GitHub Config",
+            "tab": "GitHub कॉन्फ़िगरेशन",
+            "title": "GitHub कॉन्फ़िगरेशन",
             "save": "सहेजें",
             "clear_credentials": "GitHub क्रेडेंशियल साफ़ करें",
             "clear": "साफ़ करें"
