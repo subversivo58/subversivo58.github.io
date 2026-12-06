@@ -516,7 +516,12 @@
         "connection": "కనెక్షన్ (స్థితి)",
         "notify_off": "నోటిఫికేషన్‌ను నిలిపివేయి",
         "analytics": "విశ్లేషణలు",
-        "analytics_toggle": "ప్రారంభించు లేదా నిలిపివేయి"
+        "analytics_toggle": "ప్రారంభించు లేదా నిలిపివేయి",
+        "preference_management": "ప్రాధాన్యతల నిర్వహణ",
+        "clear_identity_preferences": "ప్రస్తుత గుర్తింపు ప్రాధాన్యతలను తొలగించు",
+        "clear_anonymous_preferences": "అజ్ఞాత ప్రాధాన్యతలను తొలగించు",
+        "confirm_clear_identity_preferences": "ప్రస్తుతం కనెక్ట్ అయిన గుర్తింపుకు చెందిన స్థానిక ప్రాధాన్యతలను తొలగించాలా? దీనివల్ల మీరు సైన్ అవుట్ కారు.",
+        "confirm_clear_anonymous_preferences": "అజ్ఞాత స్థానిక ప్రాధాన్యతలను తొలగించాలా? AuthChainJS గుర్తింపులకు సంబంధించిన ప్రాధాన్యతలు ప్రభావితం కావు."
     },
     "palette": {
         "title": "రంగుల పాలెట్",

@@ -516,7 +516,12 @@
         "connection": "连接（状态）",
         "notify_off": "禁用通知",
         "analytics": "统计分析",
-        "analytics_toggle": "启用或禁用"
+        "analytics_toggle": "启用或禁用",
+        "preference_management": "偏好设置管理",
+        "clear_identity_preferences": "清除当前身份的偏好设置",
+        "clear_anonymous_preferences": "清除匿名偏好设置",
+        "confirm_clear_identity_preferences": "要清除当前已连接身份的本地偏好设置吗？此操作不会让你退出登录。",
+        "confirm_clear_anonymous_preferences": "要清除匿名本地偏好设置吗？与 AuthChainJS 身份关联的偏好设置不会受到影响。"
     },
     "palette": {
         "title": "调色板",

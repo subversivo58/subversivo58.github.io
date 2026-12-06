@@ -516,7 +516,12 @@
         "connection": "การเชื่อมต่อ (สถานะ)",
         "notify_off": "ปิดการแจ้งเตือน",
         "analytics": "การวิเคราะห์",
-        "analytics_toggle": "เปิดหรือปิดใช้งาน"
+        "analytics_toggle": "เปิดหรือปิดใช้งาน",
+        "preference_management": "การจัดการการตั้งค่า",
+        "clear_identity_preferences": "ล้างการตั้งค่าของตัวตนปัจจุบัน",
+        "clear_anonymous_preferences": "ล้างการตั้งค่าแบบไม่ระบุตัวตน",
+        "confirm_clear_identity_preferences": "ล้างการตั้งค่าในเครื่องของตัวตนที่เชื่อมต่ออยู่หรือไม่? การดำเนินการนี้จะไม่ทำให้คุณออกจากระบบ",
+        "confirm_clear_anonymous_preferences": "ล้างการตั้งค่าในเครื่องแบบไม่ระบุตัวตนหรือไม่? การตั้งค่าที่เชื่อมโยงกับตัวตน AuthChainJS จะไม่ได้รับผลกระทบ"
     },
     "palette": {
         "title": "จานสี",

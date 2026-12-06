@@ -516,7 +516,12 @@
         "connection": "Bağlantı (durum)",
         "notify_off": "bildirimi devre dışı bırak",
         "analytics": "Analitik",
-        "analytics_toggle": "etkinleştir veya devre dışı bırak"
+        "analytics_toggle": "etkinleştir veya devre dışı bırak",
+        "preference_management": "Tercih yönetimi",
+        "clear_identity_preferences": "Geçerli kimliğin tercihlerini temizle",
+        "clear_anonymous_preferences": "Anonim tercihleri temizle",
+        "confirm_clear_identity_preferences": "Şu anda bağlı olan kimliğin yerel tercihleri temizlensin mi? Oturumunuz kapatılmaz.",
+        "confirm_clear_anonymous_preferences": "Anonim yerel tercihler temizlensin mi? AuthChainJS kimlikleriyle ilişkili tercihler etkilenmez."
     },
     "palette": {
         "title": "Renk paleti",
