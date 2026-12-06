@@ -878,7 +878,7 @@
         "copy_code": "Copia codice"
     },
     "comments": {
-        "title": "Commenti",
+        "title": "commenti",
         "placeholder": "• Scrivi in testo semplice.\n• Puoi usare le emoji.\n• La formattazione verrà rimossa.",
         "insert_emoji": "Inserisci emoji",
         "send": "Invia commento",
@@ -894,6 +894,7 @@
         "signing_error": "Impossibile firmare il commento. Riprova.",
         "endpoint_missing": "Il server dei commenti non è configurato.",
         "public_profile": "Mostra il mio profilo nei commenti",
-        "public_profile_description": "Quando è attiva, verranno mostrati l'alias del portafoglio e l'avatar personalizzato, se disponibili."
+        "public_profile_description": "Quando è attiva, verranno mostrati l'alias del portafoglio e l'avatar personalizzato, se disponibili.",
+        "likes": "mi piace"
     }
 }
