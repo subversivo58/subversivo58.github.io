@@ -878,7 +878,7 @@
         "copy_code": "Copiar código"
     },
     "comments": {
-        "title": "Comentarios",
+        "title": "comentarios",
         "placeholder": "• Escribe en texto sin formato.\n• Puedes usar emojis.\n• Se eliminará el formato.",
         "insert_emoji": "Insertar emoji",
         "send": "Publicar comentario",
@@ -894,6 +894,7 @@
         "signing_error": "No se pudo firmar el comentario. Inténtalo de nuevo.",
         "endpoint_missing": "El servidor de comentarios no está configurado.",
         "public_profile": "Mostrar mi perfil en los comentarios",
-        "public_profile_description": "Si está activado, se mostrarán tu alias de la cartera y tu avatar personalizado, si están disponibles."
+        "public_profile_description": "Si está activado, se mostrarán tu alias de la cartera y tu avatar personalizado, si están disponibles.",
+        "likes": "me gusta"
     }
 }
