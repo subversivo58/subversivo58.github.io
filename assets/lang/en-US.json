@@ -878,7 +878,7 @@
         "copy_code": "Copy code"
     },
     "comments": {
-        "title": "Comments",
+        "title": "comments",
         "placeholder": "• Write in plain text.\n• You can use emojis.\n• Formatting will be removed.",
         "insert_emoji": "Insert emoji",
         "send": "Post comment",
@@ -894,6 +894,7 @@
         "signing_error": "The comment could not be signed. Please try again.",
         "endpoint_missing": "The comments server is not configured.",
         "public_profile": "Show my profile in comments",
-        "public_profile_description": "When enabled, your wallet alias and custom avatar will be shown when available."
+        "public_profile_description": "When enabled, your wallet alias and custom avatar will be shown when available.",
+        "likes": "likes"
     }
 }
