@@ -1,0 +1,653 @@
+/**
+ * @file CommentsManager.mjs
+ * @description Builds the post comment composer and submits signed comments to Blog Records.
+ * @license The MIT License (MIT) - [https://github.com/subversivo58/subversivo58.github.io/blob/master/LICENSE]
+ * @copyright Copyright (c) 2010-2026 Lauro Moraes - [https://github.com/subversivo58]
+ * @version 0.1.0 [development stage]
+ */
+"use strict";
+
+import UnicodePicker from "../editors/UnicodePicker.mjs";
+
+const MAX_COMMENT_LENGTH = 2000;
+const COMMENTS_ENDPOINT = "/v1/comments";
+
+/**
+ * Creates a DOM element with optional classes and text.
+ * @param {string} tag
+ * @param {string} className
+ * @param {string} [text]
+ * @return {HTMLElement}
+ */
+const createElement = (tag, className = "", text = "") => {
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text) {
+        element.textContent = text;
+    }
+
+    return element;
+};
+
+/**
+ * Counts Unicode code points, including the individual code points that compose emoji sequences.
+ * @param {string} value
+ * @return {number}
+ */
+const countCharacters = value => Array.from(value).length;
+
+/**
+ * Returns the normalized plain text currently displayed by the editor.
+ * @param {HTMLElement} editor
+ * @return {string}
+ */
+const readEditorText = editor =>
+    String(editor.innerText || "")
+        .replace(/\r\n?/g, "\n")
+        .replace(/\n+$/, "");
+
+/**
+ * Inserts plain text at the current selection inside a contenteditable element.
+ * @param {HTMLElement} editor
+ * @param {string} value
+ */
+const insertPlainText = (editor, value) => {
+    const selection = window.getSelection();
+    let range = null;
+
+    if (
+        selection &&
+        selection.rangeCount &&
+        editor.contains(selection.getRangeAt(0).commonAncestorContainer)
+    ) {
+        range = selection.getRangeAt(0);
+    } else {
+        range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false);
+    }
+
+    range.deleteContents();
+
+    const textNode = document.createTextNode(value);
+    range.insertNode(textNode);
+    range.setStartAfter(textNode);
+    range.collapse(true);
+
+    if (selection) {
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+};
+
+/**
+ * Manages the comment composer of an individual post.
+ *
+ * The database connection, settings and translator are injected by setup.mjs
+ * through PostRoute.mjs. This class does not open another IndexedDB connection.
+ *
+ * @example
+ * const comments = new CommentsManager({
+ *     database: DBMethods,
+ *     settings,
+ *     i18n
+ * });
+ * await comments.init();
+ *
+ * @param {Object} options
+ * @param {Object} options.database - Existing shared IndexedDB connection.
+ * @param {Object} options.settings - Application settings loaded by setup.mjs.
+ * @param {Object} options.i18n - Application translation instance.
+ * @param {HTMLElement} [options.root] - Post comments section.
+ * @param {Object} [options.authChain] - AuthChainJS public SDK.
+ */
+export default class CommentsManager {
+    constructor({
+        database = null,
+        settings = {},
+        i18n = null,
+        root = document.getElementById("post-comments"),
+        authChain = globalThis.AuthChain
+    } = {}) {
+        this.database = database;
+        this.settings = settings;
+        this.i18n = i18n;
+        this.root = root;
+        this.authChain = authChain;
+
+        this.postId =
+            document.querySelector('meta[name="post-slug"]')?.content || "";
+
+        this.session = null;
+        this.liked = false;
+        this.isSubmitting = false;
+        this.unsubscribeAuth = null;
+
+        this.form = null;
+        this.editor = null;
+        this.counter = null;
+        this.sendButton = null;
+        this.emojiButton = null;
+        this.status = null;
+        this.likeButton = null;
+        this.likeCount = null;
+        this.picker = null;
+    }
+
+    /**
+     * Initializes the composer and subscribes to AuthChain session changes.
+     * @return {Promise<CommentsManager>}
+     */
+    async init() {
+        if (!this.root || !this.postId) {
+            return this;
+        }
+
+        this.mountComposer();
+
+        if (
+            this.authChain &&
+            typeof this.authChain.onAuthChange === "function"
+        ) {
+            this.unsubscribeAuth = this.authChain.onAuthChange(session => {
+                this.handleAuthChange(session);
+            });
+        } else {
+            this.handleAuthChange(
+                this.authChain?.getSession?.() || null
+            );
+        }
+
+        return this;
+    }
+
+    /**
+     * Returns a translated message, using the supplied fallback when the key is unavailable.
+     * @param {string} key
+     * @param {string} fallback
+     * @return {string}
+     */
+    translate(key, fallback) {
+        const value = this.i18n?.getWord?.(key);
+        return typeof value === "string" && value ? value : fallback;
+    }
+
+    /**
+     * Adds the composer controls below the comments list.
+     */
+    mountComposer() {
+        if (this.root.querySelector("[data-comments-composer]")) {
+            return;
+        }
+
+        const style = createElement("style");
+        style.textContent = [
+            ".post-comments-editor {",
+            "    min-height: 112px;",
+            "    white-space: pre-wrap;",
+            "    overflow-wrap: anywhere;",
+            "    word-break: break-word;",
+            "    cursor: text;",
+            "}",
+            ".post-comments-editor:empty::before {",
+            "    content: attr(data-placeholder);",
+            "    color: #6c757d;",
+            "    pointer-events: none;",
+            "}",
+            ".post-comments-status:empty { display: none; }",
+            ".post-comments-composer[hidden] { display: none !important; }"
+        ].join("\n");
+
+        const wrapper = createElement("div", "post-comments-composer mt-4");
+        wrapper.dataset.commentsComposer = "";
+
+        this.status = createElement(
+            "div",
+            "post-comments-status alert small d-none mb-3"
+        );
+        this.status.setAttribute("role", "status");
+        this.status.setAttribute("aria-live", "polite");
+
+        const editorGroup = createElement("div", "form-group mb-2");
+        this.editor = createElement(
+            "div",
+            "form-control rounded-0 post-comments-editor"
+        );
+        this.editor.contentEditable = "true";
+        this.editor.setAttribute("role", "textbox");
+        this.editor.setAttribute("aria-multiline", "true");
+        this.editor.setAttribute("data-placeholder", this.translate(
+            "comments.placeholder",
+            "Escreva um comentário..."
+        ));
+        this.editor.setAttribute("aria-label", this.translate(
+            "comments.placeholder",
+            "Escreva um comentário..."
+        ));
+
+        editorGroup.appendChild(this.editor);
+
+        const toolbar = createElement(
+            "div",
+            "d-flex flex-wrap justify-content-between align-items-center"
+        );
+
+        const tools = createElement(
+            "div",
+            "d-flex align-items-center"
+        );
+
+        this.emojiButton = createElement(
+            "button",
+            "btn btn-outline-secondary btn-sm rounded-0 mr-2",
+            "☺"
+        );
+        this.emojiButton.type = "button";
+        this.emojiButton.setAttribute(
+            "aria-label",
+            this.translate("comments.insert_emoji", "Inserir emoji")
+        );
+        this.emojiButton.title = this.translate(
+            "comments.insert_emoji",
+            "Inserir emoji"
+        );
+
+        this.counter = createElement(
+            "small",
+            "text-muted",
+            "0/" + MAX_COMMENT_LENGTH
+        );
+        this.counter.setAttribute("data-comments-character-count", "");
+
+        tools.append(this.emojiButton, this.counter);
+
+        this.sendButton = createElement(
+            "button",
+            "btn btn-primary btn-sm rounded-0",
+            this.translate("comments.send", "Enviar comentário")
+        );
+        this.sendButton.type = "button";
+
+        toolbar.append(tools, this.sendButton);
+        wrapper.append(this.status, editorGroup, toolbar);
+
+        const list = this.root.querySelector("[data-comments-list]");
+        if (list) {
+            list.insertAdjacentElement("afterend", wrapper);
+        } else {
+            this.root.appendChild(wrapper);
+        }
+
+        this.form = wrapper;
+
+        this.likeButton = this.root.querySelector("[data-post-like]");
+        this.likeCount = this.root.querySelector("[data-post-likes-count]");
+
+        this.editor.addEventListener("input", () => {
+            this.updateCharacterCount();
+        });
+
+        this.editor.addEventListener("paste", event => {
+            event.preventDefault();
+
+            const pastedText =
+                event.clipboardData?.getData("text/plain") || "";
+
+            insertPlainText(this.editor, pastedText);
+            this.enforceCharacterLimit();
+        });
+
+        this.emojiButton.addEventListener("click", () => {
+            this.editor.focus();
+        });
+
+        this.sendButton.addEventListener("click", () => {
+            this.submitComment();
+        });
+
+        this.likeButton?.addEventListener("click", event => {
+            event.preventDefault();
+
+            if (!this.isAuthenticated()) {
+                return;
+            }
+
+            this.liked = true;
+            this.likeButton.setAttribute("aria-pressed", "true");
+            this.likeButton.classList.add("active");
+        });
+
+        this.picker = new UnicodePicker({
+            trigger: this.emojiButton,
+            target: this.editor
+        });
+
+        this.updateCharacterCount();
+    }
+
+    /**
+     * Updates the visible character count and enforces the 2,000-code-point limit.
+     */
+    updateCharacterCount() {
+        this.enforceCharacterLimit();
+
+        const length = countCharacters(readEditorText(this.editor));
+        this.counter.textContent = length + "/" + MAX_COMMENT_LENGTH;
+    }
+
+    /**
+     * Truncates editor content when it exceeds the character limit.
+     */
+    enforceCharacterLimit() {
+        const text = readEditorText(this.editor);
+        const characters = Array.from(text);
+
+        if (characters.length <= MAX_COMMENT_LENGTH) {
+            return;
+        }
+
+        this.editor.textContent = characters
+            .slice(0, MAX_COMMENT_LENGTH)
+            .join("");
+
+        const range = document.createRange();
+        range.selectNodeContents(this.editor);
+        range.collapse(false);
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+    }
+
+    /**
+     * Returns whether the current AuthChain session has the required identity and node URL.
+     * @return {boolean}
+     */
+    isAuthenticated() {
+        return Boolean(
+            this.session &&
+            typeof this.session.id === "string" &&
+            this.session.id &&
+            typeof this.session.serverUrl === "string" &&
+            this.session.serverUrl
+        );
+    }
+
+    /**
+     * Updates the composer visibility when the AuthChain session changes.
+     * @param {Object|null} session
+     */
+    handleAuthChange(session) {
+        this.session = session || null;
+
+        if (this.form) {
+            this.form.hidden = !this.isAuthenticated();
+        }
+
+        if (this.likeButton) {
+            this.likeButton.disabled = !this.isAuthenticated();
+            this.likeButton.setAttribute(
+                "aria-disabled",
+                String(!this.isAuthenticated())
+            );
+        }
+
+        if (!this.isAuthenticated()) {
+            this.liked = false;
+            this.likeButton?.setAttribute("aria-pressed", "false");
+            this.likeButton?.classList.remove("active");
+        }
+    }
+
+    /**
+     * Shows a status message above the composer.
+     * @param {string} message
+     * @param {"success"|"error"} type
+     */
+    showStatus(message, type = "error") {
+        this.status.textContent = message;
+        this.status.classList.remove(
+            "d-none",
+            "alert-success",
+            "alert-danger"
+        );
+        this.status.classList.add(
+            type === "success" ? "alert-success" : "alert-danger"
+        );
+    }
+
+    /**
+     * Clears the status message.
+     */
+    clearStatus() {
+        this.status.textContent = "";
+        this.status.classList.add("d-none");
+        this.status.classList.remove("alert-success", "alert-danger");
+    }
+
+    /**
+     * Resets the editor and the post-like selection.
+     */
+    resetComposer() {
+        this.editor.textContent = "";
+        this.liked = false;
+
+        this.likeButton?.setAttribute("aria-pressed", "false");
+        this.likeButton?.classList.remove("active");
+
+        this.updateCharacterCount();
+    }
+
+    /**
+     * Determines whether an AuthChain signing rejection represents an explicit cancellation.
+     * @param {Error} error
+     * @return {boolean}
+     */
+    isSignatureCancellation(error) {
+        const message = String(error?.message || "").toLowerCase();
+
+        return (
+            message.includes("authentication cancelled") ||
+            message.includes("operation cancelled") ||
+            message.includes("operation canceled") ||
+            message.includes("signature cancelled") ||
+            message.includes("signature canceled") ||
+            message.includes("user rejected") ||
+            message.includes("user declined")
+        );
+    }
+
+    /**
+     * Reads the custom WebP avatar stored for the current AuthChain identity.
+     * @param {string} identityId
+     * @return {Promise<string|null>}
+     */
+    async readIdentityAvatar(identityId) {
+        if (!this.database || typeof this.database.read !== "function") {
+            return null;
+        }
+
+        const profile = await this.database.read({
+            tbn: "config",
+            tbk: "preferences:authchain:" + identityId
+        });
+
+        const avatar = profile?.avatar;
+
+        return (
+            typeof avatar === "string" &&
+            avatar.startsWith("data:image/webp;base64,")
+        )
+            ? avatar
+            : null;
+    }
+
+    /**
+     * Submits a signed comment and its optional post like in one request.
+     * The signing call is made before the first await so the wallet popup is
+     * opened directly from the user's click action.
+     * @return {Promise<void>}
+     */
+    async submitComment() {
+        if (this.isSubmitting || !this.isAuthenticated()) {
+            return;
+        }
+
+        const content = readEditorText(this.editor);
+        if (!content.trim()) {
+            return;
+        }
+
+        const session = this.authChain.getSession();
+        if (
+            !session ||
+            session.id !== this.session.id ||
+            !session.serverUrl
+        ) {
+            this.handleAuthChange(session);
+            return;
+        }
+
+        const payload = {
+            post_id: this.postId,
+            identity_id: session.id,
+            content,
+            liked: this.liked
+        };
+
+        this.isSubmitting = true;
+        this.sendButton.disabled = true;
+        this.clearStatus();
+
+        let signingPromise;
+
+        try {
+            signingPromise = this.authChain.signAction(payload, {
+                reason: this.translate(
+                    "comments.signature_reason",
+                    "Assinar comentário"
+                )
+            });
+        } catch (error) {
+            this.isSubmitting = false;
+            this.sendButton.disabled = false;
+            console.error("[COMMENTS]: Could not open the signing flow.", error);
+            return;
+        }
+
+        try {
+            const signed = await signingPromise;
+
+            if (
+                !signed ||
+                typeof signed.signature !== "string" ||
+                typeof signed.payloadText !== "string"
+            ) {
+                throw new Error("The wallet did not return a signed payload.");
+            }
+
+            const avatar = await this.readIdentityAvatar(session.id);
+            const endpoint = this.settings?.jwt?.records?.endpoint;
+
+            if (typeof endpoint !== "string" || !endpoint) {
+                throw new Error("The Blog Records endpoint is not configured.");
+            }
+
+            const requestBody = {
+                post_id: this.postId,
+                identity_id: session.id,
+                content,
+                liked: this.liked,
+                node_url: session.serverUrl,
+                signature: signed.signature,
+                signed_payload: signed.payloadText
+            };
+
+            if (avatar) {
+                requestBody.avatar = avatar;
+            }
+
+            let response;
+
+            try {
+                response = await fetch(
+                    endpoint.replace(/\/+$/, "") + COMMENTS_ENDPOINT,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(requestBody)
+                    }
+                );
+            } catch (error) {
+                this.showStatus(this.translate(
+                    "comments.connection_error",
+                    "Erro de comunicação com o servidor."
+                ));
+                console.error("[COMMENTS]: Request failed.", error);
+                return;
+            }
+
+            if (response.status === 201) {
+                if (this.liked && this.likeCount) {
+                    const currentCount = Number(this.likeCount.textContent) || 0;
+                    this.likeCount.textContent = String(currentCount + 1);
+                }
+
+                this.resetComposer();
+                this.showStatus(this.translate(
+                    "comments.success",
+                    "Enviado com sucesso!"
+                ), "success");
+                return;
+            }
+
+            const messages = {
+                400: ["comments.invalid_data", "Os dados enviados são inválidos."],
+                401: ["comments.authentication_failed", "Falha na autenticação ou verificação da assinatura."],
+                403: ["comments.unauthorized", "Operação não autorizada."],
+                500: ["comments.server_error", "Erro interno do servidor."]
+            };
+
+            const message = messages[response.status] || messages[500];
+
+            this.showStatus(this.translate(message[0], message[1]));
+        } catch (error) {
+            if (this.isSignatureCancellation(error)) {
+                this.resetComposer();
+                this.showStatus(this.translate(
+                    "comments.signature_declined",
+                    "Você recusou assinar o comentário."
+                ));
+            } else {
+                console.error("[COMMENTS]: Could not sign or prepare the comment.", error);
+            }
+        } finally {
+            this.isSubmitting = false;
+            this.sendButton.disabled = false;
+        }
+    }
+
+    /**
+     * Removes the AuthChain subscription, emoji picker and composer elements.
+     */
+    destroy() {
+        if (typeof this.unsubscribeAuth === "function") {
+            this.unsubscribeAuth();
+            this.unsubscribeAuth = null;
+        }
+
+        this.picker?.destroy();
+        this.picker = null;
+
+        this.form?.remove();
+        this.form = null;
+    }
+}
+
+export { CommentsManager };
