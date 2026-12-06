@@ -891,6 +891,8 @@
         "request_failed": "Yorum gönderilemedi. Lütfen tekrar deneyin.",
         "signature_declined": "Yorum imzalamayı reddettiniz.",
         "signing_error": "Yorum imzalanamadı. Lütfen tekrar deneyin.",
-        "endpoint_missing": "Yorum sunucusu yapılandırılmamış."
+        "endpoint_missing": "Yorum sunucusu yapılandırılmamış.",
+        "public_profile": "Yorumlarda profilimi göster",
+        "public_profile_description": "Etkinleştirildiğinde, varsa cüzdan takma adınız ve özel avatarınız gösterilir."
     }
 }
