@@ -452,9 +452,6 @@ const SetupDOMReady = async evt => {
                 nodes: [authChainNode],
                 target: "#authchain-login"
             });
-console.log("[AUTHCHAIN] SDK:", globalThis.AuthChain);
-console.log("[AUTHCHAIN] Botão:", document.querySelector("#auth-sign-login"));
-console.log("[AUTHCHAIN] Inicialização concluída.");
           
         } catch (error) {
             console.error(
