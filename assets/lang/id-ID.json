@@ -878,7 +878,7 @@
         "copy_code": "Salin kode"
     },
     "comments": {
-        "title": "Komentar",
+        "title": "komentar",
         "placeholder": "• Tulis dalam teks biasa.\n• Anda dapat menggunakan emoji.\n• Pemformatan akan dihapus.",
         "insert_emoji": "Sisipkan emoji",
         "send": "Kirim komentar",
@@ -894,6 +894,7 @@
         "signing_error": "Komentar tidak dapat ditandatangani. Silakan coba lagi.",
         "endpoint_missing": "Server komentar belum dikonfigurasi.",
         "public_profile": "Tampilkan profil saya di komentar",
-        "public_profile_description": "Jika diaktifkan, alias dompet dan avatar khusus Anda akan ditampilkan jika tersedia."
+        "public_profile_description": "Jika diaktifkan, alias dompet dan avatar khusus Anda akan ditampilkan jika tersedia.",
+        "likes": "suka"
     }
 }
