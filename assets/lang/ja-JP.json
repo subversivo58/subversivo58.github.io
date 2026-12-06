@@ -876,5 +876,21 @@
         "read_article": "記事を読む",
         "back_to_blog": "ブログに戻る",
         "copy_code": "コードをコピー"
+    },
+    "comments": {
+        "placeholder": "• プレーンテキストで入力してください。\n• 絵文字を使用できます。\n• 書式設定は削除されます。",
+        "insert_emoji": "絵文字を挿入",
+        "send": "コメントを投稿",
+        "signature_reason": "コメントに署名",
+        "connection_error": "サーバーに接続できませんでした。",
+        "success": "コメントを送信しました。",
+        "invalid_data": "送信されたデータが無効です。",
+        "authentication_failed": "認証または署名の検証に失敗しました。",
+        "unauthorized": "この操作は許可されていません。",
+        "server_error": "サーバー内部エラーが発生しました。",
+        "request_failed": "コメントを送信できませんでした。もう一度お試しください。",
+        "signature_declined": "コメントへの署名を拒否しました。",
+        "signing_error": "コメントに署名できませんでした。もう一度お試しください。",
+        "endpoint_missing": "コメントサーバーが設定されていません。"
     }
 }
