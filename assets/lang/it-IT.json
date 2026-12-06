@@ -59,7 +59,7 @@
         "media": "media",
         "settings": "impostazioni",
         "version": "versione",
-        "ooops": "oops...",
+        "ooops": "ops...",
         "copy": "Copia"
     },
     "combo": {
@@ -103,7 +103,7 @@
             "desc2": "Questo sito è in costante sviluppo, sentiti libero di segnalare errori o suggerire miglioramenti.",
             "start": "Inizia ora",
             "source": "Codice Sorgente",
-            "feedback": "Feedback",
+            "feedback": "Commenti",
             "dpo": "Responsabile (DPO)"
         },
         "author": "autore",
@@ -181,7 +181,7 @@
         },
         "words": {
             "clear": "Pulizia",
-            "geo": "Geo",
+            "geo": "Posizione",
             "cam": "Video",
             "mic": "Audio",
             "color": "Colore",
@@ -189,7 +189,7 @@
             "bug": "Bug",
             "lab": "Laboratorio",
             "not": "Avvisi",
-            "feedback": "Feedback",
+            "feedback": "Commenti",
             "lang": "Lingue",
             "marks": "Segnalibro",
             "admin": "Amministrazione",
@@ -272,7 +272,7 @@
             "ph_note": "La tua nota qui...",
             "tab_new": "Nuova nota",
             "tab_saved": "Salvate",
-            "empty": "Nessuna nota salvata.",
+            "empty": "Non ci sono ancora note salvate.",
             "untitled": "Senza titolo",
             "delete": "Elimina nota"
         },
@@ -539,7 +539,7 @@
         },
         "close_editor": "Chiudi editor",
         "footoodles": {
-            "tab": "Footoodles",
+            "tab": "Gestione Footoodles",
             "title": "Gestisci Footoodles",
             "empty": "Nessun Footoodle registrato.",
             "loading": "Caricamento Footoodles...",
@@ -598,7 +598,7 @@
             "ordered_list_label": "1. Elenco",
             "quote": "Citazione",
             "link": "Inserisci link",
-            "link_label": "Link",
+            "link_label": "Collegamento",
             "code": "Inserisci codice",
             "font_size": "Carattere",
             "font_size_title": "Dimensione del carattere",
