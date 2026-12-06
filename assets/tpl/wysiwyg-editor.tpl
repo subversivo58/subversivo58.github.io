@@ -262,6 +262,14 @@
                 class="i18n btn btn-outline-secondary rounded-0 cp"
                 data-i18n-title="admin_dashboard.editor.microphone_title"
                 disabled>🎤</button>
+            <button
+                type="button"
+                id="post-emoji-button"
+                class="btn btn-outline-secondary rounded-0 cp"
+                title="Inserir emoji"
+                aria-label="Inserir emoji"
+                aria-haspopup="dialog"
+                aria-expanded="false">😊</button>
         </div>
 
         <div class="btn-group btn-group-sm ml-auto mb-1">
