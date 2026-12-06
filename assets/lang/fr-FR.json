@@ -891,6 +891,8 @@
         "request_failed": "Le commentaire n’a pas pu être envoyé. Veuillez réessayer.",
         "signature_declined": "Vous avez refusé de signer le commentaire.",
         "signing_error": "Le commentaire n’a pas pu être signé. Veuillez réessayer.",
-        "endpoint_missing": "Le serveur de commentaires n’est pas configuré."
+        "endpoint_missing": "Le serveur de commentaires n’est pas configuré.",
+        "public_profile": "Afficher mon profil dans les commentaires",
+        "public_profile_description": "Lorsque cette option est activée, votre alias de portefeuille et votre avatar personnalisé seront affichés s’ils sont disponibles."
     }
 }
