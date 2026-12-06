@@ -196,7 +196,7 @@
             "share": "Shiriki",
             "theme_light": "Mandhari angavu",
             "theme_dark": "Mandhari meusi",
-            "offline": "Offline",
+            "offline": "Nje ya mtandao",
             "install_app": "Sakinisha programu"
         },
         "version": "Toleo",
@@ -270,11 +270,11 @@
             "ph_category": "Kategoria",
             "ph_tags": "Lebo",
             "ph_note": "Dokezo lako hapa...",
-            "tab_new": "New note",
-            "tab_saved": "Saved",
-            "empty": "No saved notes yet.",
-            "untitled": "Untitled",
-            "delete": "Delete note"
+            "tab_new": "Dokezo jipya",
+            "tab_saved": "Yaliyohifadhiwa",
+            "empty": "Bado hakuna dokezo lililohifadhiwa.",
+            "untitled": "Bila kichwa",
+            "delete": "Futa dokezo"
         },
         "offline": {
             "title": "Hifadhi kwa matumizi ya nje ya mtandao",
@@ -531,8 +531,8 @@
         "menu": "Menyu",
         "new_post": "Chapisho Jipya",
         "settings": {
-            "tab": "GitHub Config",
-            "title": "GitHub Config",
+            "tab": "Mipangilio ya GitHub",
+            "title": "Mipangilio ya GitHub",
             "save": "Hifadhi",
             "clear_credentials": "Futa vitambulisho vya GitHub",
             "clear": "Futa"
