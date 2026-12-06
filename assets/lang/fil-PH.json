@@ -181,7 +181,7 @@
         },
         "words": {
             "clear": "Paglilinis",
-            "geo": "Geo",
+            "geo": "Lokasyon",
             "cam": "Video",
             "mic": "Audio",
             "color": "Kulay",
@@ -270,11 +270,11 @@
             "ph_category": "Kategorya",
             "ph_tags": "Mga Tag",
             "ph_note": "Ang iyong tala rito...",
-            "tab_new": "New note",
-            "tab_saved": "Saved",
-            "empty": "No saved notes yet.",
-            "untitled": "Untitled",
-            "delete": "Delete note"
+            "tab_new": "Bagong tala",
+            "tab_saved": "Naka-save",
+            "empty": "Wala pang naka-save na tala.",
+            "untitled": "Walang pamagat",
+            "delete": "Burahin ang tala"
         },
         "offline": {
             "title": "I-save para sa offline na paggamit",
@@ -531,15 +531,15 @@
         "menu": "Menu",
         "new_post": "Bagong Post",
         "settings": {
-            "tab": "GitHub Config",
-            "title": "GitHub Config",
+            "tab": "Configuration ng GitHub",
+            "title": "Configuration ng GitHub",
             "save": "I-save",
             "clear_credentials": "Linisin ang mga kredensyal ng GitHub",
             "clear": "Linisin"
         },
         "close_editor": "Isara ang editor",
         "footoodles": {
-            "tab": "Footoodles",
+            "tab": "Pamahalaan ang Footoodles",
             "title": "Pamahalaan ang Footoodles",
             "empty": "Walang nakarehistrong Footoodle.",
             "loading": "Nilo-load ang Footoodles...",
