@@ -678,7 +678,7 @@ const SetupDOMReady = async evt => {
         return (
             value.startsWith("data:image/svg+xml") ||
             value.startsWith("<svg") ||
-            /(?:^|\\/) [^/?#]+\\.svg(?:[?#]|$)/.test(value.replace(/\\s+/g, ""))
+            /(?:^|\/)[^/?#]+\.svg(?:[?#]|$)/.test(value.replace(/\s+/g, ""))
         );
     };
 
@@ -691,7 +691,7 @@ const SetupDOMReady = async evt => {
         new Promise((resolve, reject) => {
             const image = new Image();
 
-            if (/^https?:\\/\\//i.test(source)) {
+            if (/^https?:\/\//i.test(source)) {
                 image.crossOrigin = "anonymous";
             }
 
