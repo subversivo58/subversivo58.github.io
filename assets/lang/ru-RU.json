@@ -516,7 +516,12 @@
         "connection": "Подключение (статус)",
         "notify_off": "отключить уведомление",
         "analytics": "Аналитика",
-        "analytics_toggle": "включить или отключить"
+        "analytics_toggle": "включить или отключить",
+        "preference_management": "Управление настройками",
+        "clear_identity_preferences": "Очистить настройки текущей личности",
+        "clear_anonymous_preferences": "Очистить анонимные настройки",
+        "confirm_clear_identity_preferences": "Очистить локальные настройки подключённой личности? Вы не выйдете из системы.",
+        "confirm_clear_anonymous_preferences": "Очистить анонимные локальные настройки? Настройки, связанные с личностями AuthChainJS, не будут затронуты."
     },
     "palette": {
         "title": "Цветовая палитра",

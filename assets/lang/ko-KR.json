@@ -516,7 +516,12 @@
         "connection": "연결 (상태)",
         "notify_off": "알림 비활성화",
         "analytics": "분석",
-        "analytics_toggle": "활성화 또는 비활성화"
+        "analytics_toggle": "활성화 또는 비활성화",
+        "preference_management": "환경설정 관리",
+        "clear_identity_preferences": "현재 ID의 환경설정 지우기",
+        "clear_anonymous_preferences": "익명 환경설정 지우기",
+        "confirm_clear_identity_preferences": "현재 연결된 ID의 로컬 환경설정을 지울까요? 로그아웃되지는 않습니다.",
+        "confirm_clear_anonymous_preferences": "익명 로컬 환경설정을 지울까요? AuthChainJS ID에 연결된 환경설정에는 영향을 주지 않습니다."
     },
     "palette": {
         "title": "색상 팔레트",

@@ -516,7 +516,12 @@
         "connection": "Muunganisho (hali)",
         "notify_off": "zima arifa",
         "analytics": "Takwimu",
-        "analytics_toggle": "washa au zima"
+        "analytics_toggle": "washa au zima",
+        "preference_management": "Usimamizi wa mapendeleo",
+        "clear_identity_preferences": "Futa mapendeleo ya utambulisho wa sasa",
+        "clear_anonymous_preferences": "Futa mapendeleo yasiyotambulishwa",
+        "confirm_clear_identity_preferences": "Ufute mapendeleo ya ndani ya utambulisho uliounganishwa sasa? Hutatolewa kwenye akaunti.",
+        "confirm_clear_anonymous_preferences": "Ufute mapendeleo ya ndani yasiyotambulishwa? Mapendeleo yanayohusishwa na utambulisho wa AuthChainJS hayataathiriwa."
     },
     "palette": {
         "title": "Paleti ya rangi",

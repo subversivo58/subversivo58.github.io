@@ -516,7 +516,12 @@
         "connection": "कनेक्शन (स्थिती)",
         "notify_off": "सूचना अक्षम करा",
         "analytics": "विश्लेषण",
-        "analytics_toggle": "सक्षम किंवा अक्षम करा"
+        "analytics_toggle": "सक्षम किंवा अक्षम करा",
+        "preference_management": "प्राधान्य व्यवस्थापन",
+        "clear_identity_preferences": "सध्याच्या ओळखीची प्राधान्ये पुसून टाका",
+        "clear_anonymous_preferences": "अनामिक प्राधान्ये पुसून टाका",
+        "confirm_clear_identity_preferences": "सध्या जोडलेल्या ओळखीची स्थानिक प्राधान्ये पुसायची आहेत का? यामुळे तुम्ही साइन आउट होणार नाही.",
+        "confirm_clear_anonymous_preferences": "अनामिक स्थानिक प्राधान्ये पुसायची आहेत का? AuthChainJS ओळखींशी संबंधित प्राधान्यांवर परिणाम होणार नाही."
     },
     "palette": {
         "title": "रंग पॅलेट",
