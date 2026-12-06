@@ -50,6 +50,9 @@ export default class RecordsManager {
             },
             errors: {
                 label: "Erros"
+            },
+            comments: {
+                label: "Comentários"
             }
         };
 
@@ -66,7 +69,8 @@ export default class RecordsManager {
                 dateFrom: "",
                 dateTo: "",
                 managerOpen: false,
-                expandedRecords: new Set()
+                expandedRecords: new Set(),
+                status: "all"
             };
         });
 
@@ -130,6 +134,22 @@ export default class RecordsManager {
                 return;
             }
 
+            if (action === "approve-comment") {
+                this.updateCommentStatus(
+                    button.dataset.recordId,
+                    "approved"
+                );
+                return;
+            }
+
+            if (action === "reject-comment") {
+                this.updateCommentStatus(
+                    button.dataset.recordId,
+                    "rejected"
+                );
+                return;
+            }
+
             if (action === "delete-period") {
                 this.deletePeriod(table);
                 return;
@@ -141,6 +161,19 @@ export default class RecordsManager {
         });
 
         this.root.addEventListener("change", event => {
+            const statusSelect = event.target.closest(
+                "[data-records-status]"
+            );
+
+            if (statusSelect && this.root.contains(statusSelect)) {
+                const table = statusSelect.dataset.recordsTable;
+                if (table === "comments") {
+                    this.state.comments.status = statusSelect.value;
+                    this.load("comments", 1);
+                }
+                return;
+            }
+
             const input = event.target.closest(
                 "[data-records-date]"
             );
@@ -344,27 +377,42 @@ export default class RecordsManager {
                 return;
             }
 
+            const commentsQuery = table === "comments"
+                ? `&limit=25&status=${encodeURIComponent(state.status)}`
+                : "";
+
             const data = await this.request(
-                `/v1/admin/${table}?page=${page}`,
+                `/v1/admin/${table}?page=${page}${commentsQuery}`,
                 {
                     token
                 }
             );
 
-            if (!Array.isArray(data.results)) {
+            const results = table === "comments"
+                ? data.comments
+                : data.results;
+
+            if (!Array.isArray(results)) {
                 throw new Error(
                     "Formato de resultados inválido."
                 );
             }
 
-            state.results = data.results;
+            state.results = results;
 
-            state.pagination = data.pagination || {
-                page,
-                limit: 25,
-                total: data.results.length,
-                totalPages: 1
-            };
+            state.pagination = table === "comments"
+                ? {
+                    page: data.page,
+                    limit: data.limit,
+                    total: data.total,
+                    totalPages: Math.ceil(data.total / data.limit)
+                }
+                : data.pagination || {
+                    page,
+                    limit: 25,
+                    total: results.length,
+                    totalPages: 1
+                };
 
         } catch (error) {
             state.error = error.message;
@@ -413,6 +461,10 @@ export default class RecordsManager {
      */
     async deleteRecord(table, id) {
         if (!this.tables[table]) return;
+
+        if (table === "comments") {
+            return this.deleteComment(id);
+        }
 
         const recordId = Number(id);
 
@@ -475,6 +527,104 @@ export default class RecordsManager {
         }
 
         await this.reloadAfterMutation(table, {
+            message,
+            error: errorMessage
+        });
+    }
+
+    /**
+     * Updates a comment moderation status.
+     * @param {string} id
+     * @param {"approved"|"rejected"} status
+     * @return {Promise<void>}
+     */
+    async updateCommentStatus(id, status) {
+        if (!["approved", "rejected"].includes(status)) return;
+
+        const state = this.state.comments;
+        if (state.loading || state.deleting) return;
+
+        state.deleting = true;
+        state.error = null;
+        state.message = null;
+        this.render("comments");
+
+        let message = null;
+        let errorMessage = null;
+
+        try {
+            const token = this.getAccessToken();
+            if (!token) {
+                throw new Error("Nenhum JWT válido encontrado para blog-records.");
+            }
+
+            await this.request(
+                `/v1/admin/comments/${encodeURIComponent(id)}`,
+                {
+                    method: "PATCH",
+                    token,
+                    body: { status }
+                }
+            );
+
+            message = status === "approved"
+                ? "Comentário aprovado."
+                : "Comentário rejeitado.";
+        } catch (error) {
+            errorMessage = error.message;
+            console.error("[RECORDS]: Falha ao moderar comentário.", error);
+            this.analytics?.trackError?.("records", error)?.catch?.(() => {});
+        }
+
+        await this.reloadAfterMutation("comments", {
+            message,
+            error: errorMessage
+        });
+    }
+
+    /**
+     * Deletes one comment by its UUID.
+     * @param {string} id
+     * @return {Promise<void>}
+     */
+    async deleteComment(id) {
+        if (typeof id !== "string" || !id) return;
+
+        const state = this.state.comments;
+        if (state.loading || state.deleting) return;
+
+        if (!confirm("Deseja realmente excluir este comentário?")) return;
+
+        state.deleting = true;
+        state.error = null;
+        state.message = null;
+        this.render("comments");
+
+        let message = null;
+        let errorMessage = null;
+
+        try {
+            const token = this.getAccessToken();
+            if (!token) {
+                throw new Error("Nenhum JWT válido encontrado para blog-records.");
+            }
+
+            await this.request(
+                `/v1/admin/comments/${encodeURIComponent(id)}`,
+                {
+                    method: "DELETE",
+                    token
+                }
+            );
+
+            message = "Comentário excluído.";
+        } catch (error) {
+            errorMessage = error.message;
+            console.error("[RECORDS]: Falha ao excluir comentário.", error);
+            this.analytics?.trackError?.("records", error)?.catch?.(() => {});
+        }
+
+        await this.reloadAfterMutation("comments", {
             message,
             error: errorMessage
         });
@@ -760,6 +910,30 @@ export default class RecordsManager {
         const state = this.state[table];
         const disabled = state.loading || state.deleting;
 
+        if (table === "comments") {
+            return `
+                <div class="card rounded-0 mb-3">
+                    <div class="card-body d-flex flex-wrap align-items-center justify-content-between">
+                        <label for="records-comments-status" class="small font-weight-bold mb-2 mb-md-0">
+                            Filtrar comentários
+                        </label>
+                        <select
+                            id="records-comments-status"
+                            class="form-control form-control-sm rounded-0"
+                            style="max-width:220px;"
+                            data-records-status
+                            data-records-table="comments"
+                            ${disabled ? "disabled" : ""}>
+                            <option value="all" ${state.status === "all" ? "selected" : ""}>Todos</option>
+                            <option value="pending" ${state.status === "pending" ? "selected" : ""}>Pendentes</option>
+                            <option value="approved" ${state.status === "approved" ? "selected" : ""}>Aprovados</option>
+                            <option value="rejected" ${state.status === "rejected" ? "selected" : ""}>Rejeitados</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
         return `
             <details
                 class="card rounded-0 mb-3"
@@ -908,6 +1082,40 @@ export default class RecordsManager {
             `;
         }
 
+        if (table === "comments") {
+            const statusLabels = {
+                pending: "Pendente",
+                approved: "Aprovado",
+                rejected: "Rejeitado"
+            };
+            const avatar = record.avatar
+                ? `<img src="${this.escapeHTML(record.avatar)}" alt="" class="rounded-circle border mr-2" width="42" height="42">`
+                : "";
+            const author = record.alias
+                ? this.escapeHTML(record.alias)
+                : "Anônimo";
+            const status = statusLabels[record.status] || this.escapeHTML(record.status);
+
+            description = `
+                <div class="d-flex align-items-center mb-3">
+                    ${avatar}
+                    <div class="min-w-0">
+                        <strong>${author}</strong>
+                        <div class="small text-muted text-break">${this.escapeHTML(record.identity_id)}</div>
+                    </div>
+                </div>
+                <p class="small mb-2">
+                    <strong>Postagem:</strong>
+                    <span class="text-monospace">${this.escapeHTML(record.post_id)}</span>
+                </p>
+                <div class="border rounded-0 p-3 mb-3" style="white-space:pre-wrap;overflow-wrap:anywhere;">${this.escapeHTML(record.content)}</div>
+                <p class="small mb-0">
+                    <strong>Status:</strong>
+                    <span class="badge badge-secondary">${status}</span>
+                </p>
+            `;
+        }
+
         const recordId = String(record.id);
         const expanded = this.state[table].expandedRecords.has(recordId);
 
@@ -940,16 +1148,40 @@ export default class RecordsManager {
                     ${description}
 
                     <div class="border-top mt-3 pt-3
-                                d-flex justify-content-end">
+                                d-flex flex-wrap justify-content-end">
+
+                        ${table === "comments" && record.status !== "approved" ? `
+                            <button
+                                type="button"
+                                class="btn btn-success btn-sm rounded-0 mr-2 mb-2"
+                                data-records-action="approve-comment"
+                                data-records-table="comments"
+                                data-record-id="${this.escapeHTML(record.id)}"
+                                ${this.state[table].deleting ? "disabled" : ""}>
+                                Aprovar
+                            </button>
+                        ` : ""}
+
+                        ${table === "comments" && record.status !== "rejected" ? `
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary btn-sm rounded-0 mr-2 mb-2"
+                                data-records-action="reject-comment"
+                                data-records-table="comments"
+                                data-record-id="${this.escapeHTML(record.id)}"
+                                ${this.state[table].deleting ? "disabled" : ""}>
+                                Rejeitar
+                            </button>
+                        ` : ""}
 
                         <button
                             type="button"
-                            class="btn btn-outline-danger btn-sm rounded-0"
+                            class="btn btn-outline-danger btn-sm rounded-0 mb-2"
                             data-records-action="delete"
                             data-records-table="${table}"
                             data-record-id="${this.escapeHTML(record.id)}"
                             ${this.state[table].deleting ? "disabled" : ""}>
-                            Excluir registro
+                            ${table === "comments" ? "Excluir comentário" : "Excluir registro"}
                         </button>
 
                     </div>
