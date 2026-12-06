@@ -876,5 +876,21 @@
         "read_article": "Read article",
         "back_to_blog": "Back to blog",
         "copy_code": "Copy code"
+    },
+    "comments": {
+        "placeholder": "• Write in plain text.\n• You can use emojis.\n• Formatting will be removed.",
+        "insert_emoji": "Insert emoji",
+        "send": "Post comment",
+        "signature_reason": "Sign comment",
+        "connection_error": "Could not connect to the server.",
+        "success": "Comment submitted successfully.",
+        "invalid_data": "The submitted data is invalid.",
+        "authentication_failed": "Authentication or signature verification failed.",
+        "unauthorized": "This action is not authorized.",
+        "server_error": "Internal server error.",
+        "request_failed": "The comment could not be submitted. Please try again.",
+        "signature_declined": "You declined to sign the comment.",
+        "signing_error": "The comment could not be signed. Please try again.",
+        "endpoint_missing": "The comments server is not configured."
     }
 }
