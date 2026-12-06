@@ -74,7 +74,7 @@
         "seelicenses": "परवाने पहा"
     },
     "navbar": {
-        "wiki": "WIKI",
+        "wiki": "विकी",
         "blog": "ब्लॉग",
         "dpo": "DPO",
         "colab": "सहकार्य करा",
@@ -196,7 +196,7 @@
             "share": "शेअर करा",
             "theme_light": "लाइट थीम",
             "theme_dark": "डार्क थीम",
-            "offline": "Offline",
+            "offline": "ऑफलाइन",
             "install_app": "अॅप इंस्टॉल करा"
         },
         "version": "आवृत्ती",
@@ -270,11 +270,11 @@
             "ph_category": "श्रेणी",
             "ph_tags": "टॅग",
             "ph_note": "तुमची नोंद येथे...",
-            "tab_new": "New note",
-            "tab_saved": "Saved",
-            "empty": "No saved notes yet.",
-            "untitled": "Untitled",
-            "delete": "Delete note"
+            "tab_new": "नवीन नोंद",
+            "tab_saved": "जतन केलेल्या",
+            "empty": "अद्याप कोणत्याही नोंदी जतन केलेल्या नाहीत.",
+            "untitled": "शीर्षक नसलेले",
+            "delete": "नोंद हटवा"
         },
         "offline": {
             "title": "ऑफलाइन वापरासाठी जतन करा",
@@ -539,7 +539,7 @@
         },
         "close_editor": "एडिटर बंद करा",
         "footoodles": {
-            "tab": "Footoodles",
+            "tab": "फुटूडल्स व्यवस्थापन",
             "title": "Footoodles व्यवस्थापित करा",
             "empty": "कोणताही Footoodle नोंदवलेला नाही.",
             "loading": "Footoodles लोड होत आहेत...",
