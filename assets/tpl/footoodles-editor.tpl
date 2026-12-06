@@ -38,7 +38,11 @@
         <div class="d-flex flex-column flex-sm-row">
             <button type="button" id="footoodle-cancel" class="i18n btn btn-outline-secondary btn-sm rounded-0 cp mb-2 mb-sm-0 mr-sm-2"
                 data-i18n-html="admin_dashboard.footoodles.cancel"></button>
-            <button type="button" id="footoodle-save" class="i18n btn btn-info btn-sm rounded-0 cp ml-sm-auto"
+            <button type="button" id="footoodle-emoji-button"
+                class="btn btn-outline-secondary btn-sm rounded-0 cp ml-sm-auto mr-sm-2 mb-2 mb-sm-0"
+                title="Inserir emoji" aria-label="Inserir emoji"
+                aria-haspopup="dialog" aria-expanded="false">😊</button>
+            <button type="button" id="footoodle-save" class="i18n btn btn-info btn-sm rounded-0 cp"
                 data-i18n-html="admin_dashboard.footoodles.save"></button>
         </div>
     </div>
