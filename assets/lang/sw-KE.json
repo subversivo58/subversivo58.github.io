@@ -883,7 +883,7 @@
         "send": "Tuma maoni",
         "signature_reason": "Saini maoni",
         "connection_error": "Imeshindwa kuunganishwa na seva.",
-        "success": "Maoni yametumwa kwa mafanikio.",
+        "success": "Maoni yametumwa kwa mafanikio! Yanasubiri ukaguzi.",
         "invalid_data": "Data iliyotumwa si sahihi.",
         "authentication_failed": "Uthibitishaji au ukaguzi wa sahihi umeshindwa.",
         "unauthorized": "Kitendo hiki hakijaidhinishwa.",
