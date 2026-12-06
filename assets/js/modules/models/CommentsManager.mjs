@@ -484,7 +484,7 @@ export default class CommentsManager {
         const endpoint = this.settings?.jwt?.records?.endpoint;
 
         if (typeof endpoint !== "string" || !endpoint) {
-            this.showCommentsEnd();
+            this.showCommentsEnd("Não foi possível carregar os comentários.");
             return;
         }
 
@@ -492,7 +492,7 @@ export default class CommentsManager {
 
         const nextPage = this.commentsPage + 1;
         const url = new URL(
-            endpoint.replace(/\\/+$/, "") + COMMENTS_ENDPOINT,
+            endpoint.replace(/\/+$/, "") + COMMENTS_ENDPOINT,
             globalThis.location?.origin || "https://localhost"
         );
 
