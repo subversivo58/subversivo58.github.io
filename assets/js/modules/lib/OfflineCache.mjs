@@ -14,16 +14,10 @@
 const CONFIG_PATH = "/config/settings.json";
 
 /**
- * IndexedDB location of the user preferences (same store and key used by setup.mjs).
+ * IndexedDB location of the device-level offline setting.
  * @type {{tbn: string, tbk: string}}
  */
-const PREFERENCES_STORE = { tbn: "config", tbk: "preferences" };
-
-/**
- * Preference key that records the offline installation.
- * @type {string}
- */
-const PREFERENCE_KEY = "offlineStorage";
+const OFFLINE_STORAGE_STORE = { tbn: "config", tbk: "offlineStorage" };
 
 /**
  * Shared promise of the installation in progress, so a second click does not start another one.
@@ -100,7 +94,7 @@ export function buildResourceList(settings) {
  * @return {Promise<Object>} Preferences object, or an empty object when none is stored.
  */
 async function readPreferences(database) {
-    const stored = await database.read(PREFERENCES_STORE).catch(() => null);
+    const stored = await database.read(OFFLINE_STORAGE_STORE).catch(() => null);
     return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
 }
 
@@ -115,7 +109,7 @@ export async function isInstalled(database, settings) {
     if (typeof caches === "undefined") return false;
 
     const preferences = await readPreferences(database);
-    if (preferences[PREFERENCE_KEY] !== true) return false;
+    if (preferences.enabled !== true) return false;
 
     const name = getCacheName(settings);
     if (!(await caches.has(name))) return false;
@@ -134,9 +128,8 @@ export async function isInstalled(database, settings) {
  * @return {Promise<Object>} The preferences object that was written.
  */
 async function writeOfflineFlag(database, value) {
-    const current = await readPreferences(database);
-    const next = { ...current, [PREFERENCE_KEY]: value };
-    await database.update([{ ...PREFERENCES_STORE, tbv: next }]);
+    const next = { enabled: Boolean(value) };
+    await database.update([{ ...OFFLINE_STORAGE_STORE, tbv: next }]);
     return next;
 }
 
@@ -241,7 +234,7 @@ export async function clearIfDisabled(database, settings) {
     if (typeof caches === "undefined") return;
 
     const preferences = await readPreferences(database);
-    if (preferences[PREFERENCE_KEY] === true) return;
+    if (preferences.enabled === true) return;
 
     await caches.delete(getCacheName(settings));
 }
