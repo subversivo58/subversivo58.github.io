@@ -876,5 +876,21 @@
         "read_article": "Makaleyi oku",
         "back_to_blog": "Bloga dön",
         "copy_code": "Kodu kopyala"
+    },
+    "comments": {
+        "placeholder": "• Düz metin olarak yazın.\n• Emoji kullanabilirsiniz.\n• Biçimlendirme kaldırılacaktır.",
+        "insert_emoji": "Emoji ekle",
+        "send": "Yorumu gönder",
+        "signature_reason": "Yorumu imzala",
+        "connection_error": "Sunucuya bağlanılamadı.",
+        "success": "Yorum başarıyla gönderildi.",
+        "invalid_data": "Gönderilen veriler geçersiz.",
+        "authentication_failed": "Kimlik doğrulama veya imza doğrulaması başarısız oldu.",
+        "unauthorized": "Bu işleme izin verilmiyor.",
+        "server_error": "Sunucu içinde bir hata oluştu.",
+        "request_failed": "Yorum gönderilemedi. Lütfen tekrar deneyin.",
+        "signature_declined": "Yorum imzalamayı reddettiniz.",
+        "signing_error": "Yorum imzalanamadı. Lütfen tekrar deneyin.",
+        "endpoint_missing": "Yorum sunucusu yapılandırılmamış."
     }
 }
