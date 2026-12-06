@@ -878,6 +878,7 @@
         "copy_code": "코드 복사"
     },
     "comments": {
+        "title": "댓글",
         "placeholder": "• 일반 텍스트로 작성하세요.\n• 이모지를 사용할 수 있습니다.\n• 서식은 제거됩니다.",
         "insert_emoji": "이모지 삽입",
         "send": "댓글 게시",
