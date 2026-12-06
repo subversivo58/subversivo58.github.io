@@ -589,20 +589,23 @@ export default class CommentsManager {
             item.dataset.commentId = String(comment.id);
         }
 
-        const avatar = createElement("div", "post-comment-avatar post-comment-avatar-fallback", "👤");
-        avatar.setAttribute("aria-hidden", "true");
+        let avatarElement = createElement(
+            "div",
+            "post-comment-avatar post-comment-avatar-fallback",
+            "👤"
+        );
+        avatarElement.setAttribute("aria-hidden", "true");
 
         if (
             typeof comment.avatar === "string" &&
             /^data:image\/[a-z0-9.+-]+;base64,/i.test(comment.avatar)
         ) {
-            const image = createElement("img", "post-comment-avatar");
-            image.src = comment.avatar;
-            image.alt = "";
-            image.width = 40;
-            image.height = 40;
-            image.decoding = "async";
-            avatar.replaceWith(image);
+            avatarElement = createElement("img", "post-comment-avatar");
+            avatarElement.src = comment.avatar;
+            avatarElement.alt = "";
+            avatarElement.width = 40;
+            avatarElement.height = 40;
+            avatarElement.decoding = "async";
         }
 
         const main = createElement("div", "post-comment-main");
@@ -647,7 +650,7 @@ export default class CommentsManager {
         );
 
         main.append(meta, content);
-        item.append(avatar, main);
+        item.append(avatarElement, main);
 
         return item;
     }
