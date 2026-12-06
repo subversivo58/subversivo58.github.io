@@ -876,5 +876,21 @@
         "read_article": "Lire l'article",
         "back_to_blog": "Retour au blog",
         "copy_code": "Copier le code"
+    },
+    "comments": {
+        "placeholder": "• Écrivez en texte brut.\n• Vous pouvez utiliser des émojis.\n• La mise en forme sera supprimée.",
+        "insert_emoji": "Insérer un emoji",
+        "send": "Publier le commentaire",
+        "signature_reason": "Signer le commentaire",
+        "connection_error": "Impossible de se connecter au serveur.",
+        "success": "Commentaire envoyé avec succès.",
+        "invalid_data": "Les données envoyées sont invalides.",
+        "authentication_failed": "Échec de l’authentification ou de la vérification de la signature.",
+        "unauthorized": "Cette action n’est pas autorisée.",
+        "server_error": "Erreur interne du serveur.",
+        "request_failed": "Le commentaire n’a pas pu être envoyé. Veuillez réessayer.",
+        "signature_declined": "Vous avez refusé de signer le commentaire.",
+        "signing_error": "Le commentaire n’a pas pu être signé. Veuillez réessayer.",
+        "endpoint_missing": "Le serveur de commentaires n’est pas configuré."
     }
 }
