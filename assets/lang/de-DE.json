@@ -883,7 +883,7 @@
         "send": "Kommentar senden",
         "signature_reason": "Kommentar signieren",
         "connection_error": "Die Verbindung zum Server ist fehlgeschlagen.",
-        "success": "Kommentar erfolgreich gesendet.",
+        "success": "Kommentar erfolgreich eingereicht! Er wartet auf Moderation.",
         "invalid_data": "Die übermittelten Daten sind ungültig.",
         "authentication_failed": "Authentifizierung oder Signaturprüfung fehlgeschlagen.",
         "unauthorized": "Diese Aktion ist nicht autorisiert.",
