@@ -8,6 +8,7 @@
 import _ from "../helpers/Exporter.mjs";
 import PostManager from './PostManager.mjs'
 import ImageProcessor from '../lib/ImageProcessor.mjs'
+import UnicodePicker from '../editors/UnicodePicker.mjs'
 
 const FOOTOODLES_PATH = 'assets/footoodles'
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -273,6 +274,7 @@ class Footoodles {
             count: this.root.querySelector('#footoodle-count'),
             status: this.root.querySelector('#footoodle-status'),
             save: this.root.querySelector('#footoodle-save'),
+            emojiButton: this.root.querySelector('#footoodle-emoji-button'),
             cancel: this.root.querySelector('#footoodle-cancel'),
             heading: this.root.querySelector('#footoodle-editor-heading')
         }
@@ -285,6 +287,14 @@ class Footoodles {
         })
         this.el.content.addEventListener('input', () => this.updateCount())
         this.el.save.addEventListener('click', () => this.save())
+        this.emojiPicker?.destroy()
+        this.emojiPicker = this.el.emojiButton
+            ? new UnicodePicker({
+                trigger: this.el.emojiButton,
+                target: this.el.content
+            })
+            : null
+
         this.el.cancel.addEventListener('click', () => {
             this.resetForm()
             if (this.panel) this.panel.hidden = true
