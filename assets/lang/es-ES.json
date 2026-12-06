@@ -516,7 +516,12 @@
         "connection": "Conexión (estado)",
         "notify_off": "desactivar notificación",
         "analytics": "Análisis",
-        "analytics_toggle": "activar o desactivar"
+        "analytics_toggle": "activar o desactivar",
+        "preference_management": "Administración de preferencias",
+        "clear_identity_preferences": "Borrar las preferencias de la identidad actual",
+        "clear_anonymous_preferences": "Borrar las preferencias anónimas",
+        "confirm_clear_identity_preferences": "¿Borrar las preferencias locales de la identidad conectada actualmente? Esto no cerrará tu sesión.",
+        "confirm_clear_anonymous_preferences": "¿Borrar las preferencias locales anónimas? Las preferencias asociadas a identidades de AuthChainJS no se verán afectadas."
     },
     "palette": {
         "title": "Paleta de colores",

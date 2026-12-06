@@ -516,7 +516,12 @@
         "connection": "সংযোগ (অবস্থা)",
         "notify_off": "বিজ্ঞপ্তি নিষ্ক্রিয় করুন",
         "analytics": "বিশ্লেষণ",
-        "analytics_toggle": "সক্রিয় বা নিষ্ক্রিয় করুন"
+        "analytics_toggle": "সক্রিয় বা নিষ্ক্রিয় করুন",
+        "preference_management": "পছন্দসমূহ পরিচালনা",
+        "clear_identity_preferences": "বর্তমান পরিচয়ের পছন্দসমূহ মুছুন",
+        "clear_anonymous_preferences": "বেনামী পছন্দসমূহ মুছুন",
+        "confirm_clear_identity_preferences": "বর্তমানে সংযুক্ত পরিচয়ের স্থানীয় পছন্দসমূহ মুছবেন? এতে আপনি সাইন আউট হবেন না।",
+        "confirm_clear_anonymous_preferences": "বেনামী স্থানীয় পছন্দসমূহ মুছবেন? AuthChainJS পরিচয়ের সঙ্গে যুক্ত পছন্দসমূহ প্রভাবিত হবে না।"
     },
     "palette": {
         "title": "রঙের প্যালেট",

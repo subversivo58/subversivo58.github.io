@@ -516,7 +516,12 @@
         "connection": "Koneksyon (status)",
         "notify_off": "i-disable ang abiso",
         "analytics": "Analytics",
-        "analytics_toggle": "i-enable o i-disable"
+        "analytics_toggle": "i-enable o i-disable",
+        "preference_management": "Pamamahala ng mga preference",
+        "clear_identity_preferences": "Burahin ang mga preference ng kasalukuyang identity",
+        "clear_anonymous_preferences": "Burahin ang mga anonymous na preference",
+        "confirm_clear_identity_preferences": "Burahin ang mga lokal na preference ng kasalukuyang nakakonektang identity? Hindi ka nito ila-log out.",
+        "confirm_clear_anonymous_preferences": "Burahin ang mga anonymous na lokal na preference? Hindi maaapektuhan ang mga preference na kaugnay ng mga identity sa AuthChainJS."
     },
     "palette": {
         "title": "Palette ng kulay",
