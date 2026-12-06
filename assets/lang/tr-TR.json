@@ -196,7 +196,7 @@
             "share": "Paylaş",
             "theme_light": "Açık tema",
             "theme_dark": "Koyu tema",
-            "offline": "Offline",
+            "offline": "Çevrimdışı",
             "install_app": "Uygulamayı yükle"
         },
         "version": "Sürüm",
@@ -270,11 +270,11 @@
             "ph_category": "Kategori",
             "ph_tags": "Etiketler",
             "ph_note": "Notunuz buraya...",
-            "tab_new": "New note",
-            "tab_saved": "Saved",
-            "empty": "No saved notes yet.",
-            "untitled": "Untitled",
-            "delete": "Delete note"
+            "tab_new": "Yeni not",
+            "tab_saved": "Kaydedilenler",
+            "empty": "Henüz kaydedilmiş not yok.",
+            "untitled": "Başlıksız",
+            "delete": "Notu sil"
         },
         "offline": {
             "title": "Çevrimdışı kullanım için kaydet",
@@ -531,15 +531,15 @@
         "menu": "Menü",
         "new_post": "Yeni Gönderi",
         "settings": {
-            "tab": "GitHub Config",
-            "title": "GitHub Config",
+            "tab": "GitHub Yapılandırması",
+            "title": "GitHub Yapılandırması",
             "save": "Kaydet",
             "clear_credentials": "GitHub kimlik bilgilerini temizle",
             "clear": "Temizle"
         },
         "close_editor": "Düzenleyiciyi kapat",
         "footoodles": {
-            "tab": "Footoodles",
+            "tab": "Footoodles Yönetimi",
             "title": "Footoodles Yönetimi",
             "empty": "Kayıtlı Footoodle yok.",
             "loading": "Footoodles yükleniyor...",
