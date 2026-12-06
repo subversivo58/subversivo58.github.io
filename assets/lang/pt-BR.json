@@ -912,7 +912,7 @@
         "copy_code": "Copiar código"
     },
     "comments": {
-        "title": "Comentários",
+        "title": "comentários",
         "placeholder": "• Escreva em texto simples.\n• Você pode usar emojis.\n• Formatações serão removidas.",
         "insert_emoji": "Inserir emoji",
         "send": "Enviar comentário",
@@ -928,6 +928,7 @@
         "signing_error": "Não foi possível assinar o comentário. Tente novamente.",
         "endpoint_missing": "O servidor de comentários não está configurado.",
         "public_profile": "Exibir meu perfil nos comentários",
-        "public_profile_description": "Quando ativado, seu alias da carteira e seu avatar personalizado serão exibidos, se disponíveis."
+        "public_profile_description": "Quando ativado, seu alias da carteira e seu avatar personalizado serão exibidos, se disponíveis.",
+        "likes": "curtidas"
     }
 }
