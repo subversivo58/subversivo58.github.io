@@ -840,6 +840,10 @@ export default class CommentsManager {
                 signed_payload: signed.payloadText
             };
 
+            if (payload.alias) {
+                requestBody.alias = payload.alias;
+            }
+
             if (avatar) {
                 requestBody.avatar = avatar;
             }
