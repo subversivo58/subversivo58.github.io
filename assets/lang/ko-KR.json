@@ -883,7 +883,7 @@
         "send": "댓글 게시",
         "signature_reason": "댓글 서명",
         "connection_error": "서버에 연결할 수 없습니다.",
-        "success": "댓글이 성공적으로 전송되었습니다.",
+        "success": "댓글이 성공적으로 제출되었습니다. 검토를 기다리고 있습니다.",
         "invalid_data": "전송한 데이터가 올바르지 않습니다.",
         "authentication_failed": "인증 또는 서명 확인에 실패했습니다.",
         "unauthorized": "이 작업은 허용되지 않습니다.",
