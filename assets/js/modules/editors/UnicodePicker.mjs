@@ -942,6 +942,7 @@ export default class UnicodePicker {
         }
 
         this.target.dispatchEvent(inputEvent);
+        this.close();
     }
 
     /**
