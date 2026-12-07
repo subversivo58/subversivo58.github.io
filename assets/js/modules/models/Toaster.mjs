@@ -1,8 +1,3 @@
-/**
- * @file Toaster.mjs
- * @description Independent toast notifications rendered inside an isolated Shadow DOM.
- */
-
 'use strict'
 
 const MAX_Z_INDEX = 2147483647
@@ -10,30 +5,18 @@ const MAX_Z_INDEX = 2147483647
 const TOAST_TYPES = Object.freeze({
     success: {
         title: 'Sucesso',
-        background: '#dff0e3',
-        border: '#28a745',
-        color: '#155724',
         image: '/assets/media/image/icons/bot-success.png'
     },
     info: {
         title: 'Informação',
-        background: '#dceff2',
-        border: '#17a2b8',
-        color: '#0c5460',
         image: '/assets/media/image/icons/bot-info.png'
     },
     error: {
         title: 'Erro',
-        background: '#f5dfe1',
-        border: '#dc3545',
-        color: '#721c24',
         image: '/assets/media/image/icons/bot-danger.png'
     },
     warning: {
         title: 'Atenção',
-        background: '#fff2cc',
-        border: '#ffc107',
-        color: '#856404',
         image: '/assets/media/image/icons/bot-warning.png'
     }
 })
