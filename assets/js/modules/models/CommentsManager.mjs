@@ -1136,7 +1136,7 @@ export default class CommentsManager {
                 this.resetComposer();
                 Toaster.success(this.translate(
                     "comments.success",
-                    "Comentário enviado com sucesso!"
+                    "Comentário enviado com sucesso! Aguardando moderação."
                 ));
                 return;
             }
