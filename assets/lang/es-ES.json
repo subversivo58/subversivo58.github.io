@@ -896,6 +896,8 @@
         "public_profile": "Mostrar mi perfil en los comentarios",
         "public_profile_description": "Si está activado, se mostrarán tu alias de la cartera y tu avatar personalizado, si están disponibles.",
         "likes": "me gusta",
-        "load_error": "No se pudieron cargar los comentarios."
+        "load_error": "No se pudieron cargar los comentarios.",
+        "anonymous": "Anónimo",
+        "end_of_list": "No hay más comentarios."
     }
 }
