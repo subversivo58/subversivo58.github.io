@@ -896,6 +896,8 @@
         "public_profile": "Afficher mon profil dans les commentaires",
         "public_profile_description": "Lorsque cette option est activée, votre alias de portefeuille et votre avatar personnalisé seront affichés s’ils sont disponibles.",
         "likes": "j’aime",
-        "load_error": "Impossible de charger les commentaires."
+        "load_error": "Impossible de charger les commentaires.",
+        "anonymous": "Anonyme",
+        "end_of_list": "Il n’y a plus de commentaires."
     }
 }
