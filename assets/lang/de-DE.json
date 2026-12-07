@@ -895,6 +895,7 @@
         "endpoint_missing": "Der Kommentarserver ist nicht konfiguriert.",
         "public_profile": "Mein Profil in Kommentaren anzeigen",
         "public_profile_description": "Wenn aktiviert, werden Ihr Wallet-Alias und Ihr benutzerdefinierter Avatar angezeigt, sofern vorhanden.",
-        "likes": "Gefällt mir"
+        "likes": "Gefällt mir",
+        "load_error": "Die Kommentare konnten nicht geladen werden."
     }
 }
