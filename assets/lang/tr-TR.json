@@ -896,6 +896,8 @@
         "public_profile": "Yorumlarda profilimi göster",
         "public_profile_description": "Etkinleştirildiğinde, varsa cüzdan takma adınız ve özel avatarınız gösterilir.",
         "likes": "beğeni",
-        "load_error": "Yorumlar yüklenemedi."
+        "load_error": "Yorumlar yüklenemedi.",
+        "anonymous": "Anonim",
+        "end_of_list": "Başka yorum yok."
     }
 }
