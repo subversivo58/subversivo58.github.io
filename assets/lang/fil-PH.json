@@ -896,6 +896,8 @@
         "public_profile": "Ipakita ang aking profile sa mga komento",
         "public_profile_description": "Kapag naka-on, ipapakita ang alias ng iyong wallet at custom na avatar kung mayroon.",
         "likes": "mga like",
-        "load_error": "Hindi ma-load ang mga komento."
+        "load_error": "Hindi ma-load ang mga komento.",
+        "anonymous": "Anonymous",
+        "end_of_list": "Wala nang mga komento."
     }
 }
