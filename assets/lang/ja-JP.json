@@ -895,6 +895,7 @@
         "endpoint_missing": "コメントサーバーが設定されていません。",
         "public_profile": "コメントにプロフィールを表示",
         "public_profile_description": "有効にすると、利用可能な場合にウォレットのエイリアスとカスタムアバターが表示されます。",
-        "likes": "いいね"
+        "likes": "いいね",
+        "load_error": "コメントを読み込めませんでした。"
     }
 }
