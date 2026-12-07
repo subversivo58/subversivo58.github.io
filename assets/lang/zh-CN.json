@@ -896,6 +896,8 @@
         "public_profile": "在评论中显示我的个人资料",
         "public_profile_description": "启用后，如果有钱包别名和自定义头像，就会显示这些信息。",
         "likes": "点赞",
-        "load_error": "无法加载评论。"
+        "load_error": "无法加载评论。",
+        "anonymous": "匿名用户",
+        "end_of_list": "没有更多评论了。"
     }
 }
