@@ -92,6 +92,7 @@ export const createAdminSession = async ({
     let gitHubAPIInstance = null;
     let currentGitHubUser = null;
     let refreshInFlight = null;
+    let confirmAction = async () => false;
 
     /**
      * Shows an authentication error in the GitHub modal and logs it.
@@ -479,7 +480,7 @@ export const createAdminSession = async ({
         const confirmText =
             dashMessage("clear_confirm") || "Clear GitHub credentials?";
 
-        if (!wd.confirm(confirmText)) return;
+        if (!await confirmAction(confirmText)) return;
 
         if (!database) {
             console.error(
@@ -564,6 +565,9 @@ export const createAdminSession = async ({
         getUser: () => currentGitHubUser,
         ensureValidSession,
         renderSessionDetails,
-        loadDiagnostics: loadSessionDiagnostics
+        loadDiagnostics: loadSessionDiagnostics,
+        setConfirmAction: handler => {
+            confirmAction = handler;
+        }
     };
 };
