@@ -110,11 +110,11 @@ class AdminPosts {
 
         const newPostButton = document.getElementById('admin-new-post')
         if (newPostButton) {
-            newPostButton.addEventListener('click', () => {
+            newPostButton.addEventListener('click', async () => {
                 if (
                     this.editor.editingPost &&
                     this.editor.hasChanges &&
-                    !window.confirm(this.editor.message('discard_changes'))
+                    !await this.confirmAction(this.editor.message('discard_changes'))
                 ) {
                     return
                 }
@@ -125,10 +125,10 @@ class AdminPosts {
 
         const backButton = document.getElementById('admin-back-to-posts')
         if (backButton) {
-            backButton.addEventListener('click', () => {
+            backButton.addEventListener('click', async () => {
                 if (
                     this.editor.hasChanges &&
-                    !window.confirm(this.editor.message('discard_changes'))
+                    !await this.confirmAction(this.editor.message('discard_changes'))
                 ) {
                     return
                 }
@@ -784,6 +784,86 @@ class AdminPosts {
         } finally {
             trigger.disabled = false
         }
+    }
+
+    /**
+     * Opens the shared modal for a generic confirmation.
+     * @param {string} message - Confirmation message.
+     * @return {Promise<boolean>} Whether the action was confirmed.
+     */
+    confirmAction(message) {
+        if (this.modal) return Promise.resolve(false)
+
+        const backdrop = document.createElement('div')
+        backdrop.className = 'modal-backdrop fade show'
+
+        const modal = document.createElement('section')
+        modal.className = 'modal fade show'
+        modal.tabIndex = -1
+        modal.setAttribute('role', 'dialog')
+        modal.setAttribute('aria-modal', 'true')
+        modal.setAttribute('aria-labelledby', 'admin-delete-title')
+        modal.style.display = 'block'
+
+        modal.appendChild(
+            document.getElementById('admin-delete-modal-template').content.cloneNode(true)
+        )
+
+        document.body.append(backdrop, modal)
+        document.body.classList.add('modal-open')
+
+        this.modal = modal
+        this.modalBackdrop = backdrop
+        this.modalBusy = false
+        this.translate()
+
+        const title = modal.querySelector('#admin-delete-title')
+        const question = modal.querySelector('.modal-body p:not([data-modal-status])')
+        const postTitle = modal.querySelector('[data-post-title]')
+        const cancel = modal.querySelector('[data-modal-close].modal-footer button')
+        const confirm = modal.querySelector('[data-modal-confirm]')
+
+        ;[title, question, cancel, confirm].forEach(element => {
+            element.classList.remove('i18n')
+            element.removeAttribute('data-i18n-html')
+            element.removeAttribute('data-i18n-title')
+            element.removeAttribute('translated')
+        })
+
+        title.textContent = 'Confirmar ação'
+        question.textContent = String(message)
+        cancel.textContent = 'Recusar'
+        confirm.textContent = 'Confirmar'
+        postTitle.remove()
+
+        return new Promise(resolve => {
+            let settled = false
+
+            const finish = confirmed => {
+                if (settled) return
+                settled = true
+                this.closeModal(true)
+                resolve(confirmed)
+            }
+
+            modal.querySelectorAll('[data-modal-close]').forEach(button => {
+                button.addEventListener('click', () => finish(false))
+            })
+
+            modal.addEventListener('click', event => {
+                if (event.target === modal) finish(false)
+            })
+
+            this.modalKeyHandler = event => {
+                if (event.key === 'Escape' && this.modal) {
+                    finish(false)
+                }
+            }
+            document.addEventListener('keydown', this.modalKeyHandler)
+
+            confirm.addEventListener('click', () => finish(true))
+            confirm.focus()
+        })
     }
 
     /**
