@@ -896,6 +896,8 @@
         "public_profile": "コメントにプロフィールを表示",
         "public_profile_description": "有効にすると、利用可能な場合にウォレットのエイリアスとカスタムアバターが表示されます。",
         "likes": "いいね",
-        "load_error": "コメントを読み込めませんでした。"
+        "load_error": "コメントを読み込めませんでした。",
+        "anonymous": "匿名",
+        "end_of_list": "これ以上コメントはありません。"
     }
 }
