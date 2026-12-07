@@ -895,6 +895,7 @@
         "endpoint_missing": "Il server dei commenti non è configurato.",
         "public_profile": "Mostra il mio profilo nei commenti",
         "public_profile_description": "Quando è attiva, verranno mostrati l'alias del portafoglio e l'avatar personalizzato, se disponibili.",
-        "likes": "mi piace"
+        "likes": "mi piace",
+        "load_error": "Impossibile caricare i commenti."
     }
 }
