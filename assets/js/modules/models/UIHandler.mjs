@@ -401,6 +401,8 @@ const DrawerEvents = (permissions = null, notify = null) => {
                         if ( _.isMobile ) {
                             drawerElement.classList.add('col','w-100')
                             drawerElement.classList.remove('drawer-md')
+                            drawerElement.style.setProperty('width', '100vw', 'important')
+                            drawerElement.style.setProperty('max-width', '100vw', 'important')
                             let iconsContainer = _.DOM.getById('drawer-icons')
                             iconsContainer.classList.remove('p-3')
                             iconsContainer.classList.add('p-2')
