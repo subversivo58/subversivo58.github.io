@@ -896,6 +896,8 @@
         "public_profile": "Mostra il mio profilo nei commenti",
         "public_profile_description": "Quando è attiva, verranno mostrati l'alias del portafoglio e l'avatar personalizzato, se disponibili.",
         "likes": "mi piace",
-        "load_error": "Impossibile caricare i commenti."
+        "load_error": "Impossibile caricare i commenti.",
+        "anonymous": "Anonimo",
+        "end_of_list": "Non ci sono altri commenti."
     }
 }
