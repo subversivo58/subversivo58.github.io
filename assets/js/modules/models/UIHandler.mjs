@@ -419,11 +419,15 @@ const DrawerEvents = (permissions = null, notify = null) => {
                             //
                             _.DOM.event(wd, 'resize', onResize)
                             let pos     = _.DOM.getPosition(btn),
-                                hY  = btn.offsetHeight / 2,          // half / 3
-                                cX  = pos.x + (btn.offsetWidth / 2),
-                                cY  = pos.y + btn.offsetHeight + (hY / 2)
+                                width   = drawerElement.offsetWidth,
+                                hY      = btn.offsetHeight / 2,
+                                cX      = pos.x + (btn.offsetWidth / 2),
+                                cY      = pos.y + btn.offsetHeight + (hY / 2),
+                                lr      = cX - (width / 2),
+                                lf      = Math.max(0, Math.min(lr, wd.innerWidth - width))
 
                             drawerElement.style.top = cY + 'px'
+                            drawerElement.style.left = lf + 'px'
                             drawerElement.classList.remove('invisible')
                             let ele = _.DOM.getPosition(drawerElement)
                             // adjust arrows
