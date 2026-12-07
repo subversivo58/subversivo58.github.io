@@ -895,6 +895,7 @@
         "endpoint_missing": "Seva ya maoni haijasanidiwa.",
         "public_profile": "Onyesha wasifu wangu kwenye maoni",
         "public_profile_description": "Ikiwashwa, jina la utambulisho la pochi yako na avatar maalum vitaonyeshwa ikiwa vinapatikana.",
-        "likes": "kupenda"
+        "likes": "kupenda",
+        "load_error": "Imeshindwa kupakia maoni."
     }
 }
