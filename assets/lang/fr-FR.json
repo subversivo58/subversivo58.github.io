@@ -895,6 +895,7 @@
         "endpoint_missing": "Le serveur de commentaires n’est pas configuré.",
         "public_profile": "Afficher mon profil dans les commentaires",
         "public_profile_description": "Lorsque cette option est activée, votre alias de portefeuille et votre avatar personnalisé seront affichés s’ils sont disponibles.",
-        "likes": "j’aime"
+        "likes": "j’aime",
+        "load_error": "Impossible de charger les commentaires."
     }
 }
