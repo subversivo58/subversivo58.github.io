@@ -895,6 +895,7 @@
         "endpoint_missing": "The comments server is not configured.",
         "public_profile": "Show my profile in comments",
         "public_profile_description": "When enabled, your wallet alias and custom avatar will be shown when available.",
-        "likes": "likes"
+        "likes": "likes",
+        "load_error": "Could not load the comments."
     }
 }
