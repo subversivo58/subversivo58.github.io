@@ -410,7 +410,7 @@ const DrawerEvents = (permissions = null, notify = null) => {
                              */
                             let onResize = () => {
                                 if ( wd.innerWidth > 480 ) {
-                                    ;[..._.DOM.querySelectorAll('[id^="drawer-icons"] div')].forEach(div => (div.classList.remove('p-3', 'col-4'), div.classList.add('col-2', 'p-2')))
+                                    ;[..._.DOM.querySelectorAll('[id^="drawer-icons"] div')].forEach(div => (div.classList.remove('p-3', 'col-2'), div.classList.add('col-4', 'p-2')))
                                 } else {
                                     ;[..._.DOM.querySelectorAll('[id^="drawer-icons"] div')].forEach(div => (div.classList.remove('p-3', 'col-4'), div.classList.add('col-4', 'p-2')))
                                 }
