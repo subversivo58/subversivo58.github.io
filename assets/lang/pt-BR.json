@@ -930,6 +930,8 @@
         "public_profile": "Exibir meu perfil nos comentários",
         "public_profile_description": "Quando ativado, seu alias da carteira e seu avatar personalizado serão exibidos, se disponíveis.",
         "likes": "curtidas",
-        "load_error": "Não foi possível carregar os comentários."
+        "load_error": "Não foi possível carregar os comentários.",
+        "anonymous": "Anônimo",
+        "end_of_list": "Não há mais comentários."
     }
 }
