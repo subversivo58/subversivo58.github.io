@@ -896,6 +896,8 @@
         "public_profile": "Show my profile in comments",
         "public_profile_description": "When enabled, your wallet alias and custom avatar will be shown when available.",
         "likes": "likes",
-        "load_error": "Could not load the comments."
+        "load_error": "Could not load the comments.",
+        "anonymous": "Anonymous",
+        "end_of_list": "No more comments."
     }
 }
