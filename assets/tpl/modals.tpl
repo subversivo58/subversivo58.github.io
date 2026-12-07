@@ -341,7 +341,6 @@
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="notes-new-pane" role="tabpanel" aria-labelledby="notes-new-tab">
                         <form id="fasts-notes-form" class="notes-form" action="/notes" method="post" accept-charset="utf-8">
-                            <p id="fasts-notes-form-status" class="small mt-2 mb-0" role="status" hidden></p>
                             <div class="row">
                                 <div class="col-12">
                                     <div class="nf">
