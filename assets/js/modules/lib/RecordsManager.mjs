@@ -14,7 +14,8 @@ export default class RecordsManager {
         jwtManager,
         root,
         analytics = null,
-        getLanguage = null
+        getLanguage = null,
+        confirmAction = null
     } = {}) {
         if (
             typeof endpoint !== "string" ||
@@ -35,6 +36,7 @@ export default class RecordsManager {
         this.jwtManager = jwtManager;
         this.root = root;
         this.analytics = analytics || null;
+        this.confirmAction = confirmAction;
         this.getLanguage = typeof getLanguage === "function"
             ? getLanguage
             : () => PolicyHandler.language;
@@ -475,7 +477,7 @@ export default class RecordsManager {
             return;
         }
 
-        const confirmed = confirm(
+        const confirmed = await this.confirmAction(
             `Deseja realmente excluir o registro #${recordId} ` +
             `da tabela ${this.tables[table].label}?`
         );
@@ -593,7 +595,7 @@ export default class RecordsManager {
         const state = this.state.comments;
         if (state.loading || state.deleting) return;
 
-        if (!confirm("Deseja realmente excluir este comentário?")) return;
+        if (!await this.confirmAction("Deseja realmente excluir este comentário?")) return;
 
         state.deleting = true;
         state.error = null;
@@ -698,7 +700,7 @@ export default class RecordsManager {
             return;
         }
 
-        const confirmed = confirm(
+        const confirmed = await this.confirmAction(
             `Deseja realmente excluir os registros da tabela ` +
             `${this.tables[table].label} entre ${from} e ${to}?\n\n` +
             "Essa operação não pode ser desfeita."
@@ -781,7 +783,7 @@ export default class RecordsManager {
 
         if (state.loading || state.deleting) return;
 
-        const confirmed = confirm(
+        const confirmed = await this.confirmAction(
             `ATENÇÃO!\n\n` +
             `Você está prestes a excluir TODOS os registros ` +
             `da tabela ${this.tables[table].label}.\n\n` +
