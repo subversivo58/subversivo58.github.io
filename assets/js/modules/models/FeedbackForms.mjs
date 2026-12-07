@@ -197,18 +197,10 @@ export const initFeedbackForms = ({ i18n }) => {
 
             form.reset();
             if (form.id === "feedback-form") setRating(0);
-            if (form.id === "fasts-notes-form") {
-                showStatus(keys.ok, "text-success");
-            } else {
-                Toaster.success(i18n.getWord(keys.ok));
-            }
+            Toaster.success(i18n.getWord(keys.ok));
         } catch (error) {
             console.error("[FORM]:", error);
-            if (form.id === "fasts-notes-form") {
-                showStatus(keys.fail, "text-danger");
-            } else {
-                Toaster.error(i18n.getWord(keys.fail));
-            }
+            Toaster.error(i18n.getWord(keys.fail));
         } finally {
             controls.forEach((control, index) => {
                 control.disabled = previouslyDisabled[index];
