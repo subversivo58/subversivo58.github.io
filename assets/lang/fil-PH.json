@@ -895,6 +895,7 @@
         "endpoint_missing": "Hindi naka-configure ang server ng mga komento.",
         "public_profile": "Ipakita ang aking profile sa mga komento",
         "public_profile_description": "Kapag naka-on, ipapakita ang alias ng iyong wallet at custom na avatar kung mayroon.",
-        "likes": "mga like"
+        "likes": "mga like",
+        "load_error": "Hindi ma-load ang mga komento."
     }
 }
