@@ -895,6 +895,7 @@
         "endpoint_missing": "El servidor de comentarios no está configurado.",
         "public_profile": "Mostrar mi perfil en los comentarios",
         "public_profile_description": "Si está activado, se mostrarán tu alias de la cartera y tu avatar personalizado, si están disponibles.",
-        "likes": "me gusta"
+        "likes": "me gusta",
+        "load_error": "No se pudieron cargar los comentarios."
     }
 }
