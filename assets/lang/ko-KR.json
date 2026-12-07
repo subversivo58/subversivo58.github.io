@@ -895,6 +895,7 @@
         "endpoint_missing": "댓글 서버가 설정되지 않았습니다.",
         "public_profile": "댓글에 내 프로필 표시",
         "public_profile_description": "활성화하면 지갑 별칭과 사용자 지정 아바타가 있는 경우 표시됩니다.",
-        "likes": "좋아요"
+        "likes": "좋아요",
+        "load_error": "댓글을 불러오지 못했습니다."
     }
 }
