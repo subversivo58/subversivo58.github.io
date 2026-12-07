@@ -523,7 +523,6 @@
 
                             <div class="d-flex w-100 mt-2">
                                 <form class="col-12 d-inline-block px-0 md-form" id="feedback-form" action="/feedback" method="post" accept-charset="utf-8">
-                                    <p id="feedback-form-status" class="small mt-2 mb-0" role="status" hidden></p>
                                     <input type="hidden" id="feedback-rating" name="rating" form="feedback-form" disabled>
                                     <div class="nf mt-2">
                                         <textarea id="feedback-textarea" placeholder=" " data-i18n-place="drawer.feedback.placeholder" class="nf-in nf-area i18n" rows="4" maxlength="500" required name="message"></textarea>
@@ -564,7 +563,6 @@
                 <div class="row">
                     <div class="col-12">
                         <form id="bugs-report-form" class="md-form" action="/bugs" method="post" accept-charset="utf-8">
-                            <p id="bugs-report-form-status" class="small mt-2 mb-0" role="status" hidden></p>
                             <div class="nf nf-inline mt-3">
                                 <select id="bugs-report-type" class="nf-in nf-select" name="type">
                                     <option class="i18n" selected value="custom" data-i18n-html="modals.bugs.custom"></option>
