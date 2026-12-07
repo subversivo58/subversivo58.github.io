@@ -830,10 +830,10 @@ class AdminPosts {
             element.removeAttribute('translated')
         })
 
-        title.textContent = 'Confirmar ação'
+        this.setKey(title, 'github_auth.confirm')
+        this.setKey(cancel, 'admin_dashboard.delete_modal.cancel')
+        this.setKey(confirm, 'github_auth.confirm')
         question.textContent = String(message)
-        cancel.textContent = 'Recusar'
-        confirm.textContent = 'Confirmar'
         postTitle.remove()
 
         return new Promise(resolve => {
