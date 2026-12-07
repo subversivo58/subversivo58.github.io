@@ -7,6 +7,7 @@
  */
 import { formatDateTime } from "../helpers/DateFormat.mjs";
 import PolicyHandler from "../models/PolicyHandler.mjs";
+import Toaster from "../models/Toaster.mjs";
 
 export default class RecordsManager {
     constructor({
@@ -441,15 +442,16 @@ export default class RecordsManager {
         const state = this.state[table];
 
         state.deleting = false;
+        state.message = null;
 
         await this.load(table, 1);
 
         if (error) {
-            state.error = error;
-            state.message = null;
-        } else if (message) {
-            state.message = message;
             state.error = null;
+            Toaster.error(error);
+        } else if (message) {
+            state.error = null;
+            Toaster.success(message);
         }
 
         this.render(table);
@@ -1279,14 +1281,6 @@ export default class RecordsManager {
             content += `
                 <div class="alert alert-danger rounded-0">
                     ${this.escapeHTML(state.error)}
-                </div>
-            `;
-        }
-
-        if (state.message) {
-            content += `
-                <div class="alert alert-success rounded-0">
-                    ${this.escapeHTML(state.message)}
                 </div>
             `;
         }
