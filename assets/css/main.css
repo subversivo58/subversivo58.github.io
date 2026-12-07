@@ -1316,7 +1316,8 @@ MEDIA QUERIES ____________________________________________________________*/
 }
 
 @media (min-width: 768px) {
-    .drawer-md {
+    .drawer-menu.drawer-container {
+        width: 100vw;
         max-width: 420px;
     }
 }
