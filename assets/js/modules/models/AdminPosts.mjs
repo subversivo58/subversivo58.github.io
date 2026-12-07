@@ -820,7 +820,7 @@ class AdminPosts {
         const title = modal.querySelector('#admin-delete-title')
         const question = modal.querySelector('.modal-body p:not([data-modal-status])')
         const postTitle = modal.querySelector('[data-post-title]')
-        const cancel = modal.querySelector('[data-modal-close].modal-footer button')
+        const cancel = modal.querySelector('.modal-footer [data-modal-close]')
         const confirm = modal.querySelector('[data-modal-confirm]')
 
         ;[title, question, cancel, confirm].forEach(element => {
