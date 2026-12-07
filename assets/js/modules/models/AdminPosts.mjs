@@ -11,6 +11,7 @@ import {
     formatDate
 } from '../helpers/DateFormat.mjs'
 import PolicyHandler from './PolicyHandler.mjs'
+import Toaster from './Toaster.mjs'
 
 class AdminPosts {
     /**
@@ -951,8 +952,10 @@ class AdminPosts {
                     sitemap: payload.updatedSitemap
                 })
 
-                status.className = 'alert alert-success rounded-0 mt-3 mb-0'
+                status.className = 'small mt-3 mb-0'
                 this.setKey(status, 'admin_dashboard.delete_modal.success')
+                Toaster.success(status.textContent)
+                status.hidden = true
 
                 if (this.editor.editingPost && this.editor.editingPost.slug === post.slug) {
                     this.editor.resetEditor()
@@ -966,8 +969,10 @@ class AdminPosts {
             } catch (error) {
                 console.error('[ADMIN POSTS]:', error)
                 this.analytics?.trackError?.('admin-posts', error)?.catch?.(() => {})
-                status.className = 'alert alert-danger rounded-0 mt-3 mb-0'
+                status.className = 'small mt-3 mb-0'
                 this.setKey(status, 'admin_dashboard.delete_modal.error')
+                Toaster.error(status.textContent)
+                status.hidden = true
                 this.editor.setStatus('delete_error', error.message)
 
                 window.setTimeout(() => {
