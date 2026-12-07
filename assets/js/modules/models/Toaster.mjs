@@ -53,10 +53,22 @@ const HOST_STYLES = `
         pointer-events: none;
     }
 
+    @media (max-width: 480px) {
+        .toaster-viewport {
+            padding: 16px 30px;
+        }
+    }
+
     .toast-wrapper {
         position: relative;
         width: 100%;
+        opacity: 1;
+        transition: opacity 1s ease;
         pointer-events: none;
+    }
+
+    .toast-wrapper.is-leaving {
+        opacity: 0;
     }
 
     .toast {
@@ -66,13 +78,7 @@ const HOST_STYLES = `
         padding: 22px 18px 18px 54px;
         border: 1px solid;
         border-radius: 8px;
-        opacity: 1;
-        transition: opacity 1.5s ease;
         pointer-events: auto;
-    }
-
-    .toast.is-leaving {
-        opacity: 0;
     }
 
     .toast-title {
@@ -223,8 +229,8 @@ const show = (type, message) => {
     activeToasts++
 
     window.setTimeout(() => {
-        toast.classList.add('is-leaving')
-    }, 1500)
+        wrapper.classList.add('is-leaving')
+    }, 2500)
 
     window.setTimeout(() => {
         wrapper.remove()
@@ -235,7 +241,7 @@ const show = (type, message) => {
             host = null
             stack = null
         }
-    }, 3000)
+    }, 3500)
 }
 
 const Toaster = Object.freeze({
