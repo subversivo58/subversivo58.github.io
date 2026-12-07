@@ -895,6 +895,7 @@
         "endpoint_missing": "Yorum sunucusu yapılandırılmamış.",
         "public_profile": "Yorumlarda profilimi göster",
         "public_profile_description": "Etkinleştirildiğinde, varsa cüzdan takma adınız ve özel avatarınız gösterilir.",
-        "likes": "beğeni"
+        "likes": "beğeni",
+        "load_error": "Yorumlar yüklenemedi."
     }
 }
