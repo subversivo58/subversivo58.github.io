@@ -63,7 +63,7 @@ const HOST_STYLES = `
         position: relative;
         width: 100%;
         opacity: 1;
-        transition: opacity 1s ease;
+        transition: opacity 0.5s ease;
         pointer-events: none;
     }
 
@@ -107,7 +107,6 @@ const HOST_STYLES = `
         width: 46px;
         height: 46px;
         box-sizing: border-box;
-        border: 3px solid;
         border-radius: 50%;
         object-fit: cover;
         pointer-events: none;
@@ -119,9 +118,6 @@ const HOST_STYLES = `
         color: #155724;
     }
 
-    .toast-success .toast-icon {
-        border-color: #dff0e3;
-    }
 
     .toast-info {
         background: #dceff2;
@@ -129,9 +125,6 @@ const HOST_STYLES = `
         color: #0c5460;
     }
 
-    .toast-info .toast-icon {
-        border-color: #dceff2;
-    }
 
     .toast-error {
         background: #f5dfe1;
@@ -139,9 +132,6 @@ const HOST_STYLES = `
         color: #721c24;
     }
 
-    .toast-error .toast-icon {
-        border-color: #f5dfe1;
-    }
 
     .toast-warning {
         background: #fff2cc;
@@ -149,9 +139,6 @@ const HOST_STYLES = `
         color: #856404;
     }
 
-    .toast-warning .toast-icon {
-        border-color: #fff2cc;
-    }
 `
 
 let host = null
@@ -230,7 +217,7 @@ const show = (type, message) => {
 
     window.setTimeout(() => {
         wrapper.classList.add('is-leaving')
-    }, 2500)
+    }, 3500)
 
     window.setTimeout(() => {
         wrapper.remove()
@@ -241,7 +228,7 @@ const show = (type, message) => {
             host = null
             stack = null
         }
-    }, 3500)
+    }, 4000)
 }
 
 const Toaster = Object.freeze({
