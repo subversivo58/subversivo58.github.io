@@ -896,6 +896,8 @@
         "public_profile": "Tampilkan profil saya di komentar",
         "public_profile_description": "Jika diaktifkan, alias dompet dan avatar khusus Anda akan ditampilkan jika tersedia.",
         "likes": "suka",
-        "load_error": "Tidak dapat memuat komentar."
+        "load_error": "Tidak dapat memuat komentar.",
+        "anonymous": "Anonim",
+        "end_of_list": "Tidak ada komentar lagi."
     }
 }
