@@ -896,6 +896,8 @@
         "public_profile": "Mein Profil in Kommentaren anzeigen",
         "public_profile_description": "Wenn aktiviert, werden Ihr Wallet-Alias und Ihr benutzerdefinierter Avatar angezeigt, sofern vorhanden.",
         "likes": "Gefällt mir",
-        "load_error": "Die Kommentare konnten nicht geladen werden."
+        "load_error": "Die Kommentare konnten nicht geladen werden.",
+        "anonymous": "Anonym",
+        "end_of_list": "Keine weiteren Kommentare."
     }
 }
