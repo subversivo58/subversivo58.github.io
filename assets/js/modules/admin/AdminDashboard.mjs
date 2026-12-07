@@ -295,8 +295,11 @@ export const initAdminDashboard = async ({
 
     wysiwygEditor.mount();
 
-    recordsManager.confirmAction = message =>
+    const confirmAdminAction = message =>
         wysiwygEditor.adminPosts.confirmAction(message);
+
+    adminSession.setConfirmAction(confirmAdminAction);
+    recordsManager.confirmAction = confirmAdminAction;
 
     const footoodles = new Footoodles({
         getApi: adminSession.getApi,
@@ -305,8 +308,7 @@ export const initAdminDashboard = async ({
         branch,
         analytics,
         translate: key => i18n.getWord(key),
-        confirmAction: message =>
-            wysiwygEditor.adminPosts.confirmAction(message)
+        confirmAction: confirmAdminAction
     });
 
     await footoodles.mount({
