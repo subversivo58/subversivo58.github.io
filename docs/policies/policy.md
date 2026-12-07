@@ -53,7 +53,7 @@ Confira nossa seção [**Glossário**](#policy-section-7 "glossário")(data-anch
 
 5.1- Este Site nomeou Lauro de Moraes como seu Data Protection Officer ([DPO](https://en.wikipedia.org/wiki/Data_Protection_Officer "DPO Wikipedia English")(target="_blank" rel="nofollow noopener" class="ext-link-icon")).
 
-5.2- O Usuário pode entrar em contato com o DPO através da [página dedicada do DPO](./dpo.html "DPO"), na guia de configurações do Usuário ou no seguinte endereço de e-mail [dpo.subversivo58@gmail.com](mailto:dpo.subversivo58@gmail.com?subject=DPO%20-%20Contato%20Sobre%20Politicas%20do%20Site "DPO email contact")(target="_blank" rel="nofollow noopener" class="ext-link-icon").
+5.2- O Usuário pode entrar em contato com o DPO através da [página dedicada do DPO](./dpo.html "DPO"), na guia de configurações do Usuário ou no seguinte endereço de e-mail [subversivo58+dpo@gmail.com](mailto:subversivo58+dpo@gmail.com?subject=DPO%20-%20Contato%20Sobre%20Politicas%20do%20Site "DPO email contact")(target="_blank" rel="nofollow noopener" class="ext-link-icon").
 
 5.3- As solicitações serão respondidas em até **30 dias**, nos termos da regulamentação aplicável a agentes de tratamento de pequeno porte.
 

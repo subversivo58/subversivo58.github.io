@@ -31,7 +31,7 @@ Este Site **não coleta dados pessoais sensíveis** (Art. 5º, II, LGPD).
 
 ▪️ Direitos do Titular (LGPD, Art. 18){class="h6 font-weight-bold text-decoration-underline mt-4"}
 
-O titular pode exercer seus direitos mediante solicitação ao DPO através da [página dedicada do DPO](./dpo.html "DPO") ou do e-mail `dpo.subversivo58@gmail.com`, requerendo:
+O titular pode exercer seus direitos mediante solicitação ao DPO através da [página dedicada do DPO](./dpo.html "DPO") ou do e-mail `subversivo58+dpo@gmail.com`, requerendo:
 
 - confirmação da existência de tratamento;
 - acesso aos dados;
