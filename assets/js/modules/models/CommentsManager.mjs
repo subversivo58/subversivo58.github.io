@@ -9,6 +9,7 @@
 
 import UnicodePicker from "../editors/UnicodePicker.mjs";
 import { formatRelativeTime } from "../helpers/DateFormat.mjs";
+import Toaster from "./Toaster.mjs";
 
 const MAX_COMMENT_LENGTH = 2000;
 const COMMENTS_ENDPOINT = "/v1/comments";
@@ -134,7 +135,6 @@ export default class CommentsManager {
         this.counter = null;
         this.sendButton = null;
         this.emojiButton = null;
-        this.status = null;
         this.likeButton = null;
         this.likeCount = null;
         this.avatarPreview = null;
@@ -257,7 +257,6 @@ export default class CommentsManager {
             "    white-space: pre-line;",
             "    pointer-events: none;",
             "}",
-            ".post-comments-status:empty { display: none; }",
             ".post-comments-composer[hidden] { display: none !important; }",
             ".post-comment-item { display: flex; align-items: flex-start; gap: 12px; padding: 22px 0; border-bottom: 1px solid rgba(108, 117, 125, .2); }",
             ".post-comment-avatar { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; object-fit: cover; }",
@@ -272,13 +271,6 @@ export default class CommentsManager {
 
         const wrapper = createElement("div", "post-comments-composer mt-4");
         wrapper.dataset.commentsComposer = "";
-
-        this.status = createElement(
-            "div",
-            "post-comments-status alert small d-none mb-3"
-        );
-        this.status.setAttribute("role", "status");
-        this.status.setAttribute("aria-live", "polite");
 
         const editorGroup = createElement(
             "div",
@@ -396,7 +388,6 @@ export default class CommentsManager {
 
         toolbar.append(this.emojiButton, this.sendButton);
         wrapper.append(
-            this.status,
             composerMain,
             publicProfileControl,
             toolbar
@@ -484,7 +475,10 @@ export default class CommentsManager {
         const endpoint = this.settings?.jwt?.records?.endpoint;
 
         if (typeof endpoint !== "string" || !endpoint) {
-            this.showCommentsEnd("Não foi possível carregar os comentários.");
+            Toaster.error(this.translate(
+                "comments.load_error",
+                "Não foi possível carregar os comentários."
+            ));
             return;
         }
 
@@ -546,12 +540,10 @@ export default class CommentsManager {
         } catch (error) {
             console.error("[COMMENTS]: Could not load public comments.", error);
             this.commentsHasMore = false;
-            this.showCommentsEnd(
-                this.translate(
-                    "comments.load_error",
-                    "Não foi possível carregar os comentários."
-                )
-            );
+            Toaster.error(this.translate(
+                "comments.load_error",
+                "Não foi possível carregar os comentários."
+            ));
         } finally {
             this.commentsLoading = false;
         }
@@ -888,32 +880,6 @@ export default class CommentsManager {
     }
 
     /**
-     * Shows a status message above the composer.
-     * @param {string} message
-     * @param {"success"|"error"} type
-     */
-    showStatus(message, type = "error") {
-        this.status.textContent = message;
-        this.status.classList.remove(
-            "d-none",
-            "alert-success",
-            "alert-danger"
-        );
-        this.status.classList.add(
-            type === "success" ? "alert-success" : "alert-danger"
-        );
-    }
-
-    /**
-     * Clears the status message.
-     */
-    clearStatus() {
-        this.status.textContent = "";
-        this.status.classList.add("d-none");
-        this.status.classList.remove("alert-success", "alert-danger");
-    }
-
-    /**
      * Resets the editor and the post-like selection.
      */
     resetComposer() {
@@ -1068,7 +1034,6 @@ export default class CommentsManager {
         }
 
         this.setSubmitting(true);
-        this.clearStatus();
 
         let signingPromise;
 
@@ -1081,9 +1046,9 @@ export default class CommentsManager {
             });
         } catch (error) {
             this.setSubmitting(false);
-            this.showStatus(this.translate(
+            Toaster.error(this.translate(
                 "comments.signing_error",
-                "Não foi possível assinar o comentário. Tente novamente."
+                "Não foi possível iniciar a assinatura do comentário."
             ));
             console.error("[COMMENTS]: Could not open the signing flow.", error);
             return;
@@ -1115,7 +1080,7 @@ export default class CommentsManager {
             const endpoint = this.settings?.jwt?.records?.endpoint;
 
             if (typeof endpoint !== "string" || !endpoint) {
-                this.showStatus(this.translate(
+                Toaster.error(this.translate(
                     "comments.endpoint_missing",
                     "O servidor de comentários não está configurado."
                 ));
@@ -1154,7 +1119,7 @@ export default class CommentsManager {
                     }
                 );
             } catch (error) {
-                this.showStatus(this.translate(
+                Toaster.error(this.translate(
                     "comments.connection_error",
                     "Erro de comunicação com o servidor."
                 ));
@@ -1169,10 +1134,10 @@ export default class CommentsManager {
                 }
 
                 this.resetComposer();
-                this.showStatus(this.translate(
+                Toaster.success(this.translate(
                     "comments.success",
-                    "Comentário enviado com sucesso! Aguardando moderação."
-                ), "success");
+                    "Comentário enviado com sucesso!"
+                ));
                 return;
             }
 
@@ -1188,19 +1153,15 @@ export default class CommentsManager {
                 "Não foi possível enviar o comentário. Tente novamente."
             ];
 
-            this.showStatus(this.translate(message[0], message[1]));
+            Toaster.error(this.translate(message[0], message[1]));
         } catch (error) {
             if (this.isSignatureCancellation(error)) {
                 this.resetComposer();
-                this.showStatus(this.translate(
+                Toaster.error(this.translate(
                     "comments.signature_declined",
-                    "Você recusou assinar o comentário."
+                    "A assinatura do comentário foi recusada."
                 ));
             } else {
-                this.showStatus(this.translate(
-                    "comments.signing_error",
-                    "Não foi possível assinar o comentário. Tente novamente."
-                ));
                 console.error("[COMMENTS]: Could not sign or prepare the comment.", error);
             }
         } finally {
