@@ -188,14 +188,12 @@ export default class CommentsManager {
     }
 
     /**
-     * Returns a translated message, using the supplied fallback when the key is unavailable.
+     * Returns the message stored in the active language dictionary.
      * @param {string} key
-     * @param {string} fallback
      * @return {string}
      */
-    translate(key, fallback) {
-        const value = this.i18n?.getWord?.(key);
-        return typeof value === "string" && value ? value : fallback;
+    translate(key) {
+        return this.i18n.getWord(key);
     }
 
     /**
@@ -287,14 +285,8 @@ export default class CommentsManager {
         this.editor.contentEditable = "true";
         this.editor.setAttribute("role", "textbox");
         this.editor.setAttribute("aria-multiline", "true");
-        this.editor.setAttribute("data-placeholder", this.translate(
-            "comments.placeholder",
-            "• Escreva em texto simples.\n• Você pode usar emojis.\n• Formatações serão removidas."
-        ));
-        this.editor.setAttribute("aria-label", this.translate(
-            "comments.placeholder",
-            "Escreva em texto simples. Você pode usar emojis. Formatações serão removidas."
-        ));
+        this.editor.setAttribute("data-placeholder", this.translate("comments.placeholder"));
+        this.editor.setAttribute("aria-label", this.translate("comments.placeholder"));
 
         this.counter = createElement(
             "small",
@@ -337,20 +329,14 @@ export default class CommentsManager {
         const publicProfileLabel = createElement(
             "label",
             "custom-control-label",
-            this.translate(
-                "comments.public_profile",
-                "Exibir meu perfil nos comentários"
-            )
+            this.translate("comments.public_profile")
         );
         publicProfileLabel.htmlFor = this.publicProfileSwitch.id;
 
         const publicProfileDescription = createElement(
             "small",
             "form-text text-muted",
-            this.translate(
-                "comments.public_profile_description",
-                "Quando ativado, seu alias e seu avatar personalizado serão exibidos, se disponíveis."
-            )
+            this.translate("comments.public_profile_description")
         );
 
         publicProfileControl.append(
@@ -372,17 +358,14 @@ export default class CommentsManager {
         this.emojiButton.type = "button";
         this.emojiButton.setAttribute(
             "aria-label",
-            this.translate("comments.insert_emoji", "Inserir emoji")
+            this.translate("comments.insert_emoji")
         );
-        this.emojiButton.title = this.translate(
-            "comments.insert_emoji",
-            "Inserir emoji"
-        );
+        this.emojiButton.title = this.translate("comments.insert_emoji");
 
         this.sendButton = createElement(
             "button",
             "btn btn-primary btn-sm rounded-0",
-            this.translate("comments.send", "Enviar comentário")
+            this.translate("comments.send")
         );
         this.sendButton.type = "button";
 
@@ -475,10 +458,7 @@ export default class CommentsManager {
         const endpoint = this.settings?.jwt?.records?.endpoint;
 
         if (typeof endpoint !== "string" || !endpoint) {
-            Toaster.error(this.translate(
-                "comments.load_error",
-                "Não foi possível carregar os comentários."
-            ));
+            Toaster.error(this.translate("comments.load_error"));
             return;
         }
 
@@ -540,10 +520,7 @@ export default class CommentsManager {
         } catch (error) {
             console.error("[COMMENTS]: Could not load public comments.", error);
             this.commentsHasMore = false;
-            Toaster.error(this.translate(
-                "comments.load_error",
-                "Não foi possível carregar os comentários."
-            ));
+            Toaster.error(this.translate("comments.load_error"));
         } finally {
             this.commentsLoading = false;
         }
@@ -607,7 +584,7 @@ export default class CommentsManager {
             "post-comment-author",
             typeof comment.alias === "string" && comment.alias.trim()
                 ? comment.alias.trim()
-                : "Anonymous"
+                : this.translate("comments.anonymous")
         );
 
         meta.appendChild(name);
@@ -707,7 +684,7 @@ export default class CommentsManager {
      * Displays the end-of-list message and stops pagination.
      * @param {string} [message]
      */
-    showCommentsEnd(message = "Sem mais comentários.") {
+    showCommentsEnd(message = this.translate("comments.end_of_list")) {
         if (!this.commentsList) {
             return;
         }
@@ -1039,17 +1016,11 @@ export default class CommentsManager {
 
         try {
             signingPromise = this.authChain.signAction(payload, {
-                reason: this.translate(
-                    "comments.signature_reason",
-                    "Assinar comentário"
-                )
+                reason: this.translate("comments.signature_reason")
             });
         } catch (error) {
             this.setSubmitting(false);
-            Toaster.error(this.translate(
-                "comments.signing_error",
-                "Não foi possível iniciar a assinatura do comentário."
-            ));
+            Toaster.error(this.translate("comments.signing_error"));
             console.error("[COMMENTS]: Could not open the signing flow.", error);
             return;
         }
@@ -1080,10 +1051,7 @@ export default class CommentsManager {
             const endpoint = this.settings?.jwt?.records?.endpoint;
 
             if (typeof endpoint !== "string" || !endpoint) {
-                Toaster.error(this.translate(
-                    "comments.endpoint_missing",
-                    "O servidor de comentários não está configurado."
-                ));
+                Toaster.error(this.translate("comments.endpoint_missing"));
                 return;
             }
 
@@ -1119,10 +1087,7 @@ export default class CommentsManager {
                     }
                 );
             } catch (error) {
-                Toaster.error(this.translate(
-                    "comments.connection_error",
-                    "Erro de comunicação com o servidor."
-                ));
+                Toaster.error(this.translate("comments.connection_error"));
                 console.error("[COMMENTS]: Request failed.", error);
                 return;
             }
@@ -1134,33 +1099,23 @@ export default class CommentsManager {
                 }
 
                 this.resetComposer();
-                Toaster.success(this.translate(
-                    "comments.success",
-                    "Comentário enviado com sucesso! Aguardando moderação."
-                ));
+                Toaster.success(this.translate("comments.success"));
                 return;
             }
 
             const messages = {
-                400: ["comments.invalid_data", "Os dados enviados são inválidos."],
-                401: ["comments.authentication_failed", "Falha na autenticação ou verificação da assinatura."],
-                403: ["comments.unauthorized", "Operação não autorizada."],
-                500: ["comments.server_error", "Erro interno do servidor."]
+                400: "comments.invalid_data",
+                401: "comments.authentication_failed",
+                403: "comments.unauthorized",
+                500: "comments.server_error"
             };
 
-            const message = messages[response.status] || [
-                "comments.request_failed",
-                "Não foi possível enviar o comentário. Tente novamente."
-            ];
-
-            Toaster.error(this.translate(message[0], message[1]));
+            const message = messages[response.status] || "comments.request_failed";
+            Toaster.error(this.translate(message));
         } catch (error) {
             if (this.isSignatureCancellation(error)) {
                 this.resetComposer();
-                Toaster.error(this.translate(
-                    "comments.signature_declined",
-                    "A assinatura do comentário foi recusada."
-                ));
+                Toaster.error(this.translate("comments.signature_declined"));
             } else {
                 console.error("[COMMENTS]: Could not sign or prepare the comment.", error);
             }
