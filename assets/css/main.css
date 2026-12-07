@@ -1315,11 +1315,9 @@ MEDIA QUERIES ____________________________________________________________*/
     width: 100vw;
 }
 
-@media (min-width: 768px) {
-    .drawer-menu.drawer-container {
-        width: 100vw;
-        max-width: 370px;
-    }
+.drawer-menu.drawer-container {
+    width: min(370px, calc(100vw - 50px)) !important;
+    max-width: 370px;
 }
 
 /**____________________________________________________________________________
