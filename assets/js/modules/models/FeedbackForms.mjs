@@ -8,6 +8,7 @@
 "use strict";
 
 import { dc } from "../helpers/Exporter.mjs";
+import Toaster from "./Toaster.mjs";
 
 const FORM_STATUS = {
     "bugs-report-form": {
@@ -197,9 +198,15 @@ export const initFeedbackForms = ({ i18n }) => {
             form.reset();
             if (form.id === "feedback-form") setRating(0);
             showStatus(keys.ok, "text-success");
+            if (form.id === "feedback-form") {
+                Toaster.success(i18n.getWord(keys.ok));
+            }
         } catch (error) {
             console.error("[FORM]:", error);
             showStatus(keys.fail, "text-danger");
+            if (form.id === "feedback-form") {
+                Toaster.error(i18n.getWord(keys.fail));
+            }
         } finally {
             controls.forEach((control, index) => {
                 control.disabled = previouslyDisabled[index];
