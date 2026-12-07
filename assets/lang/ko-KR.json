@@ -896,6 +896,8 @@
         "public_profile": "댓글에 내 프로필 표시",
         "public_profile_description": "활성화하면 지갑 별칭과 사용자 지정 아바타가 있는 경우 표시됩니다.",
         "likes": "좋아요",
-        "load_error": "댓글을 불러오지 못했습니다."
+        "load_error": "댓글을 불러오지 못했습니다.",
+        "anonymous": "익명",
+        "end_of_list": "더 이상 댓글이 없습니다."
     }
 }
