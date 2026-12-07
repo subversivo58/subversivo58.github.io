@@ -26,13 +26,14 @@ class Footoodles {
      * @param {string} options.settingsPath
      * @param {Function} options.translate - Translation function.
      */
-    constructor({ getApi, ensureSession, repo, branch, settingsPath, translate, analytics = null } = {}) {
+    constructor({ getApi, ensureSession, repo, branch, settingsPath, translate, analytics = null, confirmAction = null } = {}) {
         this.getApi = getApi
         this.ensureSession = ensureSession
         this.repo = repo
         this.branch = branch
         this.translate = translate
         this.analytics = analytics || null
+        this.confirmAction = confirmAction
 
         this.posts = new PostManager({ settingsPath, analytics: this.analytics })
         this.images = new ImageProcessor({ auto: true })
@@ -600,7 +601,7 @@ class Footoodles {
      * @return {Promise<void>}
      */
     async confirmRemove(id) {
-        if (!window.confirm(this.tr('delete_confirm'))) return
+        if (!await this.confirmAction(this.tr('delete_confirm'))) return
 
         if (this.panel) this.panel.hidden = false
         this.setStatus('deleting')
