@@ -879,6 +879,7 @@
     },
     "comments": {
         "title": "comentarios",
+        "chat": "Chat",
         "placeholder": "• Escribe en texto sin formato.\n• Puedes usar emojis.\n• Se eliminará el formato.",
         "insert_emoji": "Insertar emoji",
         "send": "Publicar comentario",
