@@ -879,6 +879,7 @@
     },
     "comments": {
         "title": "yorumlar",
+        "chat": "Sohbet",
         "placeholder": "• Düz metin olarak yazın.\n• Emoji kullanabilirsiniz.\n• Biçimlendirme kaldırılacaktır.",
         "insert_emoji": "Emoji ekle",
         "send": "Yorumu gönder",
