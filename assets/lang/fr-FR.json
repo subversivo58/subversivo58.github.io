@@ -879,6 +879,7 @@
     },
     "comments": {
         "title": "commentaires",
+        "chat": "Discussion",
         "placeholder": "• Écrivez en texte brut.\n• Vous pouvez utiliser des émojis.\n• La mise en forme sera supprimée.",
         "insert_emoji": "Insérer un emoji",
         "send": "Publier le commentaire",
