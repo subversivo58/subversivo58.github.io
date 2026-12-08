@@ -879,6 +879,7 @@
     },
     "comments": {
         "title": "comments",
+        "chat": "Chat",
         "placeholder": "• Write in plain text.\n• You can use emojis.\n• Formatting will be removed.",
         "insert_emoji": "Insert emoji",
         "send": "Post comment",
