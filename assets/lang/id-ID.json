@@ -879,6 +879,7 @@
     },
     "comments": {
         "title": "komentar",
+        "chat": "Chat",
         "placeholder": "• Tulis dalam teks biasa.\n• Anda dapat menggunakan emoji.\n• Pemformatan akan dihapus.",
         "insert_emoji": "Sisipkan emoji",
         "send": "Kirim komentar",
