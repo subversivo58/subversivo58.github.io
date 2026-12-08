@@ -879,6 +879,7 @@
     },
     "comments": {
         "title": "mga komento",
+        "chat": "Chat",
         "placeholder": "• Sumulat gamit ang simpleng teksto.\n• Maaari kang gumamit ng emoji.\n• Aalisin ang pag-format.",
         "insert_emoji": "Maglagay ng emoji",
         "send": "Ipadala ang komento",
