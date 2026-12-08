@@ -879,6 +879,7 @@
     },
     "comments": {
         "title": "评论",
+        "chat": "聊天",
         "placeholder": "• 请使用纯文本输入。\n• 可以使用表情符号。\n• 格式设置将被移除。",
         "insert_emoji": "插入表情符号",
         "send": "发布评论",
