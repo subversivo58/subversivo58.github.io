@@ -657,6 +657,7 @@ export default class CommentsManager {
             this.isAuthenticated() &&
             item.dataset.allowChatInvite === "true" &&
             Boolean(item.dataset.identityId) &&
+            item.dataset.identityId !== this.session.id &&
             typeof this.authChain?.openChat === "function";
 
         let button = column.querySelector("[data-comment-chat]");
