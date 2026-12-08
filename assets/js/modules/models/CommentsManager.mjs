@@ -683,7 +683,10 @@ export default class CommentsManager {
                 return;
             }
 
-            this.authChain.openChat(item.dataset.identityId);
+            const isFirefox = /Firefox\//i.test(navigator.userAgent);
+            this.authChain.openChat(item.dataset.identityId, {
+                popup: isFirefox
+            });
         });
 
         column.appendChild(button);
