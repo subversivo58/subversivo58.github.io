@@ -257,8 +257,10 @@ export default class CommentsManager {
             "}",
             ".post-comments-composer[hidden] { display: none !important; }",
             ".post-comment-item { display: flex; align-items: flex-start; gap: 12px; padding: 22px 0; border-bottom: 1px solid rgba(108, 117, 125, .2); }",
+            ".post-comment-avatar-column { display: flex; flex: 0 0 40px; flex-direction: column; align-items: center; gap: 6px; }",
             ".post-comment-avatar { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; object-fit: cover; }",
             ".post-comment-avatar-fallback { display: flex; align-items: center; justify-content: center; background: #e9ecef; color: #6c757d; font-size: 20px; }",
+            ".post-comment-chat { padding: 2px 6px; font-size: 11px; line-height: 1.3; }",
             ".post-comment-main { flex: 1 1 auto; min-width: 0; }",
             ".post-comment-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 5px; }",
             ".post-comment-content { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }",
@@ -577,6 +579,17 @@ export default class CommentsManager {
             avatarElement.decoding = "async";
         }
 
+        const avatarColumn = createElement("div", "post-comment-avatar-column");
+        avatarColumn.appendChild(avatarElement);
+
+        item.dataset.identityId =
+            typeof comment.identity_id === "string" ? comment.identity_id : "";
+        item.dataset.allowChatInvite =
+            comment.allow_chat_invite === true ||
+            Number(comment.allow_chat_invite) === 1
+                ? "true"
+                : "false";
+
         const main = createElement("div", "post-comment-main");
         const meta = createElement("div", "post-comment-meta");
         const name = createElement(
@@ -619,9 +632,60 @@ export default class CommentsManager {
         );
 
         main.append(meta, content);
-        item.append(avatarElement, main);
+        item.append(avatarColumn, main);
+        this.updateChatInviteButton(item);
 
         return item;
+    }
+
+    /**
+     * Adds or removes the chat invitation button according to the author's
+     * current permission and the viewer's AuthChain session.
+     * @param {HTMLElement} item
+     */
+    updateChatInviteButton(item) {
+        if (!item) {
+            return;
+        }
+
+        const column = item.querySelector(".post-comment-avatar-column");
+        if (!column) {
+            return;
+        }
+
+        const allowed =
+            this.isAuthenticated() &&
+            item.dataset.allowChatInvite === "true" &&
+            Boolean(item.dataset.identityId) &&
+            typeof this.authChain?.openChat === "function";
+
+        let button = column.querySelector("[data-comment-chat]");
+
+        if (!allowed) {
+            button?.remove();
+            return;
+        }
+
+        if (button) {
+            return;
+        }
+
+        button = createElement(
+            "button",
+            "btn btn-success btn-sm rounded-0 post-comment-chat",
+            "Chat"
+        );
+        button.type = "button";
+        button.dataset.commentChat = "";
+        button.addEventListener("click", () => {
+            if (!this.isAuthenticated()) {
+                return;
+            }
+
+            this.authChain.openChat(item.dataset.identityId);
+        });
+
+        column.appendChild(button);
     }
 
     /**
@@ -763,6 +827,10 @@ export default class CommentsManager {
      */
     async handleAuthChange(session) {
         this.session = session || null;
+
+        this.commentsList?.querySelectorAll(".post-comment-item").forEach(item => {
+            this.updateChatInviteButton(item);
+        });
 
         const authenticated = this.isAuthenticated();
 
@@ -1003,7 +1071,8 @@ export default class CommentsManager {
             post_id: this.postId,
             identity_id: session.id,
             content,
-            liked: this.liked
+            liked: this.liked,
+            allow_chat_invite: session.allowHostChatInvite === true
         };
 
         if (alias) {
@@ -1060,6 +1129,7 @@ export default class CommentsManager {
                 identity_id: session.id,
                 content,
                 liked: payload.liked,
+                allow_chat_invite: payload.allow_chat_invite,
                 node_url: session.serverUrl,
                 signature: signed.signature,
                 signed_payload: signed.payloadText
