@@ -913,6 +913,7 @@
     },
     "comments": {
         "title": "comentários",
+        "chat": "Conversar",
         "placeholder": "• Escreva em texto simples.\n• Você pode usar emojis.\n• Formatações serão removidas.",
         "insert_emoji": "Inserir emoji",
         "send": "Enviar comentário",
