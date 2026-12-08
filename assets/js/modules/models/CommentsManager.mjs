@@ -673,7 +673,7 @@ export default class CommentsManager {
         button = createElement(
             "button",
             "btn btn-success btn-sm rounded-0 post-comment-chat",
-            "Chat"
+            this.translate("comments.chat")
         );
         button.type = "button";
         button.dataset.commentChat = "";
