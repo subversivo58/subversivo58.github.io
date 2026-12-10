@@ -1109,13 +1109,6 @@ export default class CommentsManager {
                 throw new Error("The wallet did not return a signed payload.");
             }
 
-            console.info("[COMMENTS: SIGNATURE DIAGNOSTIC]", {
-                sessionIdentityId: session.id,
-                signedIdentityId: signed.id || null,
-                identityIdMatches: signed.id === session.id,
-                publicKey: signed.publicKey || null
-            });
-
             let avatar = null;
 
             if (this.publicProfileEnabled) {
@@ -1194,7 +1187,9 @@ export default class CommentsManager {
             const message = messages[response.status] || "comments.request_failed";
             Toaster.error(this.translate(message));
         } catch (error) {
-            if (this.isSignatureCancellation(error)) {
+            if (String(error?.message || "").includes("The active wallet identity has changed")) {
+                Toaster.error(this.translate("comments.authentication_failed"));
+            } else if (this.isSignatureCancellation(error)) {
                 this.resetComposer();
                 Toaster.error(this.translate("comments.signature_declined"));
             } else {
