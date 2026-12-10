@@ -197,10 +197,16 @@ export default class CommentsManager {
     }
 
     /**
-     * Adds the composer controls below the comments list.
+     * Adds the composer controls above the comments list.
      */
     mountComposer() {
-        if (this.root.querySelector("[data-comments-composer]")) {
+        const existingComposer = this.root.querySelector("[data-comments-composer]");
+        const commentsList = this.root.querySelector("[data-comments-list]");
+
+        if (existingComposer) {
+            if (commentsList && existingComposer.nextElementSibling !== commentsList) {
+                commentsList.insertAdjacentElement("beforebegin", existingComposer);
+            }
             return;
         }
 
@@ -380,7 +386,7 @@ export default class CommentsManager {
 
         const list = this.root.querySelector("[data-comments-list]");
         if (list) {
-            list.insertAdjacentElement("afterend", wrapper);
+            list.insertAdjacentElement("beforebegin", wrapper);
         } else {
             this.root.appendChild(wrapper);
         }
