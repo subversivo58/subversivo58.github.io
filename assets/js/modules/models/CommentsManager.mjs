@@ -1109,6 +1109,13 @@ export default class CommentsManager {
                 throw new Error("The wallet did not return a signed payload.");
             }
 
+            console.info("[COMMENTS: SIGNATURE DIAGNOSTIC]", {
+                sessionIdentityId: session.id,
+                signedIdentityId: signed.id || null,
+                identityIdMatches: signed.id === session.id,
+                publicKey: signed.publicKey || null
+            });
+
             let avatar = null;
 
             if (this.publicProfileEnabled) {
