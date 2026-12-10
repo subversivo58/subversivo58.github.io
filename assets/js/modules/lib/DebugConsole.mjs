@@ -520,13 +520,56 @@ const pinButtonHtml = isAdminPage
         }
     })();
 
-    if (savedPosition) {
-        fab.style.left = `${savedPosition.x}px`;
-        fab.style.top = `${savedPosition.y}px`;
+    let hasSavedPosition = false;
+
+    /**
+     * Restores or adjusts the FAB position to keep it inside the viewport.
+     * @private
+     * @param {number} x - Desired horizontal position.
+     * @param {number} y - Desired vertical position.
+     * @return {void}
+     */
+    const applyFabPosition = (x, y) => {
+        const maxX = Math.max(0, window.innerWidth - fab.offsetWidth);
+        const maxY = Math.max(0, window.innerHeight - fab.offsetHeight);
+        const left = Math.min(Math.max(x, 0), maxX);
+        const top = Math.min(Math.max(y, 0), maxY);
+
+        fab.style.left = `${left}px`;
+        fab.style.top = `${top}px`;
         fab.style.transform = 'none';
-    }
+
+        try {
+            localStorage.setItem(
+                POSITION_KEY,
+                JSON.stringify({ x: left, y: top })
+            );
+        } catch {
+            // Ignore storage errors.
+        }
+    };
+
+    const restoreFabPosition = () => {
+        if (
+            !savedPosition ||
+            !Number.isFinite(savedPosition.x) ||
+            !Number.isFinite(savedPosition.y)
+        ) {
+            return;
+        }
+
+        hasSavedPosition = true;
+        applyFabPosition(savedPosition.x, savedPosition.y);
+    };
 
     fab.style.touchAction = 'none';
+
+    window.addEventListener('resize', () => {
+        if (!hasSavedPosition) return;
+
+        const rect = fab.getBoundingClientRect();
+        applyFabPosition(rect.left, rect.top);
+    });
 
     fab.addEventListener('pointerdown', (event) => {
         const rect = fab.getBoundingClientRect();
@@ -649,6 +692,7 @@ const pinButtonHtml = isAdminPage
             document.body.appendChild(host);
         }
 
+        restoreFabPosition();
         setOpen(false);
     };
 
