@@ -393,9 +393,20 @@
                         Registros
                     </h2>
 
-                    <p class="text-muted small mb-0">
-                        Consulte os registros armazenados no serviço.
-                    </p>
+                    <div class="d-flex flex-column flex-sm-row
+                                align-items-sm-center justify-content-between">
+                        <p class="text-muted small mb-2 mb-sm-0">
+                            Consulte os registros armazenados no serviço.
+                        </p>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary btn-sm rounded-0"
+                            data-records-refresh>
+                            <span aria-hidden="true">↻</span>
+                            Atualizar
+                        </button>
+                    </div>
 
                 </div>
 
