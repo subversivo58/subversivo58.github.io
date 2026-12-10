@@ -97,7 +97,7 @@ export default class RecordsManager {
 
         this.root.addEventListener("click", event => {
             const button = event.target.closest(
-                "[data-records-page], [data-records-action]"
+                "[data-records-page], [data-records-action], [data-records-refresh]"
             );
 
             if (!button || !this.root.contains(button)) {
@@ -105,6 +105,13 @@ export default class RecordsManager {
             }
 
             if (button.disabled) return;
+
+            if (button.hasAttribute("data-records-refresh")) {
+                const table = this.activeTab;
+                const page = this.state[table].pagination?.page || 1;
+                this.load(table, page);
+                return;
+            }
 
             if (button.hasAttribute("data-records-page")) {
                 const table = button.dataset.recordsPage;
@@ -1253,6 +1260,14 @@ export default class RecordsManager {
         );
 
         if (!list || !count || !pagination) return;
+
+        const refreshButton = this.root.querySelector(
+            "[data-records-refresh]"
+        );
+
+        if (refreshButton) {
+            refreshButton.disabled = state.loading || state.deleting;
+        }
 
         const total = state.pagination?.total;
 
