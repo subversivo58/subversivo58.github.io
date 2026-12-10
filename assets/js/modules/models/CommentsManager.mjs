@@ -1065,8 +1065,8 @@ export default class CommentsManager {
             return;
         }
 
-        const buildPayload = activeSession => {
-            this.session = activeSession;
+        const buildPayload = async activeSession => {
+            await this.handleAuthChange(activeSession);
             const alias =
                 this.publicProfileEnabled &&
                 typeof activeSession.profile?.nickname === "string"
@@ -1182,7 +1182,7 @@ export default class CommentsManager {
             }
 
             if (response.status === 201) {
-                if (payload.liked && this.likeCount) {
+                if (signedPayload.liked === true && this.likeCount) {
                     const currentCount = Number(this.likeCount.textContent) || 0;
                     this.likeCount.textContent = String(currentCount + 1);
                 }
