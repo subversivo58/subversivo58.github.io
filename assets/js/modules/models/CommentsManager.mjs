@@ -1065,30 +1065,35 @@ export default class CommentsManager {
             return;
         }
 
-        const alias =
-            this.publicProfileEnabled &&
-            typeof session.profile?.nickname === "string"
-                ? session.profile.nickname.trim()
-                : "";
+        const buildPayload = activeSession => {
+            this.session = activeSession;
+            const alias =
+                this.publicProfileEnabled &&
+                typeof activeSession.profile?.nickname === "string"
+                    ? activeSession.profile.nickname.trim()
+                    : "";
 
-        const payload = {
-            post_id: this.postId,
-            identity_id: session.id,
-            content,
-            liked: this.liked,
-            allow_chat_invite: session.allowHostChatInvite === true
+            const payload = {
+                post_id: this.postId,
+                identity_id: activeSession.id,
+                content,
+                liked: this.liked,
+                allow_chat_invite: activeSession.allowHostChatInvite === true
+            };
+
+            if (alias) {
+                payload.alias = alias;
+            }
+
+            return payload;
         };
-
-        if (alias) {
-            payload.alias = alias;
-        }
 
         this.setSubmitting(true);
 
         let signingPromise;
 
         try {
-            signingPromise = this.authChain.signAction(payload, {
+            signingPromise = this.authChain.signAction(buildPayload, {
                 reason: this.translate("comments.signature_reason")
             });
         } catch (error) {
@@ -1109,12 +1114,21 @@ export default class CommentsManager {
                 throw new Error("The wallet did not return a signed payload.");
             }
 
+            const activeSession = this.authChain.getSession();
+            if (
+                !activeSession ||
+                activeSession.id !== signed.id ||
+                activeSession.id !== this.session.id
+            ) {
+                throw new Error("The signed identity does not match the active session.");
+            }
+
             let avatar = null;
 
             if (this.publicProfileEnabled) {
                 try {
                     avatar = this.getCustomAvatar(
-                        await this.readIdentityProfile(session.id)
+                        await this.readIdentityProfile(activeSession.id)
                     );
                 } catch (error) {
                     console.error("[COMMENTS]: Could not read the stored identity avatar.", error);
@@ -1128,19 +1142,20 @@ export default class CommentsManager {
                 return;
             }
 
+            const signedPayload = JSON.parse(signed.payloadText);
             const requestBody = {
                 post_id: this.postId,
-                identity_id: session.id,
+                identity_id: signed.id,
                 content,
-                liked: payload.liked,
-                allow_chat_invite: payload.allow_chat_invite,
-                node_url: session.serverUrl,
+                liked: signedPayload.liked === true,
+                allow_chat_invite: signedPayload.allow_chat_invite === true,
+                node_url: activeSession.serverUrl,
                 signature: signed.signature,
                 signed_payload: signed.payloadText
             };
 
-            if (payload.alias) {
-                requestBody.alias = payload.alias;
+            if (typeof signedPayload.alias === "string" && signedPayload.alias) {
+                requestBody.alias = signedPayload.alias;
             }
 
             if (avatar) {
