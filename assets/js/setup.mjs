@@ -469,20 +469,35 @@ const SetupDOMReady = async evt => {
             .forEach(element => element.remove());
 
         const plugins = Array.isArray(session?.plugins)
-            ? session.plugins
+            ? session.plugins.filter(plugin =>
+                  plugin &&
+                  typeof plugin.key === "string" &&
+                  plugin.key &&
+                  plugin.manifest &&
+                  typeof plugin.manifest === "object"
+              )
             : [];
 
-        plugins.forEach(plugin => {
-            if (
-                !plugin ||
-                typeof plugin.key !== "string" ||
-                !plugin.key ||
-                !plugin.manifest ||
-                typeof plugin.manifest !== "object"
-            ) {
-                return;
-            }
+        if (plugins.length) {
+            const section = dc.createElement("div");
+            section.className =
+                "col-12 px-0 mt-2 mb-1 authchain-plugin-section";
 
+            const divider = dc.createElement("div");
+            divider.className = "border-top pt-2";
+
+            const heading = dc.createElement("div");
+            heading.className = "small font-weight-bold text-muted text-left";
+            heading.textContent =
+                i18n.getWord("drawer.words.plugins_external") ||
+                "External plugins";
+
+            divider.appendChild(heading);
+            section.appendChild(divider);
+            drawer.appendChild(section);
+        }
+
+        plugins.forEach(plugin => {
             const manifest = plugin.manifest;
             const source = manifest.source || {};
             let iconUrl = "";
@@ -553,6 +568,42 @@ const SetupDOMReady = async evt => {
             // One delegated handler serves every plugin button, including those
             // rendered again after an authentication/session change.
             dc.addEventListener("click", event => {
+                const addButton = event.target.closest?.(
+                    "#drawer-add-plugins"
+                );
+
+                if (addButton) {
+                    event.preventDefault();
+
+                    if (typeof authChain.managePlugins !== "function") {
+                        console.error(
+                            "[AUTHCHAIN]: The Wallet SDK does not expose managePlugins()."
+                        );
+                        return;
+                    }
+
+                    addButton.disabled = true;
+
+                    authChain
+                        .managePlugins()
+                        .then(session => {
+                            renderAuthChainPlugins(
+                                session || authChain.getSession()
+                            );
+                        })
+                        .catch(error => {
+                            console.error(
+                                "[AUTHCHAIN]: Could not add plugins",
+                                error
+                            );
+                        })
+                        .finally(() => {
+                            addButton.disabled = false;
+                        });
+
+                    return;
+                }
+
                 const button = event.target.closest?.(
                     ".authchain-plugin-launch"
                 );

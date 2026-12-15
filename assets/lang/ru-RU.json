@@ -197,7 +197,9 @@
             "theme_light": "Светлая тема",
             "theme_dark": "Тёмная тема",
             "offline": "Офлайн",
-            "install_app": "Установить приложение"
+            "install_app": "Установить приложение",
+            "plugins_external": "Внешние плагины",
+            "add_plugins": "Добавить плагины"
         },
         "version": "Версия",
         "notes_form": {

@@ -197,7 +197,9 @@
             "theme_light": "లైట్ థీమ్",
             "theme_dark": "డార్క్ థీమ్",
             "offline": "ఆఫ్‌లైన్",
-            "install_app": "యాప్ ఇన్‌స్టాల్ చేయండి"
+            "install_app": "యాప్ ఇన్‌స్టాల్ చేయండి",
+            "plugins_external": "బాహ్య ప్లగిన్‌లు",
+            "add_plugins": "ప్లగిన్‌లను జోడించండి"
         },
         "version": "వెర్షన్",
         "notes_form": {

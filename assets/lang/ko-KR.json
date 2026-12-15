@@ -197,7 +197,9 @@
             "theme_light": "라이트 테마",
             "theme_dark": "다크 테마",
             "offline": "오프라인",
-            "install_app": "앱 설치"
+            "install_app": "앱 설치",
+            "plugins_external": "외부 플러그인",
+            "add_plugins": "플러그인 추가"
         },
         "version": "버전",
         "notes_form": {

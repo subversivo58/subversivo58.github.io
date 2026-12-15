@@ -197,7 +197,9 @@
             "theme_light": "Tema terang",
             "theme_dark": "Tema gelap",
             "offline": "Luring",
-            "install_app": "Instal aplikasi"
+            "install_app": "Instal aplikasi",
+            "plugins_external": "Plugin eksternal",
+            "add_plugins": "Tambahkan plugin"
         },
         "version": "Versi",
         "notes_form": {

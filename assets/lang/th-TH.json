@@ -197,7 +197,9 @@
             "theme_light": "ธีมสว่าง",
             "theme_dark": "ธีมมืด",
             "offline": "ออฟไลน์",
-            "install_app": "ติดตั้งแอป"
+            "install_app": "ติดตั้งแอป",
+            "plugins_external": "ปลั๊กอินภายนอก",
+            "add_plugins": "เพิ่มปลั๊กอิน"
         },
         "version": "เวอร์ชัน",
         "notes_form": {

@@ -197,7 +197,9 @@
             "theme_light": "Mandhari angavu",
             "theme_dark": "Mandhari meusi",
             "offline": "Nje ya mtandao",
-            "install_app": "Sakinisha programu"
+            "install_app": "Sakinisha programu",
+            "plugins_external": "Programu-jalizi za nje",
+            "add_plugins": "Ongeza programu-jalizi"
         },
         "version": "Toleo",
         "notes_form": {

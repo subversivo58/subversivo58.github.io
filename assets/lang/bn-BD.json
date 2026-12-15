@@ -197,7 +197,9 @@
             "theme_light": "হালকা থিম",
             "theme_dark": "গাঢ় থিম",
             "offline": "অফলাইন",
-            "install_app": "অ্যাপ ইনস্টল করুন"
+            "install_app": "অ্যাপ ইনস্টল করুন",
+            "plugins_external": "বাহ্যিক প্লাগইন",
+            "add_plugins": "প্লাগইন যোগ করুন"
         },
         "version": "সংস্করণ",
         "notes_form": {

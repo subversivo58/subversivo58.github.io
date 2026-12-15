@@ -197,7 +197,9 @@
             "theme_light": "Tema chiaro",
             "theme_dark": "Tema scuro",
             "offline": "Non in linea",
-            "install_app": "Installa app"
+            "install_app": "Installa app",
+            "plugins_external": "Plugin esterni",
+            "add_plugins": "Aggiungi plugin"
         },
         "version": "Versione",
         "notes_form": {

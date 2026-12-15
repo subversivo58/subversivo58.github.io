@@ -197,7 +197,9 @@
             "theme_light": "Maliwanag na tema",
             "theme_dark": "Madilim na tema",
             "offline": "Walang internet",
-            "install_app": "I-install ang app"
+            "install_app": "I-install ang app",
+            "plugins_external": "Mga panlabas na plugin",
+            "add_plugins": "Magdagdag ng mga plugin"
         },
         "version": "Bersyon",
         "notes_form": {

@@ -111,9 +111,18 @@
             </div>
 
         </div>
-        <!-- MORE ITENS -->
+        <!-- AUTHCHAIN PLUGIN IMPORT -->
         <div id="drawer-more-itens" class="row mx-0 bg-light-gray">
-            <small data-css-fs="0.6" data-i18n-html="words.more" class="i18n css col-12 px-0 text-center cp tc"></small>
+            <button
+                type="button"
+                id="drawer-add-plugins"
+                class="btn btn-link btn-sm col-12 text-center"
+            >
+                <span
+                    class="i18n"
+                    data-i18n-html="drawer.words.add_plugins"
+                ></span>
+            </button>
         </div>
     </div>
 </div>

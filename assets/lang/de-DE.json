@@ -197,7 +197,9 @@
             "theme_light": "Helles Design",
             "theme_dark": "Dunkles Design",
             "offline": "Offline",
-            "install_app": "App installieren"
+            "install_app": "App installieren",
+            "plugins_external": "Externe Plugins",
+            "add_plugins": "Plugins hinzufügen"
         },
         "version": "Version",
         "notes_form": {

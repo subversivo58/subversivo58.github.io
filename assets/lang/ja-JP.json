@@ -197,7 +197,9 @@
             "theme_light": "ライトテーマ",
             "theme_dark": "ダークテーマ",
             "offline": "Offline",
-            "install_app": "アプリをインストール"
+            "install_app": "アプリをインストール",
+            "plugins_external": "外部プラグイン",
+            "add_plugins": "プラグインを追加"
         },
         "version": "バージョン",
         "notes_form": {

@@ -197,7 +197,9 @@
             "theme_light": "Light theme",
             "theme_dark": "Dark theme",
             "offline": "Offline",
-            "install_app": "Install app"
+            "install_app": "Install app",
+            "plugins_external": "External plugins",
+            "add_plugins": "Add plugins"
         },
         "version": "Version",
         "notes_form": {

@@ -197,7 +197,9 @@
             "theme_light": "लाइट थीम",
             "theme_dark": "डार्क थीम",
             "offline": "ऑफ़लाइन",
-            "install_app": "ऐप इंस्टॉल करें"
+            "install_app": "ऐप इंस्टॉल करें",
+            "plugins_external": "बाहरी प्लगइन्स",
+            "add_plugins": "प्लगइन्स जोड़ें"
         },
         "version": "संस्करण",
         "notes_form": {
