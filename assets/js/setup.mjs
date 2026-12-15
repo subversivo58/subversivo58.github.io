@@ -518,7 +518,7 @@ const SetupDOMReady = async evt => {
             const button = dc.createElement("button");
             button.type = "button";
             button.className =
-                "p-2 col-4 ct cp border-0 bg-transparent text-reset authchain-plugin-launch";
+                "p-2 col-4 w-100 ct cp border-0 bg-transparent text-reset authchain-plugin-launch";
             button.dataset.pluginId = plugin.key;
             button.setAttribute("aria-label", name);
             button.title = name;
@@ -574,14 +574,18 @@ const SetupDOMReady = async evt => {
 
                 button.disabled = true;
 
-                authChain.openPlugin(pluginId).catch(error => {
-                    console.error(
-                        "[AUTHCHAIN]: Could not open plugin",
-                        pluginId,
-                        error
-                    );
-                    button.disabled = false;
-                });
+                authChain
+                    .openPlugin(pluginId)
+                    .catch(error => {
+                        console.error(
+                            "[AUTHCHAIN]: Could not open plugin",
+                            pluginId,
+                            error
+                        );
+                    })
+                    .finally(() => {
+                        button.disabled = false;
+                    });
             });
 
             authChain.init({
