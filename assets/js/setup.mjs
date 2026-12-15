@@ -451,17 +451,148 @@ const SetupDOMReady = async evt => {
         case "nocookie": {
             await templatesReadyPromise;
 
-    // AuthChain: signaling node
+    // AuthChain: signaling node and headless plugin presentation.
     const authChainNode = "https://signaling-um.onrender.com";
     const authChain = globalThis.AuthChain;
 
+    /**
+     * Render the authorized AuthChain plugins inside the site drawer.
+     * The Wallet SDK remains responsible for opening and managing each plugin.
+     * @param {Object|null} session - Current AuthChain session.
+     */
+    const renderAuthChainPlugins = session => {
+        const drawer = dc.getElementById("drawer-icons");
+        if (!drawer) return;
+
+        drawer
+            .querySelectorAll(".authchain-plugin-launch")
+            .forEach(element => element.remove());
+
+        const plugins = Array.isArray(session?.plugins)
+            ? session.plugins
+            : [];
+
+        plugins.forEach(plugin => {
+            if (
+                !plugin ||
+                typeof plugin.key !== "string" ||
+                !plugin.key ||
+                !plugin.manifest ||
+                typeof plugin.manifest !== "object"
+            ) {
+                return;
+            }
+
+            const manifest = plugin.manifest;
+            const source = manifest.source || {};
+            let iconUrl = "";
+
+            if (
+                typeof source.protocol === "string" &&
+                typeof source.host === "string" &&
+                typeof source.path === "string" &&
+                typeof manifest.icon === "string"
+            ) {
+                try {
+                    const parsedIcon = new URL(
+                        `${source.protocol}://${source.host}${source.path}${manifest.icon}`
+                    );
+
+                    if (parsedIcon.protocol === "https:") {
+                        iconUrl = parsedIcon.href;
+                    }
+                } catch (error) {
+                    console.warn(
+                        "[AUTHCHAIN]: Invalid plugin icon URL",
+                        plugin.key,
+                        error
+                    );
+                }
+            }
+
+            const name =
+                typeof manifest.name === "string" && manifest.name.trim()
+                    ? manifest.name.trim()
+                    : plugin.key;
+
+            const button = dc.createElement("button");
+            button.type = "button";
+            button.className =
+                "p-2 col-4 ct cp border-0 bg-transparent text-reset authchain-plugin-launch";
+            button.dataset.pluginId = plugin.key;
+            button.setAttribute("aria-label", name);
+            button.title = name;
+
+            const icon = dc.createElement("span");
+            icon.className = "d-block p-1";
+
+            if (iconUrl) {
+                const image = dc.createElement("img");
+                image.src = iconUrl;
+                image.alt = "";
+                image.loading = "lazy";
+                image.width = 32;
+                image.height = 32;
+                image.style.objectFit = "contain";
+                icon.appendChild(image);
+            } else {
+                icon.textContent = "🧩";
+            }
+
+            const label = dc.createElement("span");
+            label.className = "d-block";
+            label.textContent = name;
+
+            button.append(icon, label);
+            drawer.appendChild(button);
+        });
+    };
+
     if (authChain) {
         try {
+            // One delegated handler serves every plugin button, including those
+            // rendered again after an authentication/session change.
+            dc.addEventListener("click", event => {
+                const button = event.target.closest?.(
+                    ".authchain-plugin-launch"
+                );
+
+                if (!button) return;
+
+                event.preventDefault();
+
+                const pluginId = button.dataset.pluginId;
+                if (
+                    !pluginId ||
+                    typeof authChain.openPlugin !== "function"
+                ) {
+                    console.error(
+                        "[AUTHCHAIN]: The Wallet SDK does not expose openPlugin()."
+                    );
+                    return;
+                }
+
+                button.disabled = true;
+
+                authChain.openPlugin(pluginId).catch(error => {
+                    console.error(
+                        "[AUTHCHAIN]: Could not open plugin",
+                        pluginId,
+                        error
+                    );
+                    button.disabled = false;
+                });
+            });
+
             authChain.init({
                 nodes: [authChainNode],
-                target: "#authchain-login"
+                target: "#authchain-login",
+                pluginMode: "headless",
+                onAuthChange: renderAuthChainPlugins
             });
-          
+
+            // Read the current authorized plugin list from the Wallet session.
+            renderAuthChainPlugins(authChain.getSession());
         } catch (error) {
             console.error(
                 "[AUTHCHAIN]: Initialization failed",
