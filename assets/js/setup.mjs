@@ -459,8 +459,7 @@ const SetupDOMReady = async evt => {
         try {
             authChain.init({
                 nodes: [authChainNode],
-                target: "#authchain-login",
-                headless: true
+                target: "#authchain-login"
             });
           
         } catch (error) {
