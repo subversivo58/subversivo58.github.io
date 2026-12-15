@@ -465,7 +465,9 @@ const SetupDOMReady = async evt => {
         if (!drawer) return;
 
         drawer
-            .querySelectorAll(".authchain-plugin-launch")
+            .querySelectorAll(
+                ".authchain-plugin-launch, .authchain-plugin-section"
+            )
             .forEach(element => element.remove());
 
         const plugins = Array.isArray(session?.plugins)
