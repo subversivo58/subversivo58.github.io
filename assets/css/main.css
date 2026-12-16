@@ -1301,12 +1301,12 @@ MEDIA QUERIES ____________________________________________________________*/
 }
 
 .drawer-menu.drawer-container {
-    height: min(286px, calc(100vh - 24px));
-    height: min(286px, calc(100dvh - 24px));
+    height: min(630px, calc(100vh - 24px));
+    height: min(630px, calc(100dvh - 24px));
     min-height: min(196px, calc(100vh - 24px));
     min-height: min(196px, calc(100dvh - 24px));
-    max-height: min(286px, calc(100vh - 24px));
-    max-height: min(286px, calc(100dvh - 24px));
+    max-height: min(630px, calc(100vh - 24px));
+    max-height: min(630px, calc(100dvh - 24px));
     overflow: hidden;
 }
 
