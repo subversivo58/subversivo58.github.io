@@ -1300,7 +1300,28 @@ MEDIA QUERIES ____________________________________________________________*/
 }
 
 .drawer-menu.drawer-container {
-    overflow: hidden;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+}
+
+.drawer-box {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+}
+
+.drawer-menu.drawer-container::-webkit-scrollbar,
+.drawer-box::-webkit-scrollbar {
+    display: none;
 }
 
 .authchain-plugin-section {
