@@ -1294,34 +1294,14 @@ MEDIA QUERIES ____________________________________________________________*/
     min-height: 80px;
     height: auto;
     max-height: inherit;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden;
     background-color: #ffffff;
 }
 
 .drawer-menu.drawer-container {
-    max-height: calc(100vh - 24px);
-    max-height: calc(100dvh - 24px);
-    overflow-x: hidden;
-    overflow-y: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    overscroll-behavior: contain;
-}
-
-.drawer-box {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    overscroll-behavior: contain;
-}
-
-.drawer-menu.drawer-container::-webkit-scrollbar,
-.drawer-box::-webkit-scrollbar {
-    display: none;
+    max-height: min(630px, calc(100vh - 24px));
+    max-height: min(630px, calc(100dvh - 24px));
+    overflow: hidden;
 }
 
 .authchain-plugin-section {
