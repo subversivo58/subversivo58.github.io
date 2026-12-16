@@ -1294,14 +1294,20 @@ MEDIA QUERIES ____________________________________________________________*/
     min-height: 80px;
     height: auto;
     max-height: inherit;
-    overflow: hidden;
     background-color: #ffffff;
 }
 
 .drawer-menu.drawer-container {
     max-height: min(630px, calc(100vh - 24px));
     max-height: min(630px, calc(100dvh - 24px));
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.drawer-menu.drawer-container::-webkit-scrollbar {
+    display: none;
 }
 
 .authchain-plugin-section {
