@@ -3,6 +3,7 @@
     <div class="arrow-up pa"></div>
     <div class="arrow-up-s pr"></div>
     <div class="drawer-box p-2">
+        <div class="drawer-content-scroll">
         <div id="drawer-icons" class="row p-3">
             <!-- LANGUAGE -->
             <div id="drawer-language-selector" data-toggle="modal" data-target="#modal-language-selector" class="p-2 col-4 ct cp">
@@ -118,6 +119,8 @@
                 <div class="authchain-plugin-heading small font-weight-bold text-muted text-left px-3"></div>
             </div>
             <div id="drawer-plugin-icons" class="row mx-0 px-3"></div>
+        </div>
+
         </div>
 
         <!-- AUTHCHAIN PLUGIN IMPORT -->
