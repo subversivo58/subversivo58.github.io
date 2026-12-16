@@ -459,7 +459,7 @@ const SetupDOMReady = async evt => {
      * The Wallet SDK remains responsible for opening and managing each plugin.
      * @param {Object|null} session - Current AuthChain session.
      */
-    const renderAuthChainPlugins = async session => {
+    const renderAuthChainPlugins = session => {
         const drawer = dc.getElementById("drawer-icons");
         const pluginSection = dc.getElementById("drawer-plugin-section");
         const pluginContainer = dc.getElementById("drawer-plugin-icons");
@@ -484,60 +484,7 @@ const SetupDOMReady = async evt => {
               )
             : [];
 
-        const pluginManifests = await Promise.all(
-            plugins.map(async plugin => {
-                const source = plugin.manifest.source || {};
 
-                try {
-                    if (
-                        source.protocol !== "https" ||
-                        typeof source.host !== "string" ||
-                        typeof source.path !== "string"
-                    ) {
-                        throw new Error("Invalid plugin manifest source");
-                    }
-
-                    const sourcePath = source.path.endsWith("/")
-                        ? source.path
-                        : source.path + "/";
-                    const manifestUrl = new URL(
-                        "manifest.json",
-                        `https://${source.host}${sourcePath}`
-                    );
-
-                    const response = await fetch(manifestUrl.href, {
-                        cache: "no-cache"
-                    });
-
-                    if (!response.ok) {
-                        throw new Error(
-                            `Manifest request failed (${response.status})`
-                        );
-                    }
-
-                    const manifest = await response.json();
-
-                    return {
-                        plugin,
-                        shortName:
-                            typeof manifest.short_name === "string"
-                                ? manifest.short_name
-                                : ""
-                    };
-                } catch (error) {
-                    console.error(
-                        "[AUTHCHAIN]: Could not fetch plugin short_name",
-                        plugin.key,
-                        error
-                    );
-
-                    return {
-                        plugin,
-                        shortName: ""
-                    };
-                }
-            })
-        );
 
         if (plugins.length) {
             const heading = pluginSection.querySelector(
@@ -551,7 +498,7 @@ const SetupDOMReady = async evt => {
             pluginSection.classList.remove("d-none");
         }
 
-        pluginManifests.forEach(({ plugin, shortName }) => {
+        plugins.forEach(plugin => {
             const manifest = plugin.manifest;
             const source = manifest.source || {};
             let iconUrl = "";
@@ -610,7 +557,7 @@ const SetupDOMReady = async evt => {
 
             const label = dc.createElement("span");
             label.className = "d-block";
-            label.textContent = shortName;
+            label.textContent = manifest.short_name;
 
             button.append(icon, label);
             pluginContainer.appendChild(button);
