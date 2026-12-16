@@ -463,8 +463,13 @@ const SetupDOMReady = async evt => {
         const drawer = dc.getElementById("drawer-icons");
         const pluginSection = dc.getElementById("drawer-plugin-section");
         const pluginContainer = dc.getElementById("drawer-plugin-icons");
+        const addPluginsSection = dc.getElementById("drawer-more-itens");
 
         if (!drawer || !pluginSection || !pluginContainer) return;
+
+        if (addPluginsSection) {
+            addPluginsSection.classList.toggle("d-none", !session);
+        }
 
         pluginContainer.replaceChildren();
         pluginSection.classList.add("d-none");
