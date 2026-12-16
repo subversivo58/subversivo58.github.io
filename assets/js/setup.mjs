@@ -498,6 +498,7 @@ const SetupDOMReady = async evt => {
 
         plugins.forEach(plugin => {
             const manifest = plugin.manifest;
+            alert(JSON.stringify(manifest));
             const source = manifest.source || {};
             let iconUrl = "";
 
