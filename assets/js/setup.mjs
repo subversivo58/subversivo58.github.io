@@ -641,7 +641,7 @@ const SetupDOMReady = async evt => {
             authChain.init({
                 nodes: [authChainNode],
                 target: "#authchain-login",
-                // pluginMode: "headless",
+                pluginMode: "headless",
                 onAuthChange: renderAuthChainPlugins
             });
 
