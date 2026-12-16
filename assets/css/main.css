@@ -1306,24 +1306,26 @@ MEDIA QUERIES ____________________________________________________________*/
     overflow: hidden;
 }
 
-#drawer-icons,
-#drawer-more-itens {
-    flex: 0 0 auto;
-}
-
-.authchain-plugin-section {
+.drawer-content-scroll {
     flex: 1 1 auto;
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    margin-left: -0.5rem;
-    margin-right: -0.5rem;
 }
 
-.authchain-plugin-section::-webkit-scrollbar {
+.drawer-content-scroll::-webkit-scrollbar {
     display: none;
+}
+
+#drawer-more-itens {
+    flex: 0 0 auto;
+}
+
+.authchain-plugin-section {
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
 }
 
 .authchain-plugin-heading {
