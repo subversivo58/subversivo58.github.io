@@ -462,13 +462,13 @@ const SetupDOMReady = async evt => {
      */
     const renderAuthChainPlugins = session => {
         const drawer = dc.getElementById("drawer-icons");
-        if (!drawer) return;
+        const pluginSection = dc.getElementById("drawer-plugin-section");
+        const pluginContainer = dc.getElementById("drawer-plugin-icons");
 
-        drawer
-            .querySelectorAll(
-                ".authchain-plugin-launch, .authchain-plugin-section"
-            )
-            .forEach(element => element.remove());
+        if (!drawer || !pluginSection || !pluginContainer) return;
+
+        pluginContainer.replaceChildren();
+        pluginSection.classList.add("d-none");
 
         const plugins = Array.isArray(session?.plugins)
             ? session.plugins.filter(plugin =>
@@ -481,22 +481,15 @@ const SetupDOMReady = async evt => {
             : [];
 
         if (plugins.length) {
-            const section = dc.createElement("div");
-            section.className =
-                "col-12 px-0 mt-2 mb-1 authchain-plugin-section";
+            const heading = pluginSection.querySelector(
+                ".authchain-plugin-heading"
+            );
 
-            const divider = dc.createElement("div");
-            divider.className = "border-top pt-2";
-
-            const heading = dc.createElement("div");
-            heading.className = "small font-weight-bold text-muted text-left";
             heading.textContent =
                 i18n.getWord("drawer.words.plugins_external") ||
                 "External plugins";
 
-            divider.appendChild(heading);
-            section.appendChild(divider);
-            drawer.appendChild(section);
+            pluginSection.classList.remove("d-none");
         }
 
         plugins.forEach(plugin => {
@@ -561,7 +554,7 @@ const SetupDOMReady = async evt => {
             label.textContent = name;
 
             button.append(icon, label);
-            drawer.appendChild(button);
+            pluginContainer.appendChild(button);
         });
     };
 

@@ -1293,7 +1293,27 @@ MEDIA QUERIES ____________________________________________________________*/
     outline: none;
     min-height: 80px;
     height: auto;
+    max-height: inherit;
+    overflow-x: hidden;
+    overflow-y: auto;
     background-color: #ffffff;
+}
+
+.drawer-menu.drawer-container {
+    overflow: hidden;
+}
+
+.authchain-plugin-section {
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+}
+
+.authchain-plugin-heading {
+    padding-bottom: 0.5rem;
+}
+
+#drawer-plugin-icons > button {
+    max-width: 33.333333%;
 }
 .drawer-container {
     outline: none;

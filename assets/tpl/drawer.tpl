@@ -111,6 +111,15 @@
             </div>
 
         </div>
+
+        <!-- AUTHCHAIN EXTERNAL PLUGINS -->
+        <div id="drawer-plugin-section" class="authchain-plugin-section d-none">
+            <div class="authchain-plugin-divider border-top pt-2">
+                <div class="authchain-plugin-heading small font-weight-bold text-muted text-left px-3"></div>
+            </div>
+            <div id="drawer-plugin-icons" class="row mx-0 px-3"></div>
+        </div>
+
         <!-- AUTHCHAIN PLUGIN IMPORT -->
         <div id="drawer-more-itens" class="row mx-0 bg-light-gray">
             <button
