@@ -447,8 +447,7 @@ const SetupDOMReady = async evt => {
         case "admin":
         case "blog":
         case "post":
-        case "404":
-        case "nocookie": {
+        case "404":        case "nocookie": {
             await templatesReadyPromise;
 
     // AuthChain: signaling node and headless plugin presentation.
@@ -637,7 +636,7 @@ const SetupDOMReady = async evt => {
             authChain.init({
                 nodes: [authChainNode],
                 target: "#authchain-login",
-                pluginMode: "headless",
+                // pluginMode: "headless",
                 onAuthChange: renderAuthChainPlugins
             });
 
@@ -897,7 +896,6 @@ const SetupDOMReady = async evt => {
         const context = canvas.getContext("2d", {
             willReadFrequently: true
         });
-
         if (!context) {
             throw new Error("Canvas 2D context is unavailable.");
         }
@@ -1348,7 +1346,6 @@ const SetupDOMReady = async evt => {
             });
             userPreferences.offlineStorage = Boolean(offlineRecord?.enabled);
         }
-
         applyTheme(activeProfile.theme, { persist: true });
         renderAllPreferenceSwitches();
         profileReady = true;
