@@ -555,7 +555,11 @@ const SetupDOMReady = async evt => {
 
             const label = dc.createElement("span");
             label.className = "d-block";
-            label.textContent = name;
+            label.textContent =
+                typeof manifest.short_name === "string" &&
+                manifest.short_name.trim()
+                    ? manifest.short_name.trim()
+                    : name;
 
             button.append(icon, label);
             pluginContainer.appendChild(button);
