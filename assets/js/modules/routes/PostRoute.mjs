@@ -82,7 +82,8 @@ export const initPostRoute = async ({
     codeEnhancementsPromise,
     database,
     settings,
-    CommentsManager
+    CommentsManager,
+    authChain
 }) => {
     const box = document.getElementById("index-central-block");
     if (!box) return;
@@ -127,7 +128,8 @@ export const initPostRoute = async ({
         const commentsManager = new CommentsManager({
             database,
             settings,
-            i18n
+            i18n,
+            authChain
         });
 
         await commentsManager.init();
