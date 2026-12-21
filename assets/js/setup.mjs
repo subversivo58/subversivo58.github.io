@@ -8,6 +8,7 @@
 "use strict";
 
 import "./modules/lib/DebugConsole.mjs";
+import { AuthChain } from "https://authchainjs.github.io/sdk/authchain.mjs";
 
 const settingsResponse = await fetch(
     new URL("../../config/settings.json", import.meta.url),
@@ -451,8 +452,7 @@ const SetupDOMReady = async evt => {
             await templatesReadyPromise;
 
     // AuthChain: signaling node and headless plugin presentation.
-    const authChainNode = "https://signaling-um.onrender.com";
-    const authChain = globalThis.AuthChain;
+    const authChain = AuthChain;
 
     /**
      * Render the authorized AuthChain plugins inside the site drawer.
@@ -641,7 +641,6 @@ const SetupDOMReady = async evt => {
             });
 
             authChain.init({
-                nodes: [authChainNode],
                 target: "#authchain-login",
                 pluginMode: "headless",
                 onAuthChange: renderAuthChainPlugins
@@ -1534,7 +1533,7 @@ const SetupDOMReady = async evt => {
     );
     identityClearButton?.classList.toggle("d-none", !activeIdentityId);
 
-    const authChainPreferences = globalThis.AuthChain;
+    const authChainPreferences = authChain;
     if (
         authChainPreferences &&
         typeof authChainPreferences.onAuthChange === "function"
@@ -1587,7 +1586,8 @@ const SetupDOMReady = async evt => {
             codeEnhancementsPromise,
             database: DBMethods,
             settings,
-            CommentsManager
+            CommentsManager,
+            authChain
         });
     }
 
