@@ -114,7 +114,7 @@ export default class CommentsManager {
         settings = {},
         i18n = null,
         root = document.getElementById("post-comments"),
-        authChain = globalThis.AuthChain
+        authChain = null
     } = {}) {
         this.database = database;
         this.settings = settings;
