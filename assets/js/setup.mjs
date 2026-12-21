@@ -438,6 +438,9 @@ const SetupDOMReady = async evt => {
 
     bindThemeControls(_.DOM);
 
+    // AuthChain SDK shared by the login control, identity preferences and post comments.
+    const authChain = AuthChain;
+
     // router
     let postRouteContext = null;
 
@@ -451,8 +454,7 @@ const SetupDOMReady = async evt => {
         case "404":        case "nocookie": {
             await templatesReadyPromise;
 
-    // AuthChain: signaling node and headless plugin presentation.
-    const authChain = AuthChain;
+    // AuthChain: headless plugin presentation.
 
     /**
      * Render the authorized AuthChain plugins inside the site drawer.
