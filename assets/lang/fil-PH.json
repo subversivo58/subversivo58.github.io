@@ -199,7 +199,7 @@
             "offline": "Walang internet",
             "install_app": "I-install ang app",
             "plugins_external": "Mga panlabas na plugin",
-            "add_plugins": "Magdagdag ng mga plugin"
+            "add_plugins": "Magdagdag"
         },
         "version": "Bersyon",
         "notes_form": {
