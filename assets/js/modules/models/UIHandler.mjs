@@ -392,11 +392,10 @@ const DrawerEvents = (permissions = null, notify = null) => {
                 };
 
                 const fitDesktopDrawerToViewport = (drawerElement, top) => {
-                    const availableHeight = Math.max(0, wd.innerHeight - top - 12);
                     const maxDrawerHeight = drawerElement.offsetWidth * 2;
                     drawerElement.style.top = top + 'px';
                     drawerElement.style.height = 'auto';
-                    drawerElement.style.maxHeight = Math.min(maxDrawerHeight, availableHeight) + 'px';
+                    drawerElement.style.maxHeight = maxDrawerHeight + 'px';
                     drawerElement.style.minHeight = '0px';
                 };
 
