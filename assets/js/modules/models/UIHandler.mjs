@@ -386,7 +386,7 @@ const DrawerEvents = (permissions = null, notify = null) => {
                 const fitMobileDrawerToViewport = (drawerElement, top) => {
                     const availableHeight = Math.max(0, wd.innerHeight - top - 12);
                     drawerElement.style.top = top + 'px';
-                    drawerElement.style.height = availableHeight + 'px';
+                    // drawerElement.style.height = availableHeight + 'px';
                     drawerElement.style.maxHeight = availableHeight + 'px';
                     drawerElement.style.minHeight = '0px';
                 };
@@ -395,7 +395,7 @@ const DrawerEvents = (permissions = null, notify = null) => {
                     const availableHeight = Math.max(0, wd.innerHeight - top - 12);
                     drawerElement.style.top = top + 'px';
                     drawerElement.style.height = 'auto';
-                    drawerElement.style.maxHeight = availableHeight + 'px';
+                    // drawerElement.style.maxHeight = availableHeight + 'px';
                     drawerElement.style.minHeight = '0px';
                 };
 
