@@ -1312,13 +1312,11 @@ MEDIA QUERIES ____________________________________________________________*/
 }
 
 .drawer-menu.drawer-container.drawer-md {
-    min-height: min(196px, calc(100dvh - 24px));
-    max-height: min(286px, calc(100dvh - 24px));
+    /* Height is controlled by UIHandler. */
 }
 
 .drawer-menu.drawer-container.drawer-lg {
-    min-height: min(250px, calc(100dvh - 24px));
-    max-height: min(400px, calc(100dvh - 24px));
+    /* Height is controlled by UIHandler. */
 }
 
 .drawer-content-scroll {
@@ -1358,14 +1356,10 @@ MEDIA QUERIES ____________________________________________________________*/
 }
 
 .drawer-md {
-    min-height: 196px;
-    max-height: 286px;
     max-width: 300px;
     width: 100vw;
 }
 .drawer-lg {
-    min-height: 250px;
-    max-height: 400px;
     max-width: 350px;
     width: 100vw;
 }
