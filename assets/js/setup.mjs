@@ -533,7 +533,7 @@ const SetupDOMReady = async evt => {
             const button = dc.createElement("button");
             button.type = "button";
             button.className =
-                "p-2 col-4 w-100 ct cp border-0 bg-transparent text-reset authchain-plugin-launch";
+                "p-2 col-4 w-100 ct cp bg-transparent text-reset authchain-plugin-launch";
             button.dataset.pluginId = plugin.key;
             button.setAttribute("aria-label", name);
             button.title = name;
