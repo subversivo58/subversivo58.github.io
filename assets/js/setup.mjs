@@ -566,7 +566,7 @@ const SetupDOMReady = async evt => {
             const clearButton = dc.createElement("button");
             clearButton.type = "button";
             clearButton.id = "drawer-clear-plugin-storage";
-            clearButton.className = "btn btn-danger btn-sm float-right px-0";
+            clearButton.className = "btn btn-play-danger btn-sm float-right";
             clearButton.textContent = "Clear";
 
             pluginActions.appendChild(clearButton);
