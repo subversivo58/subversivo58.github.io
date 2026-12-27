@@ -3611,3 +3611,57 @@ html[data-theme="dark"] .notes-form .nf-video-meta,
 html[data-theme="dark"] .nf-saved-video-meta {
     background: #1c222a;
 }
+
+/* ==== AUTHCHAIN PLUGIN ACTION BUTTONS (PLUGGEDING IDENTITY) ==== */
+.authchain-plugin-actions .btn-play,
+.authchain-plugin-actions .btn-play-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0.3rem 0.95rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
+}
+
+.authchain-plugin-actions .btn-play {
+    color: #ffffff;
+    background-color: #50A8F0;
+    border-color: #50A8F0;
+}
+
+.authchain-plugin-actions .btn-play:hover,
+.authchain-plugin-actions .btn-play:focus {
+    color: #ffffff;
+    background-color: #2A7FC4;
+    border-color: #2A7FC4;
+}
+
+.authchain-plugin-actions .btn-play-danger {
+    color: #ffffff;
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+.authchain-plugin-actions .btn-play-danger:hover,
+.authchain-plugin-actions .btn-play-danger:focus {
+    color: #ffffff;
+    background-color: #c82333;
+    border-color: #bd2130;
+}
+
+.authchain-plugin-actions .btn-play:focus,
+.authchain-plugin-actions .btn-play-danger:focus {
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(80, 168, 240, 0.3);
+}
+
