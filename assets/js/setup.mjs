@@ -465,19 +465,15 @@ const SetupDOMReady = async evt => {
         const drawer = dc.getElementById("drawer-icons");
         const pluginSection = dc.getElementById("drawer-plugin-section");
         const pluginContainer = dc.getElementById("drawer-plugin-icons");
-        const addPluginsSection = dc.getElementById("drawer-more-itens");
+        const pluginActions = dc.getElementById("drawer-plugin-actions");
 
-        if (!drawer || !pluginSection || !pluginContainer) return;
-
-        if (addPluginsSection) {
-            addPluginsSection.classList.toggle("d-none", !session);
-        }
+        if (!drawer || !pluginSection || !pluginContainer || !pluginActions) return;
 
         pluginContainer.replaceChildren();
-        pluginSection
-            .querySelector(".authchain-plugin-footer")
+        pluginActions
+            .querySelector("#drawer-clear-plugin-storage")
             ?.remove();
-        pluginSection.classList.add("d-none");
+        pluginSection.classList.toggle("d-none", !session);
 
         const plugins = Array.isArray(session?.plugins)
             ? session.plugins.filter(plugin =>
@@ -491,7 +487,7 @@ const SetupDOMReady = async evt => {
 
 
 
-        if (plugins.length) {
+        if (session) {
             const heading = pluginSection.querySelector(
                 ".authchain-plugin-heading"
             );
@@ -499,8 +495,6 @@ const SetupDOMReady = async evt => {
             heading.textContent =
                 i18n.getWord("drawer.words.plugins_external") ||
                 "External plugins";
-
-            pluginSection.classList.remove("d-none");
         }
 
         plugins.forEach(plugin => {
@@ -569,18 +563,13 @@ const SetupDOMReady = async evt => {
         });
 
         if (plugins.length) {
-            const footer = dc.createElement("div");
-            footer.className =
-                "authchain-plugin-footer border-top mt-2 pt-2 px-3";
-
             const clearButton = dc.createElement("button");
             clearButton.type = "button";
             clearButton.id = "drawer-clear-plugin-storage";
-            clearButton.className = "btn btn-danger btn-sm";
-            clearButton.textContent = "Clear plugin storage";
+            clearButton.className = "btn btn-danger btn-sm float-right px-0";
+            clearButton.textContent = "Clear";
 
-            footer.appendChild(clearButton);
-            pluginSection.appendChild(footer);
+            pluginActions.appendChild(clearButton);
         }
     };
 
