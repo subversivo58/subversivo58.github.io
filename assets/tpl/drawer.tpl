@@ -126,7 +126,7 @@
                 <button
                     type="button"
                     id="drawer-add-plugins"
-                    class="btn btn-link btn-sm float-left px-0"
+                    class="btn btn-play btn-sm float-left"
                 >
                     <span
                         class="i18n"
