@@ -474,6 +474,9 @@ const SetupDOMReady = async evt => {
         }
 
         pluginContainer.replaceChildren();
+        pluginSection
+            .querySelector(".authchain-plugin-footer")
+            ?.remove();
         pluginSection.classList.add("d-none");
 
         const plugins = Array.isArray(session?.plugins)
@@ -564,6 +567,21 @@ const SetupDOMReady = async evt => {
             button.append(icon, label);
             pluginContainer.appendChild(button);
         });
+
+        if (plugins.length) {
+            const footer = dc.createElement("div");
+            footer.className =
+                "authchain-plugin-footer border-top mt-2 pt-2 px-3";
+
+            const clearButton = dc.createElement("button");
+            clearButton.type = "button";
+            clearButton.id = "drawer-clear-plugin-storage";
+            clearButton.className = "btn btn-link btn-sm px-0";
+            clearButton.textContent = "Clear plugin storage";
+
+            footer.appendChild(clearButton);
+            pluginSection.appendChild(footer);
+        }
     };
 
     if (authChain) {
