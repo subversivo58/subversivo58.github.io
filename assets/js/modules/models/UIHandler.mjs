@@ -383,6 +383,14 @@ const DrawerEvents = (permissions = null, notify = null) => {
                  * Updates the classes of a drawer button and its icon.
                  * @param {HTMLElement} btn - Drawer button.
                  */
+                const fitDrawerToViewport = (drawerElement, top) => {
+                    const availableHeight = Math.max(0, wd.innerHeight - top - 12);
+                    drawerElement.style.top = top + 'px';
+                    drawerElement.style.height = availableHeight + 'px';
+                    drawerElement.style.maxHeight = availableHeight + 'px';
+                    drawerElement.style.minHeight = '0px';
+                };
+
                 let setDrawerUI = (btn) => {
                     let idtoclass = btn.id,
                         parts = btn.id.split('-')
@@ -429,7 +437,7 @@ const DrawerEvents = (permissions = null, notify = null) => {
                                 lr      = cX - (width / 2),
                                 lf      = Math.max(0, Math.min(lr, wd.innerWidth - width))
 
-                            drawerElement.style.top = cY + 'px'
+                            fitDrawerToViewport(drawerElement, cY)
                             drawerElement.style.left = lf + 'px'
                             drawerElement.classList.remove('invisible')
                             let ele = _.DOM.getPosition(drawerElement)
@@ -460,7 +468,7 @@ const DrawerEvents = (permissions = null, notify = null) => {
                             }
 
                             // show container
-                            drawerElement.style.top = cY + 'px'
+                            fitDrawerToViewport(drawerElement, cY)
                             drawerElement.style.left = lf + 'px'
                             drawerElement.classList.remove('invisible')
                             let ele = _.DOM.getPosition(drawerElement)//.position()
