@@ -1307,7 +1307,7 @@ MEDIA QUERIES ____________________________________________________________*/
     min-height: min(196px, calc(100dvh - 24px));
     max-height: min(630px, calc(100vh - 24px));
     max-height: min(630px, calc(100dvh - 24px));
-    overflow: hidden;
+    overflow: visible;
 }
 
 .drawer-content-scroll {
