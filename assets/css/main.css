@@ -1254,17 +1254,30 @@ MEDIA QUERIES ____________________________________________________________*/
 @REVISE DRAWER ___________________________________________________________*/
 
 /* DRAWER -----------------------------------------------*/
-#drawer-icons div {
+#drawer-icons div,
+#drawer-plugin-icons > button {
     border: 1px solid transparent;
 }
-#drawer-icons div:hover {
+#drawer-icons div:hover,
+#drawer-plugin-icons > button:hover {
     border: 1px solid #cdd6de;
 }
-#drawer-icons div span:first-of-type {
+#drawer-icons div span:first-of-type,
+#drawer-plugin-icons > button > span:first-child {
     font-size: 2rem !important;
 }
-#drawer-icons div span:last-of-type {
+#drawer-icons div span:last-of-type,
+#drawer-plugin-icons > button > span:last-child {
     font-size: 0.8rem !important;
+}
+#drawer-plugin-icons > button {
+    font-family: inherit;
+}
+#drawer-plugin-icons > button > span:first-child img {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    object-fit: contain;
 }
 #drawer-icons button:focus {
     outline: none;
@@ -1337,8 +1350,8 @@ MEDIA QUERIES ____________________________________________________________*/
 }
 
 .authchain-plugin-section {
-    margin-left: -0.5rem;
-    margin-right: -0.5rem;
+    margin-left: 0;
+    margin-right: 0;
 }
 
 .authchain-plugin-heading {
@@ -1626,11 +1639,17 @@ MEDIA QUERIES ____________________________________________________________*/
 
 /* Large devices (desktops, 992px and up) */
 @media (min-width: 992px) {
-    #drawer-icons div span:first-of-type {
+    #drawer-icons div span:first-of-type,
+    #drawer-plugin-icons > button > span:first-child {
         font-size: 1.6rem !important;
     }
-    #drawer-icons div span:last-of-type {
+    #drawer-icons div span:last-of-type,
+    #drawer-plugin-icons > button > span:last-child {
         font-size: 0.8rem !important;
+    }
+    #drawer-plugin-icons > button > span:first-child img {
+        width: 1.6rem;
+        height: 1.6rem;
     }
     #modal-feedback-content {
         background-size: 100% 25vw !important;
