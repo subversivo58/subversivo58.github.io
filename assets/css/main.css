@@ -1301,13 +1301,21 @@ MEDIA QUERIES ____________________________________________________________*/
 }
 
 .drawer-menu.drawer-container {
-    height: min(630px, calc(100vh - 24px));
-    height: min(630px, calc(100dvh - 24px));
-    min-height: min(196px, calc(100vh - 24px));
-    min-height: min(196px, calc(100dvh - 24px));
+    height: auto;
+    min-height: 0;
     max-height: min(630px, calc(100vh - 24px));
     max-height: min(630px, calc(100dvh - 24px));
     overflow: visible;
+}
+
+.drawer-menu.drawer-container.drawer-md {
+    min-height: min(196px, calc(100dvh - 24px));
+    max-height: min(286px, calc(100dvh - 24px));
+}
+
+.drawer-menu.drawer-container.drawer-lg {
+    min-height: min(250px, calc(100dvh - 24px));
+    max-height: min(400px, calc(100dvh - 24px));
 }
 
 .drawer-content-scroll {
