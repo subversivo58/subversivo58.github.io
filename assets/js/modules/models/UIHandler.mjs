@@ -421,8 +421,11 @@ const DrawerEvents = (permissions = null, notify = null) => {
                             drawerElement.style.setProperty('width', drawerWidth, 'important')
                             drawerElement.style.setProperty('max-width', drawerWidth, 'important')
                             let iconsContainer = _.DOM.getById('drawer-icons')
+                            let pluginIconsContainer = _.DOM.getById('drawer-plugin-icons')
                             iconsContainer.classList.remove('p-3')
                             iconsContainer.classList.add('p-2')
+                            pluginIconsContainer.classList.remove('p-3')
+                            pluginIconsContainer.classList.add('p-2')
                             /**
                              * Adjusts the padding of the drawer icons according to the window width.
                              * @description The breakpoint is 480px.
