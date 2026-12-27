@@ -136,6 +136,7 @@ export const initAdminDashboard = async ({
         session: dc.getElementById("admin-view-session"),
         credentials: dc.getElementById("admin-view-credentials"),
         records: dc.getElementById("admin-view-records"),
+        notifications: dc.getElementById("admin-view-notifications"),
         devtools: dc.getElementById("admin-view-devtools")
     };
 
@@ -193,6 +194,25 @@ export const initAdminDashboard = async ({
     dc.querySelectorAll("[data-admin-nav]").forEach(btn => {
         btn.addEventListener("click", () => {
             showAdminView(btn.dataset.adminNav);
+        });
+    });
+
+    const notificationTabs = dc.querySelectorAll("[data-notifications-tab]");
+    const notificationPanels = dc.querySelectorAll("[data-notifications-panel]");
+
+    notificationTabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+            const activeTab = tab.dataset.notificationsTab;
+
+            notificationTabs.forEach(item => {
+                const isActive = item === tab;
+                item.classList.toggle("active", isActive);
+                item.setAttribute("aria-selected", String(isActive));
+            });
+
+            notificationPanels.forEach(panel => {
+                panel.hidden = panel.dataset.notificationsPanel !== activeTab;
+            });
         });
     });
 
