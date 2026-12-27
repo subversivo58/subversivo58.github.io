@@ -334,7 +334,6 @@ export default class PostManager {
 
         try {
             const settingsURL = new URL(`/${this.settingsPath}`, document.baseURI)
-            settingsURL.searchParams.set('_', Date.now().toString())
 
             const response = await fetch(settingsURL, { cache: 'no-store' })
             if (!response.ok) {
