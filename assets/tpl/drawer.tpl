@@ -123,18 +123,20 @@
 
         </div>
 
-        <!-- AUTHCHAIN PLUGIN IMPORT -->
-        <div id="drawer-more-itens" class="row mx-0 bg-light-gray">
-            <button
-                type="button"
-                id="drawer-add-plugins"
-                class="btn btn-link btn-sm col-12 text-center"
+            <div
+                id="drawer-plugin-actions"
+                class="authchain-plugin-actions border-top mt-2 pt-2 px-3 clearfix"
             >
-                <span
-                    class="i18n"
-                    data-i18n-html="drawer.words.add_plugins"
-                ></span>
-            </button>
-        </div>
+                <button
+                    type="button"
+                    id="drawer-add-plugins"
+                    class="btn btn-link btn-sm float-left px-0"
+                >
+                    <span
+                        class="i18n"
+                        data-i18n-html="drawer.words.add_plugins"
+                    ></span>
+                </button>
+            </div>
     </div>
 </div>
