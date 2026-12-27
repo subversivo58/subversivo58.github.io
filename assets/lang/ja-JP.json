@@ -199,7 +199,7 @@
             "offline": "Offline",
             "install_app": "アプリをインストール",
             "plugins_external": "外部プラグイン",
-            "add_plugins": "プラグインを追加"
+            "add_plugins": "追加"
         },
         "version": "バージョン",
         "notes_form": {
