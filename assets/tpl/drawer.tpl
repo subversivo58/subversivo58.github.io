@@ -118,7 +118,7 @@
             <div class="authchain-plugin-divider border-top pt-2">
                 <div class="authchain-plugin-heading small font-weight-bold text-muted text-left px-3"></div>
             </div>
-            <div id="drawer-plugin-icons" class="row mx-0 px-3"></div>
+            <div id="drawer-plugin-icons" class="row p-3"></div>
             <div
                 id="drawer-plugin-actions"
                 class="authchain-plugin-actions border-top mt-2 pt-2 px-3 clearfix"
