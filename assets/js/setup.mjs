@@ -607,6 +607,37 @@ const SetupDOMReady = async evt => {
                     return;
                 }
 
+                const clearPluginsButton = event.target.closest?.(
+                    "#drawer-clear-plugin-storage"
+                );
+
+                if (clearPluginsButton) {
+                    event.preventDefault();
+
+                    if (typeof authChain.clearPluginStorage !== "function") {
+                        console.error(
+                            "[AUTHCHAIN]: The Wallet SDK does not expose clearPluginStorage()."
+                        );
+                        return;
+                    }
+
+                    clearPluginsButton.disabled = true;
+
+                    authChain
+                        .clearPluginStorage()
+                        .catch(error => {
+                            console.error(
+                                "[AUTHCHAIN]: Could not clear plugin storage",
+                                error
+                            );
+                        })
+                        .finally(() => {
+                            clearPluginsButton.disabled = false;
+                        });
+
+                    return;
+                }
+
                 const button = event.target.closest?.(
                     ".authchain-plugin-launch"
                 );
