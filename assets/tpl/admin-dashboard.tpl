@@ -123,6 +123,20 @@
                     <span class="admin-nav-label">Registros</span>
                 </button>
 
+                <!-- NOTIFICATIONS -->
+                <button
+                    type="button"
+                    data-admin-nav="notifications"
+                    class="admin-nav-btn cp"
+                    role="tab"
+                    aria-selected="false">
+                    <svg class="admin-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                        <path d="M10 21h4"></path>
+                    </svg>
+                    <span class="admin-nav-label">Notifications</span>
+                </button>
+
                 <!-- DEVTOOLS -->
                 <button
                     type="button"
@@ -506,6 +520,72 @@
 
                 </div>
 
+            </section>
+
+            <!-- VIEW 7: NOTIFICATIONS -->
+            <section id="admin-view-notifications" class="admin-view" hidden>
+                <div class="mb-3 pb-3 border-bottom">
+                    <h2 class="h4 mb-1">Notifications</h2>
+                    <p class="text-muted small mb-0">
+                        Manage push subscriptions and compose notifications.
+                    </p>
+                </div>
+
+                <nav class="nav nav-tabs mb-3" role="tablist" aria-label="Notifications">
+                    <button
+                        type="button"
+                        class="nav-link active"
+                        data-notifications-tab="subscriptions"
+                        role="tab"
+                        aria-selected="true"
+                        aria-controls="admin-notifications-subscriptions">
+                        Subscriptions
+                    </button>
+                    <button
+                        type="button"
+                        class="nav-link"
+                        data-notifications-tab="compose"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="admin-notifications-compose">
+                        Compose
+                    </button>
+                </nav>
+
+                <section
+                    id="admin-notifications-subscriptions"
+                    data-notifications-panel="subscriptions"
+                    role="tabpanel">
+                    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between mb-3">
+                        <div>
+                            <h3 class="h5 mb-1">Subscriptions</h3>
+                            <p class="text-muted small mb-0">
+                                Registered browser push subscriptions.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary btn-sm rounded-0 mt-2 mt-sm-0"
+                            data-push-subscriptions-refresh>
+                            Refresh
+                        </button>
+                    </div>
+                    <div id="admin-push-subscriptions-list"></div>
+                </section>
+
+                <section
+                    id="admin-notifications-compose"
+                    data-notifications-panel="compose"
+                    role="tabpanel"
+                    hidden>
+                    <div class="mb-3">
+                        <h3 class="h5 mb-1">Compose</h3>
+                        <p class="text-muted small mb-0">
+                            Prepare a push notification for subscribed browsers.
+                        </p>
+                    </div>
+                    <div id="admin-notification-composer"></div>
+                </section>
             </section>
 
             <!-- VIEW 7: DEVTOOLS -->
