@@ -199,7 +199,7 @@
             "offline": "Offline",
             "install_app": "Installer l'app",
             "plugins_external": "Plugins externes",
-            "add_plugins": "Ajouter des plugins"
+            "add_plugins": "Ajouter"
         },
         "version": "Version",
         "notes_form": {
