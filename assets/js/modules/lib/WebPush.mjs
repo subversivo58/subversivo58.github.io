@@ -58,10 +58,21 @@ export async function generateVAPIDKeys() {
  * @param {string} privateKeyB64u
  * @return {Promise<CryptoKey>}
  */
-async function importVapidPrivateKey(privateKeyB64u) {
+async function importVapidPrivateKey(privateKeyB64u, publicKeyB64u) {
+  const publicKey = base64UrlToBytes(publicKeyB64u);
+  if (publicKey.length !== 65 || publicKey[0] !== 4) {
+    throw new Error('publicKey must be an uncompressed P-256 point.');
+  }
+
   return crypto.subtle.importKey(
     'jwk',
-    { kty: 'EC', crv: 'P-256', d: privateKeyB64u },
+    {
+      kty: 'EC',
+      crv: 'P-256',
+      d: privateKeyB64u,
+      x: bytesToBase64Url(publicKey.slice(1, 33)),
+      y: bytesToBase64Url(publicKey.slice(33, 65))
+    },
     { name: 'ECDSA', namedCurve: 'P-256' },
     false,
     ['sign']
@@ -103,7 +114,7 @@ async function buildVapidJwt(audience, subject, publicKeyB64u, privateKeyB64u, e
   const signingInput = bytesToBase64Url(utf8(JSON.stringify(header))) + '.' +
                        bytesToBase64Url(utf8(JSON.stringify(payload)));
 
-  const key = await importVapidPrivateKey(privateKeyB64u);
+  const key = await importVapidPrivateKey(privateKeyB64u, publicKeyB64u);
   const sig = new Uint8Array(await crypto.subtle.sign(
     { name: 'ECDSA', hash: 'SHA-256' }, key, utf8(signingInput)
   ));
