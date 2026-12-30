@@ -122,6 +122,140 @@ function createSubmissionId() {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+/**
+ * Resolves a notification resource URL and rejects cross-origin destinations.
+ * @param {*} value - URL value supplied by the push payload.
+ * @param {string} fallback - Same-origin fallback path.
+ * @return {string} Safe absolute URL.
+ */
+function resolvePushUrl(value, fallback) {
+    try {
+        const url = new URL(
+            typeof value === "string" && value.trim() ? value : fallback,
+            self.location.origin
+        );
+        return url.origin === self.location.origin
+            ? url.href
+            : new URL(fallback, self.location.origin).href;
+    } catch {
+        return new URL(fallback, self.location.origin).href;
+    }
+}
+
+/**
+ * Reads and normalizes the incoming Web Push payload.
+ * @param {PushMessageData|null} data - Push message data.
+ * @return {Promise<Object>} Notification payload.
+ */
+async function readPushPayload(data) {
+    if (!data) return {};
+
+    const raw = data.text();
+    if (!raw) return {};
+
+    try {
+        const payload = JSON.parse(raw);
+        if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+            return payload;
+        }
+    } catch {
+        // Plain-text payloads are displayed as the notification body.
+    }
+
+    return { body: raw };
+}
+
+/**
+ * Displays an incoming Web Push message as a system notification.
+ * @param {PushEvent} event - Incoming push event.
+ * @return {Promise<void>}
+ */
+async function handlePush(event) {
+    const payload = await readPushPayload(event.data);
+    const notification = payload.notification &&
+        typeof payload.notification === "object"
+        ? payload.notification
+        : payload;
+
+    const title = typeof notification.title === "string" &&
+        notification.title.trim()
+        ? notification.title.trim()
+        : "Subversivo58";
+
+    const options = {
+        body: typeof notification.body === "string"
+            ? notification.body
+            : "",
+        icon: resolvePushUrl(
+            notification.icon,
+            "/favicon-icon-192x192.png"
+        ),
+        badge: resolvePushUrl(
+            notification.badge,
+            "/favicon-icon-192x192.png"
+        ),
+        data: {
+            url: resolvePushUrl(
+                notification.url || payload.url,
+                "/"
+            )
+        }
+    };
+
+    if (typeof notification.tag === "string" && notification.tag) {
+        options.tag = notification.tag;
+    }
+
+    if (notification.requireInteraction === true) {
+        options.requireInteraction = true;
+    }
+
+    await self.registration.showNotification(title, options);
+}
+
+/**
+ * Opens the notification destination, reusing an existing same-origin tab when possible.
+ * @param {NotificationEvent} event - Notification click event.
+ * @return {Promise<void>}
+ */
+async function handleNotificationClick(event) {
+    event.notification.close();
+
+    const targetUrl = resolvePushUrl(
+        event.notification.data && event.notification.data.url,
+        "/"
+    );
+
+    const windows = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true
+    });
+
+    for (const client of windows) {
+        if (new URL(client.url).origin !== self.location.origin) continue;
+
+        try {
+            if (client.url !== targetUrl && typeof client.navigate === "function") {
+                await client.navigate(targetUrl);
+            }
+            await client.focus();
+            return;
+        } catch (error) {
+            console.warn("[SW] Could not focus an existing window:", error);
+        }
+    }
+
+    await self.clients.openWindow(targetUrl);
+}
+
+self.addEventListener("push", event => {
+    event.waitUntil(handlePush(event));
+});
+
+self.addEventListener("notificationclick", event => {
+    event.waitUntil(handleNotificationClick(event));
+});
+
 self.addEventListener("install", event => {
     event.waitUntil(self.skipWaiting());
 });
