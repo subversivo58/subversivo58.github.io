@@ -19,7 +19,7 @@ let helperCount = 0;
 let runTask = null;
 let control = null;
 
-const HELPER_SOURCE = \`onmessage = event => {
+const HELPER_SOURCE = `onmessage = event => {
     const worker = event.data;
     const exports = new WebAssembly.Instance(worker.mod, {
         env: {
@@ -58,7 +58,7 @@ const HELPER_SOURCE = \`onmessage = event => {
         Atomics.add(shared, 3, 1);
         Atomics.notify(shared, 3);
     }
-};\`;
+};`;
 
 function parallelFor(user, count, task, context) {
     control[1] = count;
@@ -173,11 +173,11 @@ async function initializeEngine(message) {
     helperCount = 0;
     runTask = null;
     control = null;
-    const instance = await WebAssembly.instantiate(message.wasm, {
+    const result = await WebAssembly.instantiate(message.wasm, {
         env: { now }
     });
-    memory = instance.exports.memory;
-    return instance.exports;
+    memory = result.instance.exports.memory;
+    return result.instance.exports;
 }
 
 const bytes = () => new Uint8Array(memory.buffer);
