@@ -55,10 +55,10 @@ export const initAdminWebPushConfig = ({ settings, database, adminSession } = {}
         const published = hasKeys && settings.webpushPublicKey === storedKeys.publicKey;
 
         status.textContent = !hasKeys
-            ? "No VAPID key pair is stored in this browser."
+            ? "No VAPID key pair has been generated in this browser."
             : published
-              ? "VAPID keys are stored in this browser. The public key is published."
-              : "VAPID keys are stored in this browser. The public key has not been published or differs from the published key.";
+              ? "VAPID key pair generated and stored in this browser. Public key successfully published."
+              : "VAPID key pair generated and stored in this browser. Public key is not published or differs from the published key.";
 
         generateButton.hidden = hasKeys;
         publishButton.hidden = !hasKeys || published;
