@@ -550,6 +550,15 @@
                         aria-controls="admin-notifications-compose">
                         Compose
                     </button>
+                    <button
+                        type="button"
+                        class="nav-link"
+                        data-notifications-tab="configuration"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="admin-notifications-configuration">
+                        Configuration
+                    </button>
                 </nav>
 
                 <section
@@ -585,6 +594,40 @@
                         </p>
                     </div>
                     <div id="admin-notification-composer"></div>
+                </section>
+
+                <section
+                    id="admin-notifications-configuration"
+                    data-notifications-panel="configuration"
+                    role="tabpanel"
+                    hidden>
+                    <div class="mb-3">
+                        <h3 class="h5 mb-1">Web Push Configuration</h3>
+                        <p class="text-muted small mb-0">
+                            Generate and store this browser's VAPID key pair, then publish its public key.
+                        </p>
+                    </div>
+                    <div class="border rounded p-3">
+                        <p id="admin-webpush-keys-status" class="small mb-3" role="status">
+                            Checking stored VAPID keys...
+                        </p>
+                        <div class="d-flex flex-wrap">
+                            <button
+                                type="button"
+                                id="admin-webpush-generate"
+                                class="btn btn-outline-primary btn-sm rounded-0 mr-2 mb-2">
+                                Generate VAPID Keys
+                            </button>
+                            <button
+                                type="button"
+                                id="admin-webpush-publish"
+                                class="btn btn-primary btn-sm rounded-0 mb-2"
+                                disabled>
+                                Publish Public Key
+                            </button>
+                        </div>
+                        <p id="admin-webpush-publish-status" class="small text-muted mb-0" role="status"></p>
+                    </div>
                 </section>
             </section>
 
