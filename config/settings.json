@@ -414,6 +414,7 @@
         "/assets/js/modules/lib/RSSFeed.mjs",
         "/assets/js/modules/lib/RecordsManager.mjs",
         "/assets/js/modules/lib/WebPush.mjs",
+        "/assets/js/modules/lib/PushManager.mjs",
         "/assets/js/modules/models/AdminPosts.mjs",
         "/assets/js/modules/models/Controller.mjs",
         "/assets/js/modules/models/FeedbackForms.mjs",
