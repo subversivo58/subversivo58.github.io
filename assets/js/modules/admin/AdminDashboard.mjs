@@ -99,6 +99,15 @@ export const initAdminDashboard = async ({
         getLanguage
     });
 
+    const { initAdminWebPushConfig } = await import(
+        "./AdminWebPushConfig.mjs"
+    );
+    initAdminWebPushConfig({
+        settings,
+        database,
+        adminSession
+    });
+
     const sidebar = dc.getElementById("admin-sidebar");
     const sidebarToggle = dc.getElementById("admin-sidebar-toggle");
     const sidebarClose = dc.getElementById("admin-sidebar-close");
