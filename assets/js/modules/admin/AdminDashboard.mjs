@@ -14,6 +14,7 @@ import { createAdminSession } from "./AdminSession.mjs";
 import { initAdminCredentials } from "./AdminCredentials.mjs";
 import { initAdminDevTools } from "./AdminDevTools.mjs";
 import { initAdminPushSubscriptions } from "./AdminPushSubscriptions.mjs";
+import { initAdminWebPushCompose } from "./AdminWebPushCompose.mjs";
 
 /**
  * Initializes the full admin dashboard page on demand.
@@ -95,6 +96,13 @@ export const initAdminDashboard = async ({
         recordsManager,
         root: dc.getElementById("admin-push-subscriptions-list"),
         refreshButton: dc.querySelector("[data-push-subscriptions-refresh]")
+    });
+
+    initAdminWebPushCompose({
+        settings,
+        database,
+        recordsManager,
+        analytics
     });
 
     const adminSession = await createAdminSession({
