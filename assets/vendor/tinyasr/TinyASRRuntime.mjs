@@ -60,6 +60,7 @@ export default class TinyASR {
         this.audioContext = null;
         this.audioSource = null;
         this.audioNode = null;
+        this.audioOutput = null;
 
         this.initialization = null;
         this.modelLoading = null;
@@ -222,7 +223,12 @@ export default class TinyASR {
                 this.worker.postMessage({ type: "audio", audio }, [audio.buffer]);
             };
 
+            // Keep the worklet active without playing microphone audio through the speakers.
+            this.audioOutput = this.audioContext.createGain();
+            this.audioOutput.gain.value = 0;
             this.audioSource.connect(this.audioNode);
+            this.audioNode.connect(this.audioOutput);
+            this.audioOutput.connect(this.audioContext.destination);
 
             if (this.audioContext.state === "suspended") {
                 await this.audioContext.resume();
@@ -269,9 +275,11 @@ export default class TinyASR {
     async releaseAudio() {
         this.audioNode?.port && (this.audioNode.port.onmessage = null);
         this.audioNode?.disconnect();
+        this.audioOutput?.disconnect();
         this.audioSource?.disconnect();
 
         this.audioNode = null;
+        this.audioOutput = null;
         this.audioSource = null;
 
         if (this.stream) {
