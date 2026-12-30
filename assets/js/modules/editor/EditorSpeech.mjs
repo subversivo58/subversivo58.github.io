@@ -125,6 +125,18 @@ const createSpeechBridge = editor => {
             return
         }
 
+        if (message.type === 'closed') {
+            for (const item of pending.values()) {
+                item.reject(new Error('TinyASR window was closed.'))
+            }
+            pending.clear()
+            channel?.close()
+            channel = null
+            popup = null
+            setSpeechRecognitionActive(editor, false)
+            return
+        }
+
         if (message.type === 'error') {
             setSpeechRecognitionActive(editor, false)
             editor.setStatus('speech_error', message.message || 'TinyASR failed.')
@@ -143,7 +155,7 @@ const createSpeechBridge = editor => {
     }
 
     const openWindow = () => {
-        if (popup && !popup.closed && channel) return
+        if (channel) return
 
         channel?.close()
         channel = null
@@ -171,7 +183,7 @@ const createSpeechBridge = editor => {
 
     return {
         async start() {
-            const needsWindow = !popup || popup.closed || !channel
+            const needsWindow = !channel
             const ready = needsWindow ? waitFor('ready', 20000) : Promise.resolve()
             openWindow()
             await ready
@@ -181,30 +193,26 @@ const createSpeechBridge = editor => {
         },
 
         async stop() {
-            if (!channel || !popup || popup.closed) {
+            if (!channel) {
                 setSpeechRecognitionActive(editor, false)
                 return
             }
             const stopped = waitFor('stopped', 30000)
             channel.postMessage({ type: 'stop' })
             await stopped
-            popup.close()
-            channel.close()
-            popup = null
-            channel = null
             setSpeechRecognitionActive(editor, false)
         },
 
         async destroy() {
-            if (channel && popup && !popup.closed) {
+            if (channel) {
                 try {
                     const stopped = waitFor('stopped', 10000)
                     channel.postMessage({ type: 'stop' })
                     await stopped
+                    channel.postMessage({ type: 'close' })
                 } catch {
                     // The isolated window may already have closed.
                 }
-                popup.close()
             }
             channel?.close()
             channel = null
