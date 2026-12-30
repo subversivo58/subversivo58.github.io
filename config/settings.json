@@ -534,7 +534,14 @@
         "/assets/tpl/admin-post-item.tpl",
         "/assets/tpl/footoodles-editor.tpl",
         "/assets/tpl/github-auth.tpl",
-        "/assets/tpl/wysiwyg-editor.tpl"
+        "/assets/tpl/wysiwyg-editor.tpl",
+        "/assets/vendor/tinyasr/TinyASR.mjs",
+        "/assets/vendor/tinyasr/TinyASRRuntime.mjs",
+        "/assets/vendor/tinyasr/TinyASR.worker.mjs",
+        "/assets/vendor/tinyasr/TinyASRAudioProcessor.mjs",
+        "/assets/vendor/tinyasr/en-es-it-pt.tzf.gz",
+        "/assets/vendor/tinyasr/silero_vad.onnx.gz",
+        "/assets/vendor/tinyasr/tinyasr.wasm"
     ],
     "last_modified": 1796196679307,
     "submissions": {
