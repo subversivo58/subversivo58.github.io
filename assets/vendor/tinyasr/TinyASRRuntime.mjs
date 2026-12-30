@@ -137,7 +137,6 @@ export default class TinyASR {
                 this.onError(error);
             });
 
-            const ready = this.waitFor("ready");
             const threads = self.crossOriginIsolated && typeof SharedArrayBuffer === "function"
                 ? Math.min(4, navigator.hardwareConcurrency || 1)
                 : 1;
@@ -149,6 +148,7 @@ export default class TinyASR {
                 fetchBuffer(VAD_URL)
             ]);
             const vad = await decompressGzip(compressedVad);
+            const ready = this.waitFor("ready");
 
             this.worker.postMessage(
                 { type: "init", wasm, mt: multithreadedWasm, threads, vad },
@@ -175,9 +175,9 @@ export default class TinyASR {
         if (this.modelLoading) return this.modelLoading;
 
         this.modelLoading = (async () => {
-            const loaded = this.waitFor("loaded");
             const compressedModel = await fetchBuffer(MODEL_URL);
             const model = await decompressGzip(compressedModel);
+            const loaded = this.waitFor("loaded");
 
             this.worker.postMessage(
                 { type: "model", file: MODEL_URL.pathname.split("/").pop().replace(/\.gz$/, ""), buffer: model },
@@ -260,11 +260,7 @@ export default class TinyASR {
             this.initialization = null;
             this.modelLoading = null;
 
-            for (const [id, pending] of this.pending) {
-                pending.reject(error);
-                this.pending.delete(id);
-            }
-
+            this.pending.clear();
             this.onState("error");
             throw error;
         }
