@@ -11,6 +11,7 @@
 const MODEL_URL = new URL("./en-es-it-pt.tzf.gz", import.meta.url);
 const VAD_URL = new URL("./silero_vad.onnx.gz", import.meta.url);
 const WASM_URL = new URL("./tinyasr.wasm", import.meta.url);
+const MULTITHREADED_WASM_URL = new URL("./tinyasr-mt.wasm", import.meta.url);
 const WORKER_URL = new URL("./TinyASR.worker.mjs", import.meta.url);
 const WORKLET_URL = new URL("./TinyASRAudioProcessor.mjs", import.meta.url);
 
@@ -56,6 +57,7 @@ export default class TinyASR {
         this.onError = options.onError || (() => {});
 
         this.worker = null;
+        this.threads = 1;
         this.stream = null;
         this.audioContext = null;
         this.audioSource = null;
@@ -136,18 +138,25 @@ export default class TinyASR {
             });
 
             const ready = this.waitFor("ready");
-            const [wasm, compressedVad] = await Promise.all([
+            const threads = self.crossOriginIsolated && typeof SharedArrayBuffer === "function"
+                ? Math.min(4, navigator.hardwareConcurrency || 1)
+                : 1;
+            const [wasm, multithreadedWasm, compressedVad] = await Promise.all([
                 fetchBuffer(WASM_URL),
+                threads > 1
+                    ? fetchBuffer(MULTITHREADED_WASM_URL).catch(() => null)
+                    : Promise.resolve(null),
                 fetchBuffer(VAD_URL)
             ]);
             const vad = await decompressGzip(compressedVad);
 
             this.worker.postMessage(
-                { type: "init", wasm, vad },
-                [wasm, vad]
+                { type: "init", wasm, mt: multithreadedWasm, threads, vad },
+                [wasm, vad, ...(multithreadedWasm ? [multithreadedWasm] : [])]
             );
 
-            await ready;
+            const initialized = await ready;
+            this.threads = initialized.threads || 1;
             this.onState("ready");
         })().catch(error => {
             this.initialization = null;
