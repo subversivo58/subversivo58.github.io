@@ -72,7 +72,7 @@ export default class BlogPushManager {
         }
 
         const response = await fetch(
-            recordsEndpoint.replace(/\\/+$/, "") + "/v1/push/subscriptions",
+            recordsEndpoint.replace(/\/+$/, "") + "/v1/push/subscriptions",
             {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
