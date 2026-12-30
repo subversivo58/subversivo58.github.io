@@ -5,7 +5,7 @@
  * @copyright Copyright (c) 2010-2026 Lauro Moraes - [https://github.com/subversivo58]
  * @version 0.2.0 [development stage]
  */
-import TinyASR from '../../vendor/tinyasr/TinyASR.mjs'
+import TinyASR from '../../../vendor/tinyasr/TinyASR.mjs'
 
 /**
  * Enables the microphone button only when microphone permission is granted.
