@@ -42,9 +42,7 @@ function htmlResponse(html, status = 200) {
         status,
         headers: {
             "Content-Type": "text/html; charset=utf-8",
-            "Cache-Control": "no-store",
-            "Cross-Origin-Opener-Policy": "same-origin",
-            "Cross-Origin-Embedder-Policy": "require-corp"
+            "Cache-Control": "no-store"
         }
     });
 }
