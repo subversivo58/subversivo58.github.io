@@ -171,10 +171,10 @@ const createSpeechBridge = editor => {
 
     return {
         async start() {
+            const needsWindow = !popup || popup.closed || !channel
+            const ready = needsWindow ? waitFor('ready', 20000) : Promise.resolve()
             openWindow()
-            const ready = waitFor('ready', 20000)
-            const alreadyReady = false
-            if (!alreadyReady) await ready
+            await ready
             const started = waitFor('started')
             channel.postMessage({ type: 'start' })
             await started
