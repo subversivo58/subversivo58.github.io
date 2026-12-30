@@ -542,6 +542,7 @@
         "/assets/vendor/tinyasr/en-es-it-pt.tzf.gz",
         "/assets/vendor/tinyasr/silero_vad.onnx.gz",
         "/assets/vendor/tinyasr/tinyasr.wasm",
+        "/assets/vendor/tinyasr/tinyasr-mt.wasm",
         "/assets/js/modules/admin/AdminPushSubscriptions.mjs",
         "/assets/js/modules/admin/AdminWebPushCompose.mjs",
         "/assets/js/modules/admin/AdminWebPushConfig.mjs"
