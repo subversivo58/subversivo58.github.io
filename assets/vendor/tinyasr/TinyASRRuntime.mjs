@@ -209,8 +209,8 @@ export default class TinyASR {
             });
 
             this.stream = await streamRequest;
-            this.onState("capturing");
             await this.initialize();
+            this.onState("capturing");
             await this.loadModel();
 
             this.audioContext = new AudioContext();
