@@ -97,7 +97,7 @@ export const initializeSpeechRecognition = editor => {
     editor.recognition = new TinyASR({
         onEvents: events => insertRecognizedEvents(editor, events),
         onState: state => {
-            if (state === 'recognizing') {
+            if (state === 'capturing' || state === 'recognizing') {
                 setSpeechRecognitionActive(editor, true)
             } else if (state === 'ready' || state === 'error') {
                 setSpeechRecognitionActive(editor, false)
