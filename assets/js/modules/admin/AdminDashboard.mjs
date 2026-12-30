@@ -13,6 +13,7 @@ import { SlideMenus } from "../models/UIHandler.mjs";
 import { createAdminSession } from "./AdminSession.mjs";
 import { initAdminCredentials } from "./AdminCredentials.mjs";
 import { initAdminDevTools } from "./AdminDevTools.mjs";
+import { initAdminPushSubscriptions } from "./AdminPushSubscriptions.mjs";
 
 /**
  * Initializes the full admin dashboard page on demand.
@@ -89,6 +90,12 @@ export const initAdminDashboard = async ({
     });
 
     recordsManager.initialize();
+
+    const pushSubscriptions = initAdminPushSubscriptions({
+        recordsManager,
+        root: dc.getElementById("admin-push-subscriptions-list"),
+        refreshButton: dc.querySelector("[data-push-subscriptions-refresh]")
+    });
 
     const adminSession = await createAdminSession({
         settings,
@@ -171,6 +178,10 @@ export const initAdminDashboard = async ({
 
         if (target === "records") {
             recordsManager.loadAll();
+        }
+
+        if (target === "notifications") {
+            pushSubscriptions.load();
         }
 
         Object.entries(views).forEach(([key, section]) => {
