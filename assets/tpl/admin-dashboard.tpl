@@ -615,13 +615,15 @@
                             <button
                                 type="button"
                                 id="admin-webpush-generate"
-                                class="btn btn-outline-primary btn-sm rounded-0 mr-2 mb-2">
+                                class="btn btn-outline-primary btn-sm rounded-0 mr-2 mb-2"
+                                hidden>
                                 Generate VAPID Keys
                             </button>
                             <button
                                 type="button"
                                 id="admin-webpush-publish"
                                 class="btn btn-primary btn-sm rounded-0 mb-2"
+                                hidden
                                 disabled>
                                 Publish Public Key
                             </button>
