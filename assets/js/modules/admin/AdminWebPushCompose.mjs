@@ -124,17 +124,20 @@ export const initAdminWebPushCompose = ({
                 <label for="admin-webpush-body">Message</label>
             </div>
             <div class="webpush-floating">
-                <input id="admin-webpush-url" name="url" type="url" placeholder=" ">
+                <input id="admin-webpush-url" name="url" type="url"
+                    placeholder=" " value="${window.location.origin}/">
                 <label for="admin-webpush-url">Click destination URL</label>
             </div>
 
             <h3 class="webpush-section-title">Appearance</h3>
             <div class="webpush-floating">
-                <input id="admin-webpush-icon" name="icon" type="url" placeholder=" ">
+                <input id="admin-webpush-icon" name="icon" type="url"
+                    placeholder=" " value="/favicon-icon-192x192.png">
                 <label for="admin-webpush-icon">Icon URL</label>
             </div>
             <div class="webpush-floating">
-                <input id="admin-webpush-badge" name="badge" type="url" placeholder=" ">
+                <input id="admin-webpush-badge" name="badge" type="url"
+                    placeholder=" " value="/assets/media/image/icons/badage-monochrome.webp">
                 <label for="admin-webpush-badge">Badge URL</label>
             </div>
             <div class="webpush-floating">
@@ -158,7 +161,7 @@ export const initAdminWebPushCompose = ({
                 </div>
                 <div class="col-md-6 webpush-floating">
                     <input id="admin-webpush-lang" name="lang" type="text"
-                        placeholder=" " value="en">
+                        placeholder=" " value="pt-BR">
                     <label for="admin-webpush-lang">Language (BCP 47)</label>
                 </div>
             </div>
