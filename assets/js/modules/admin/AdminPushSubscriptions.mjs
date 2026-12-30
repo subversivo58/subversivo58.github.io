@@ -43,6 +43,20 @@ export const initAdminPushSubscriptions = ({
     );
 
     /**
+     * Returns a compact endpoint preview containing only its protocol and host.
+     * @param {string} endpoint
+     * @return {string}
+     */
+    const getEndpointPreview = endpoint => {
+        try {
+            const url = new URL(String(endpoint));
+            return `${url.protocol}//${url.host}/...`;
+        } catch {
+            return "Invalid endpoint";
+        }
+    };
+
+    /**
      * Renders the subscriptions returned by Blog Records.
      * @param {Array<Object>} subscriptions
      * @param {number} total
@@ -70,7 +84,7 @@ export const initAdminPushSubscriptions = ({
                             <strong>Browser subscription #${index + 1}</strong>
                             <span class="badge badge-success">Saved</span>
                         </div>
-                        <p class="small text-break mb-2">${escapeHTML(subscription.endpoint)}</p>
+                        <p class="small text-break mb-2">${escapeHTML(getEndpointPreview(subscription.endpoint))}</p>
                         <div class="small text-muted">
                             p256dh: ${subscription.p256dh ? "Available" : "Missing"}
                             <span class="mx-2">·</span>
