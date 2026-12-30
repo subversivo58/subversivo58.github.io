@@ -18,8 +18,16 @@ const channel = new BroadcastChannel(`tinyasr-${channelId}`);
 const recognition = new TinyASR({
     onEvents: events => channel.postMessage({ type: "events", events }),
     onState: state => {
-        if (status) status.textContent = state;
-        channel.postMessage({ type: "state", state });
+        if (status) {
+            status.textContent = state === "ready"
+                ? `ready · ${recognition.threads} threads`
+                : state;
+        }
+        channel.postMessage({
+            type: "state",
+            state,
+            threads: state === "ready" ? recognition.threads : undefined
+        });
     },
     onError: error => {
         channel.postMessage({ type: "error", message: error.message });
@@ -38,6 +46,11 @@ channel.addEventListener("message", async event => {
         } else if (message.type === "stop") {
             await recognition.stop();
             channel.postMessage({ type: "stopped" });
+        } else if (message.type === "close") {
+            await recognition.destroy();
+            channel.postMessage({ type: "closed" });
+            channel.close();
+            window.close();
         }
     } catch (error) {
         channel.postMessage({ type: "error", message: error.message });
