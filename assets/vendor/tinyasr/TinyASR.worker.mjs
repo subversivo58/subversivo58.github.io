@@ -21,7 +21,7 @@ let control = null;
 const models = new Map();
 const BEAM = 1;
 
-const HELPER_SOURCE = \`onmessage = event => {
+const HELPER_SOURCE = `onmessage = event => {
     const worker = event.data;
     const exports = new WebAssembly.Instance(worker.module, {
         env: {
@@ -64,7 +64,7 @@ const HELPER_SOURCE = \`onmessage = event => {
         Atomics.add(control, 3, 1);
         Atomics.notify(control, 3);
     }
-};\`;
+};`;
 
 function parallelFor(count, task, context) {
     control[1] = count;
