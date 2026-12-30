@@ -166,6 +166,84 @@ async function readPushPayload(data) {
 }
 
 /**
+ * Copies supported Web Notification options from the push payload.
+ * @param {Object} notification - Notification data supplied by the sender.
+ * @return {Object} Browser notification options.
+ */
+function buildNotificationOptions(notification) {
+    const optionNames = [
+        "body",
+        "dir",
+        "lang",
+        "renotify",
+        "requireInteraction",
+        "silent",
+        "tag",
+        "timestamp",
+        "vibrate"
+    ];
+    const options = {};
+
+    for (const name of optionNames) {
+        if (notification[name] !== undefined) {
+            options[name] = notification[name];
+        }
+    }
+
+    options.icon = resolvePushUrl(
+        notification.icon,
+        "/favicon-icon-192x192.png"
+    );
+    options.badge = resolvePushUrl(
+        notification.badge,
+        "/favicon-icon-192x192.png"
+    );
+
+    if (notification.image) {
+        options.image = resolvePushUrl(notification.image, "/");
+    }
+
+    if (Array.isArray(notification.actions)) {
+        options.actions = notification.actions
+            .filter(action =>
+                action &&
+                typeof action.action === "string" &&
+                typeof action.title === "string"
+            )
+            .map(action => ({
+                action: action.action,
+                title: action.title,
+                ...(action.icon
+                    ? { icon: resolvePushUrl(action.icon, "/") }
+                    : {})
+            }));
+    }
+
+    const customData = notification.data &&
+        typeof notification.data === "object" &&
+        !Array.isArray(notification.data)
+        ? notification.data
+        : {};
+
+    const actionUrls = notification.actionUrls &&
+        typeof notification.actionUrls === "object" &&
+        !Array.isArray(notification.actionUrls)
+        ? notification.actionUrls
+        : {};
+
+    options.data = {
+        ...customData,
+        url: resolvePushUrl(
+            notification.url || customData.url,
+            "/"
+        ),
+        actionUrls
+    };
+
+    return options;
+}
+
+/**
  * Displays an incoming Web Push message as a system notification.
  * @param {PushEvent} event - Incoming push event.
  * @return {Promise<void>}
@@ -182,35 +260,10 @@ async function handlePush(event) {
         ? notification.title.trim()
         : "Subversivo58";
 
-    const options = {
-        body: typeof notification.body === "string"
-            ? notification.body
-            : "",
-        icon: resolvePushUrl(
-            notification.icon,
-            "/favicon-icon-192x192.png"
-        ),
-        badge: resolvePushUrl(
-            notification.badge,
-            "/favicon-icon-192x192.png"
-        ),
-        data: {
-            url: resolvePushUrl(
-                notification.url || payload.url,
-                "/"
-            )
-        }
-    };
-
-    if (typeof notification.tag === "string" && notification.tag) {
-        options.tag = notification.tag;
-    }
-
-    if (notification.requireInteraction === true) {
-        options.requireInteraction = true;
-    }
-
-    await self.registration.showNotification(title, options);
+    await self.registration.showNotification(
+        title,
+        buildNotificationOptions(notification)
+    );
 }
 
 /**
@@ -219,12 +272,17 @@ async function handlePush(event) {
  * @return {Promise<void>}
  */
 async function handleNotificationClick(event) {
-    event.notification.close();
-
+    const notification = event.notification;
+    const data = notification.data || {};
+    const actionUrl = event.action && data.actionUrls
+        ? data.actionUrls[event.action]
+        : null;
     const targetUrl = resolvePushUrl(
-        event.notification.data && event.notification.data.url,
+        actionUrl || data.url,
         "/"
     );
+
+    notification.close();
 
     const windows = await self.clients.matchAll({
         type: "window",
