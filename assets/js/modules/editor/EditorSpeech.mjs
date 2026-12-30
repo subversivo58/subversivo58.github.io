@@ -3,9 +3,8 @@
  * @description TinyASR speech recognition setup and microphone button controls for the WYSIWYG editor.
  * @license The MIT License (MIT) - [https://github.com/subversivo58/subversivo58.github.io/blob/master/LICENSE]
  * @copyright Copyright (c) 2010-2026 Lauro Moraes - [https://github.com/subversivo58]
- * @version 0.2.0 [development stage]
+ * @version 0.3.0 [development stage]
  */
-import TinyASR from '../../../vendor/tinyasr/TinyASR.mjs'
 
 /**
  * Enables the microphone button only when microphone permission is granted.
@@ -78,7 +77,148 @@ const insertRecognizedEvents = (editor, events) => {
 }
 
 /**
- * Creates the TinyASR integration instance.
+ * Creates a BroadcastChannel bridge to the isolated TinyASR window.
+ * @param {Object} editor
+ * @return {Object}
+ */
+const createSpeechBridge = editor => {
+    let channel = null
+    let popup = null
+    let pending = new Map()
+    let requestId = 0
+
+    const waitFor = (type, timeout = 120000) => {
+        const id = ++requestId
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+                pending.delete(id)
+                reject(new Error('TinyASR window did not respond in time.'))
+            }, timeout)
+            pending.set(id, {
+                type,
+                resolve: value => {
+                    clearTimeout(timer)
+                    resolve(value)
+                },
+                reject: error => {
+                    clearTimeout(timer)
+                    reject(error)
+                }
+            })
+        })
+    }
+
+    const handleMessage = event => {
+        const message = event.data || {}
+
+        if (message.type === 'events') {
+            insertRecognizedEvents(editor, message.events || [])
+            return
+        }
+
+        if (message.type === 'state') {
+            if (message.state === 'capturing' || message.state === 'recognizing') {
+                setSpeechRecognitionActive(editor, true)
+            } else if (message.state === 'ready' || message.state === 'error') {
+                setSpeechRecognitionActive(editor, false)
+            }
+            return
+        }
+
+        if (message.type === 'error') {
+            setSpeechRecognitionActive(editor, false)
+            editor.setStatus('speech_error', message.message || 'TinyASR failed.')
+        }
+
+        for (const [id, item] of pending) {
+            if (item.type !== message.type) continue
+            pending.delete(id)
+            if (message.type === 'error') {
+                item.reject(new Error(message.message || 'TinyASR failed.'))
+            } else {
+                item.resolve(message)
+            }
+            break
+        }
+    }
+
+    const openWindow = () => {
+        if (popup && !popup.closed && channel) return
+
+        channel?.close()
+        channel = null
+        popup = null
+
+        const id = typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+
+        channel = new BroadcastChannel(`tinyasr-${id}`)
+        channel.addEventListener('message', handleMessage)
+
+        popup = window.open(
+            `/tinyasr.html?channel=${encodeURIComponent(id)}`,
+            'tinyasr-recognition',
+            'popup,width=420,height=260'
+        )
+
+        if (!popup) {
+            channel.close()
+            channel = null
+            throw new Error('The browser blocked the TinyASR window.')
+        }
+    }
+
+    return {
+        async start() {
+            openWindow()
+            const ready = waitFor('ready', 20000)
+            const alreadyReady = false
+            if (!alreadyReady) await ready
+            const started = waitFor('started')
+            channel.postMessage({ type: 'start' })
+            await started
+        },
+
+        async stop() {
+            if (!channel || !popup || popup.closed) {
+                setSpeechRecognitionActive(editor, false)
+                return
+            }
+            const stopped = waitFor('stopped', 30000)
+            channel.postMessage({ type: 'stop' })
+            await stopped
+            popup.close()
+            channel.close()
+            popup = null
+            channel = null
+            setSpeechRecognitionActive(editor, false)
+        },
+
+        async destroy() {
+            if (channel && popup && !popup.closed) {
+                try {
+                    const stopped = waitFor('stopped', 10000)
+                    channel.postMessage({ type: 'stop' })
+                    await stopped
+                } catch {
+                    // The isolated window may already have closed.
+                }
+                popup.close()
+            }
+            channel?.close()
+            channel = null
+            popup = null
+            for (const item of pending.values()) {
+                item.reject(new Error('TinyASR bridge was destroyed.'))
+            }
+            pending.clear()
+        }
+    }
+}
+
+/**
+ * Creates the TinyASR integration bridge.
  * @param {Object} editor
  * @return {boolean} false when the required browser APIs are unavailable.
  */
@@ -88,27 +228,14 @@ export const initializeSpeechRecognition = editor => {
         typeof WebAssembly !== 'object' ||
         typeof AudioWorkletNode !== 'function' ||
         typeof AudioContext !== 'function' ||
+        typeof BroadcastChannel !== 'function' ||
         !navigator.mediaDevices?.getUserMedia
     ) {
         editor.recognition = null
         return false
     }
 
-    editor.recognition = new TinyASR({
-        onEvents: events => insertRecognizedEvents(editor, events),
-        onState: state => {
-            if (state === 'capturing' || state === 'recognizing') {
-                setSpeechRecognitionActive(editor, true)
-            } else if (state === 'ready' || state === 'error') {
-                setSpeechRecognitionActive(editor, false)
-            }
-        },
-        onError: error => {
-            setSpeechRecognitionActive(editor, false)
-            editor.setStatus('speech_error', error.message)
-        }
-    })
-
+    editor.recognition = createSpeechBridge(editor)
     return true
 }
 
