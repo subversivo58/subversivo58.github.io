@@ -14,7 +14,6 @@ import {
     appendSubmission
 } from "./assets/js/modules/sw/SwCore.mjs";
 import { handleAdminPage } from "./assets/js/modules/sw/AdminShell.mjs";
-import { handleTinyASRPage } from "./assets/js/modules/sw/TinyASRPage.mjs";
 import {
     startGitHubOAuth,
     refreshGitHubToken,
@@ -28,7 +27,6 @@ import {
 import { networkFirst } from "./assets/js/modules/sw/OfflineFetch.mjs";
 
 RegisterRoute("/admin.html", handleAdminPage);
-RegisterRoute("/tinyasr.html", handleTinyASRPage);
 RegisterRoute("/admin-auth/start", startGitHubOAuth);
 RegisterRoute("/admin-auth/refresh", refreshGitHubToken);
 RegisterRoute("/admin-auth/logout", logoutGitHub);
