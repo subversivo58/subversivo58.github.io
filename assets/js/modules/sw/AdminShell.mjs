@@ -203,7 +203,14 @@ async function handleAdminPage(request) {
         return handleGitHubCallback(url);
     }
 
-    return htmlResponse(AdminHTML);
+    return new Response(AdminHTML, {
+        headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "no-store",
+            "Cross-Origin-Opener-Policy": "same-origin",
+            "Cross-Origin-Embedder-Policy": "require-corp"
+        }
+    });
 }
 
 export { AdminHTML, handleAdminPage };
