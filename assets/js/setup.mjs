@@ -79,6 +79,7 @@ import LifeCycle from "./modules/core/LifeCycle.mjs";
 import NotifyJS from "./modules/lib/Notifications.mjs";
 import Permissions from "./modules/lib/Permissions.mjs";
 import { bindInstallButton, setOfflineInstalled } from "./modules/lib/InstallPrompt.mjs";
+import PushManager from "./modules/lib/PushManager.mjs";
 
 // logging
 const SetupLog = new indexedDBLogs("[SETUP]: ");
@@ -199,16 +200,24 @@ _.DOM.waitEl(dc, "#navbar-fixed", list => {
     }
 });
 
+let serviceWorkerRegistrationPromise = Promise.resolve(null);
+
 if ("serviceWorker" in navigator) {
-    navigator.serviceWorker
+    serviceWorkerRegistrationPromise = navigator.serviceWorker
         .register("/ServiceWorker.mjs", {
             type: "module"
         })
         .catch(error => {
             console.error("[SW]: Registration failed", error);
             SiteAnalytics?.trackError("service-worker", error).catch(() => {});
+            return null;
         });
 }
+
+const pushManager = new PushManager({
+    settings,
+    registration: serviceWorkerRegistrationPromise
+});
 
 /**
  * Runs the setup once the DOM is parsed.
@@ -1631,7 +1640,7 @@ const SetupDOMReady = async evt => {
         });
     }
 
-    DrawerEvents(BrowserPermissions, Notify);
+    DrawerEvents(BrowserPermissions, Notify, pushManager);
 
     // Offline installer: its module is loaded only when the offline modal opens.
     await templatesReadyPromise;
