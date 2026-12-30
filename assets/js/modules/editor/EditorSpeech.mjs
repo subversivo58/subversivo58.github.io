@@ -155,7 +155,7 @@ const createSpeechBridge = editor => {
     }
 
     const openWindow = () => {
-        if (channel) return
+        if (channel) return Promise.resolve()
 
         channel?.close()
         channel = null
@@ -167,6 +167,7 @@ const createSpeechBridge = editor => {
 
         channel = new BroadcastChannel(`tinyasr-${id}`)
         channel.addEventListener('message', handleMessage)
+        const ready = waitFor('ready', 20000)
 
         popup = window.open(
             `/tinyasr.html?channel=${encodeURIComponent(id)}`,
@@ -175,18 +176,23 @@ const createSpeechBridge = editor => {
         )
 
         if (!popup) {
+            const error = new Error('The browser blocked the TinyASR window.')
+            for (const [id, item] of pending) {
+                if (item.type !== 'ready') continue
+                pending.delete(id)
+                item.reject(error)
+                break
+            }
             channel.close()
             channel = null
-            throw new Error('The browser blocked the TinyASR window.')
         }
+
+        return ready
     }
 
     return {
         async start() {
-            const needsWindow = !channel
-            const ready = needsWindow ? waitFor('ready', 20000) : Promise.resolve()
-            openWindow()
-            await ready
+            await openWindow()
             const started = waitFor('started')
             channel.postMessage({ type: 'start' })
             await started
