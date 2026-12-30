@@ -147,7 +147,7 @@ const syncDrawerPermissions = (permissions = null) => {
             if (state === 'prompt' && readGeoGrantedMarker()) state = 'granted';
         }
 
-        const showable = state === 'prompt' || state === 'unsupported';
+        const showable = state === 'prompt' || state === 'unsupported' || (key === 'notifications' && state === 'granted');
         button.classList.toggle('d-none', !showable);
     });
 };
@@ -156,7 +156,7 @@ const syncDrawerPermissions = (permissions = null) => {
  * Request the browser's native notification permission.
  * The API call must happen directly inside the user's click gesture.
  */
-const NotificationRequest =( permissions , notify)=> {
+const NotificationRequest =( permissions , notify, pushManager = null)=> {
     _.DOM.waitEl(dc, '#modal-notification-request', list => {
         ;[...list].forEach(button => {
             if (button.dataset.notificationRequestBound === 'true') return
@@ -184,6 +184,19 @@ if (permissions?.status) {
 // NotifyJS handles the welcome notification and HTML fallback.
 if (state === 'granted' && notify) {
     notify.notifyPermissionGranted()
+}
+
+if (state === 'granted' && pushManager) {
+    const status = dc.getElementById('modal-notification-status');
+    if (status) status.textContent = 'Registering this browser for push notifications...';
+
+    try {
+        await pushManager.subscribe();
+        if (status) status.textContent = 'This browser is subscribed to push notifications.';
+    } catch (error) {
+        if (status) status.textContent = error?.message || 'Could not subscribe this browser to push notifications.';
+        console.error('[UIHandler] Could not subscribe to push notifications:', error);
+    }
 }
                 } catch (error) {
                     if (permissions?.status) permissions.status.notifications = 'error'
@@ -329,12 +342,12 @@ const GeoRequest = (permissions = null) => PromptRequest({
  * @param {Object|null} [permissions=null]
  * @param {Function|null} [notify=null] - Function that notifies the user.
  */
-const DrawerEvents = (permissions = null, notify = null) => {
+const DrawerEvents = (permissions = null, notify = null, pushManager = null) => {
     syncDrawerPermissions(permissions)
     permissions?.ready?.then(() => syncDrawerPermissions(permissions))
     permissions?.onChange?.(() => syncDrawerPermissions(permissions))
 
-    NotificationRequest(permissions, notify)
+    NotificationRequest(permissions, notify, pushManager)
     MicrophoneRequest(permissions)
     CameraRequest(permissions)
     GeoRequest(permissions)
