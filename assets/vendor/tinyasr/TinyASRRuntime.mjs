@@ -209,6 +209,7 @@ export default class TinyASR {
             });
 
             this.stream = await streamRequest;
+            this.onState("capturing");
             await this.initialize();
             await this.loadModel();
 
