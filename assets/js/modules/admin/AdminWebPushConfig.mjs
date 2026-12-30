@@ -60,8 +60,10 @@ export const initAdminWebPushConfig = ({ settings, database, adminSession } = {}
               ? "VAPID keys are stored in this browser. The public key is published."
               : "VAPID keys are stored in this browser. The public key has not been published or differs from the published key.";
 
-        generateButton.disabled = hasKeys;
-        publishButton.disabled = !hasKeys || published;
+        generateButton.hidden = hasKeys;
+        publishButton.hidden = !hasKeys || published;
+        generateButton.disabled = false;
+        publishButton.disabled = false;
     };
 
     /**
