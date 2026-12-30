@@ -7,7 +7,7 @@ Third-party speech-recognition components and the blog integration layer.
 - Imported upstream revision: `c2e03f26442ab2e4b9e14c3919a85eede2f86d84`
 - Upstream implementation license: Apache-2.0 (see [LICENSE](./LICENSE)).
 - Portuguese model: `en-es-it-pt.tzf.gz`.
-- Voice activity detection: Silero VAD, MIT license.
+- Voice activity detection: Silero VAD, MIT license (see [SILERO-LICENSE](./SILERO-LICENSE)).
 
 ## Runtime assets
 
