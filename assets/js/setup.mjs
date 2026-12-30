@@ -552,6 +552,7 @@ const SetupDOMReady = async evt => {
 
             if (iconUrl) {
                 const image = dc.createElement("img");
+                image.crossOrigin = "anonymous";
                 image.src = iconUrl;
                 image.alt = "";
                 image.loading = "lazy";
