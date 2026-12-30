@@ -18,55 +18,49 @@ let session = 0;
 let helperCount = 0;
 let runTask = null;
 let control = null;
-const models = new Map();
-const BEAM = 1;
 
-const HELPER_SOURCE = `onmessage = event => {
+const HELPER_SOURCE = \`onmessage = event => {
     const worker = event.data;
-    const exports = new WebAssembly.Instance(worker.module, {
+    const exports = new WebAssembly.Instance(worker.mod, {
         env: {
             memory: worker.memory,
             now: () => performance.now() / 1000,
             parallel_for: () => {
-                throw new Error("Nested parallel step.");
+                throw new Error("nested parallel step");
             }
         }
     }).exports;
 
-    exports.__stack_pointer.value = worker.stackTop;
+    exports.__stack_pointer.value = worker.top;
     exports.__wasm_init_tls(worker.tls);
-    postMessage("ready");
+    postMessage("up");
 
-    const control = worker.control;
-    const runTask = exports[worker.name + "_web_task"];
+    const shared = worker.ctl;
+    const run = exports[worker.name + "_web_task"];
     let seen = 0;
 
     for (;;) {
-        for (
-            let spin = 0;
-            Atomics.load(control, 0) === seen;
-            spin++
-        ) {
-            if (spin > worker.spin) Atomics.wait(control, 0, seen);
+        for (let spin = 0; Atomics.load(shared, 0) === seen; spin++) {
+            if (spin > worker.spin) Atomics.wait(shared, 0, seen);
         }
 
-        seen = Atomics.load(control, 0);
-        const count = control[1];
-        const task = control[4];
-        const context = control[5];
+        seen = Atomics.load(shared, 0);
+        const count = shared[1];
+        const task = shared[4];
+        const context = shared[5];
 
         for (;;) {
-            const index = Atomics.add(control, 2, 1);
+            const index = Atomics.add(shared, 2, 1);
             if (index >= count) break;
-            runTask(task, context, index);
+            run(task, context, index);
         }
 
-        Atomics.add(control, 3, 1);
-        Atomics.notify(control, 3);
+        Atomics.add(shared, 3, 1);
+        Atomics.notify(shared, 3);
     }
-};`;
+};\`;
 
-function parallelFor(count, task, context) {
+function parallelFor(user, count, task, context) {
     control[1] = count;
     control[4] = task;
     control[5] = context;
@@ -100,16 +94,17 @@ async function initializeEngine(message) {
         let timeout = null;
 
         try {
-            const sharedMemory = new WebAssembly.Memory({
+            memory = new WebAssembly.Memory({
                 initial: 1024,
                 maximum: 16384,
                 shared: true
             });
             control = new Int32Array(new SharedArrayBuffer(64));
+
             const module = new WebAssembly.Module(message.mt);
             const exports = new WebAssembly.Instance(module, {
                 env: {
-                    memory: sharedMemory,
+                    memory,
                     now,
                     parallel_for: parallelFor
                 }
@@ -141,15 +136,14 @@ async function initializeEngine(message) {
                         reject(new Error("TinyASR helper worker failed to start."));
                     };
                     helper.onmessage = () => {
-                        started++;
-                        if (started === message.threads - 1) resolve();
+                        if (++started === message.threads - 1) resolve();
                     };
                     helper.postMessage({
-                        module,
+                        mod: module,
                         name: "tinyasr",
-                        memory: sharedMemory,
-                        control,
-                        stackTop: allocate(stackSize) + stackSize,
+                        memory,
+                        ctl: control,
+                        top: allocate(stackSize) + stackSize,
                         tls: allocate(exports.__tls_size.value),
                         spin: 2000
                     });
@@ -163,7 +157,6 @@ async function initializeEngine(message) {
                 helper.onmessage = null;
             }
 
-            memory = sharedMemory;
             return exports;
         } catch (error) {
             helpers.forEach(helper => helper.terminate());
