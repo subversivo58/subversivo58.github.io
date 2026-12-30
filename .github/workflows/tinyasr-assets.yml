@@ -1,0 +1,85 @@
+name: Import TinyASR runtime assets
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/tinyasr-assets.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-assets:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Download required TinyASR assets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p assets/vendor/tinyasr
+
+          UPSTREAM_COMMIT="c2e03f26442ab2e4b9e14c3919a85eede2f86d84"
+
+          download_and_verify() {
+            local source_path="$1"
+            local destination="$2"
+            local expected_sha="$3"
+
+            curl --fail --location --silent --show-error \
+              "https://raw.githubusercontent.com/dkaraush/tinyasr/${UPSTREAM_COMMIT}/${source_path}" \
+              --output "${destination}"
+
+            actual_sha="$(git hash-object "${destination}")"
+            if [[ "${actual_sha}" != "${expected_sha}" ]]; then
+              echo "SHA mismatch for ${source_path}: ${actual_sha}" >&2
+              exit 1
+            fi
+
+            echo "Verified ${destination} ($(wc -c < "${destination}") bytes)"
+          }
+
+          download_and_verify \
+            "web/tinyasr.wasm" \
+            "assets/vendor/tinyasr/tinyasr.wasm" \
+            "6c9551ff018670cd817e98622a7c37583d1b3834"
+
+          download_and_verify \
+            "models/en-es-it-pt.tzf.gz" \
+            "assets/vendor/tinyasr/en-es-it-pt.tzf.gz" \
+            "fa7fd4dd5521159511303a93b307cef17dfbd7b7"
+
+          download_and_verify \
+            "models/silero_vad.onnx.gz" \
+            "assets/vendor/tinyasr/silero_vad.onnx.gz" \
+            "a7c248644718ed29544de783889463a292995045"
+
+      - name: Commit runtime assets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add \
+            assets/vendor/tinyasr/tinyasr.wasm \
+            assets/vendor/tinyasr/en-es-it-pt.tzf.gz \
+            assets/vendor/tinyasr/silero_vad.onnx.gz
+
+          if git diff --cached --quiet; then
+            echo "TinyASR assets are already up to date."
+            exit 0
+          fi
+
+          git commit -m "Add TinyASR browser runtime assets"
+          git push
