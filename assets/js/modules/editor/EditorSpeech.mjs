@@ -14,9 +14,15 @@ import TinyASR from "../../../vendor/tinyasr/TinyASR.mjs";
  * @return {Promise<void>}
  */
 export const updateMicrophoneButton = async editor => {
-    if (!editor.elements.microphone || !editor.permissions) return;
-    await editor.permissions.ready;
-    editor.elements.microphone.disabled = editor.permissions.status.microphone !== "granted";
+    const mic = editor.elements.microphone;
+    if (!mic) return;
+
+    if (editor.permissions?.ready) {
+        await editor.permissions.ready;
+    }
+
+    mic.disabled = editor.permissions?.status?.microphone === "denied" ||
+        Boolean(editor.speechStarting);
 };
 
 /**
@@ -24,13 +30,19 @@ export const updateMicrophoneButton = async editor => {
  * @param {Object} editor
  * @param {boolean} active
  */
-export const setSpeechRecognitionActive = (editor, active) => {
-    editor.isRecognizing = active;
+const setSpeechRecognitionUI = (editor, active) => {
     const mic = editor.elements.microphone;
     if (!mic) return;
+
     mic.classList.toggle("btn-outline-secondary", !active);
     mic.classList.toggle("btn-danger", active);
     mic.classList.toggle("pulse-red", active);
+    mic.setAttribute("aria-pressed", String(active));
+};
+
+export const setSpeechRecognitionActive = (editor, active) => {
+    editor.isRecognizing = active;
+    setSpeechRecognitionUI(editor, active);
 };
 
 /**
@@ -102,8 +114,14 @@ export const initializeSpeechRecognition = editor => {
 
             if (state === "recognizing") {
                 setSpeechRecognitionActive(editor, true);
+            } else if (state === "initializing" || state === "capturing") {
+                setSpeechRecognitionUI(editor, true);
             } else if (state === "ready" || state === "error") {
-                setSpeechRecognitionActive(editor, false);
+                if (editor.speechStarting) {
+                    setSpeechRecognitionUI(editor, true);
+                } else {
+                    setSpeechRecognitionActive(editor, false);
+                }
             }
 
             if (state === "ready" && recognition) {
@@ -117,7 +135,9 @@ export const initializeSpeechRecognition = editor => {
             }
         },
         onError: error => {
-            setSpeechRecognitionActive(editor, false);
+            if (!editor.speechStarting) {
+                setSpeechRecognitionActive(editor, false);
+            }
             editor.setStatus("speech_error", error.message);
         }
     });
@@ -130,29 +150,53 @@ export const initializeSpeechRecognition = editor => {
  * @param {Object} editor
  */
 export const toggleSpeechRecognition = async editor => {
+    if (editor.speechStarting) return;
+
     if (!editor.recognition) {
         editor.setStatus("speech_unavailable");
         return;
     }
 
+    const mic = editor.elements.microphone;
+    editor.speechStarting = true;
+
     if (editor.isRecognizing) {
+        if (mic) {
+            mic.disabled = true;
+            mic.setAttribute("aria-busy", "true");
+        }
+
         try {
             await editor.recognition.stop();
         } catch (error) {
             editor.setStatus("speech_error", error.message);
         } finally {
+            editor.speechStarting = false;
             setSpeechRecognitionActive(editor, false);
+            if (mic) mic.removeAttribute("aria-busy");
+            await updateMicrophoneButton(editor);
         }
         return;
     }
 
     editor.saveSelection();
+    setSpeechRecognitionUI(editor, true);
+
+    if (mic) {
+        mic.disabled = true;
+        mic.setAttribute("aria-busy", "true");
+    }
 
     try {
         await editor.recognition.start();
     } catch (error) {
         setSpeechRecognitionActive(editor, false);
         editor.setStatus("speech_start_error", error.message);
+    } finally {
+        editor.speechStarting = false;
+        if (!editor.isRecognizing) setSpeechRecognitionActive(editor, false);
+        if (mic) mic.removeAttribute("aria-busy");
+        await updateMicrophoneButton(editor);
     }
 };
 
