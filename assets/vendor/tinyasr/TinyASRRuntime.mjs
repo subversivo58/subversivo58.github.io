@@ -254,6 +254,17 @@ export default class TinyASR {
             this.onState("recognizing");
         } catch (error) {
             await this.releaseAudio();
+            this.isRunning = false;
+            this.worker?.terminate();
+            this.worker = null;
+            this.initialization = null;
+            this.modelLoading = null;
+
+            for (const [id, pending] of this.pending) {
+                pending.reject(error);
+                this.pending.delete(id);
+            }
+
             this.onState("error");
             throw error;
         }
