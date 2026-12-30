@@ -968,6 +968,7 @@ class WysiwygEditor {
             this.autoSaveTimer = null
         }
         this.unbindLifecycle()
+        EditorSpeech.destroySpeechRecognition(this)
         this.emojiPicker?.destroy()
         this.emojiPicker = null
         if (this.hasChanges) this.autoSave()
