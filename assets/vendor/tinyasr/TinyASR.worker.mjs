@@ -15,6 +15,7 @@ let memory = null;
 let vad = null;
 let model = 0;
 const models = new Map();
+const BEAM = 1; // Matches the upstream web demo's low-latency streaming setting.
 let session = 0;
 let helperCount = 0;
 let runTask = null;
