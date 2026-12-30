@@ -98,7 +98,7 @@ export const initAdminDashboard = async ({
         refreshButton: dc.querySelector("[data-push-subscriptions-refresh]")
     });
 
-    initAdminWebPushCompose({
+    const webPushComposer = initAdminWebPushCompose({
         settings,
         database,
         recordsManager,
@@ -330,6 +330,41 @@ export const initAdminDashboard = async ({
                         response = await executeCommit();
                     } else {
                         throw commitError;
+                    }
+                }
+
+                if (post.operation === "create") {
+                    try {
+                        const notification = {
+                            title: post.title || post.slug,
+                            body: post.summary || "",
+                            url: new URL(post.path, window.location.origin).href
+                        };
+
+                        if (typeof post.cover === "string" && post.cover.trim()) {
+                            notification.image = new URL(
+                                post.cover,
+                                window.location.origin
+                            ).href;
+                        }
+
+                        const delivery = await webPushComposer.send(notification);
+
+                        if (delivery?.failed) {
+                            console.warn(
+                                "[WEB PUSH]: Some automatic post notifications failed.",
+                                delivery
+                            );
+                        }
+                    } catch (pushError) {
+                        console.error(
+                            "[WEB PUSH]: Automatic post notification failed.",
+                            pushError
+                        );
+                        analytics?.trackError?.(
+                            "web-push-auto",
+                            pushError
+                        )?.catch?.(() => {});
                     }
                 }
 
