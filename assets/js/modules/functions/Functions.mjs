@@ -757,37 +757,39 @@ const Redirect = uri => {
 }
 
 /**
- * Sends data with navigator.sendBeacon, optionally with an authorization header through fetch.
+ * Sends data using the Beacon API.
  * @param {string} uri
- * @param {Object|string} data
- * @param {string|false} [auth=false] - Authorization token. Without it, sendBeacon is used.
- * @return {boolean}
+ * @param {Object|string|Blob|FormData|URLSearchParams} data
+ * @param {string|false} [auth=false] - Optional token added to object payloads as the auth field.
+ * @return {boolean} Whether the browser accepted the data for transmission.
  */
-const SendBeacon = (uri, data, auth) => {
+const SendBeacon = (uri, data, auth = false) => {
     try {
-        if ( auth ) {
-            /**
-             * Chrome bug not support Blob.type === 'application/json'
-             * @see https://bugs.chromium.org/p/chromium/issues/detail?id=490015
-             */
-            data.auth = auth
-            let serializedData = JSON.stringify(data),
-                rawData = false
-            if ( this.brower.isChrome ) {
-                rawData = new Blob([serializedData], {
-                    type: 'application/x-www-form-urlencoded'
-                })
-            } else {
-                rawData = new Blob([serializedData], {
-                    type: 'application/json'
-                })
-            }
-            // send
-            if ( rawData ) {
-                sendBeacon(uri, rawData)
-            }
+        if ( typeof uri !== 'string' || uri.length === 0 ) {
+            return false
         }
-    } catch(ex) {} // logger?
+
+        let payload = data
+
+        if ( auth ) {
+            if ( data === null || typeof data !== 'object' || Array.isArray(data) ) {
+                return false
+            }
+
+            payload = {
+                ...data,
+                auth: auth
+            }
+
+            payload = new Blob([JSON.stringify(payload)], {
+                type: 'application/json'
+            })
+        }
+
+        return navigator.sendBeacon(uri, payload)
+    } catch (ex) {
+        return false
+    }
 }
 
 export {
