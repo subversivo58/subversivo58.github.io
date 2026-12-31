@@ -259,16 +259,16 @@ const CryptoHandler = {
          * @return {Object}:Promise - `Promise.resolve()` return `ArrayBuffer`
          */
         aesgcm(options) {
-            opts = UTILS.Extend({}, {
+            const opts = UTILS.Extend({}, {
                 additionalData: null,
-                dataLength: 256
+                dataLength: 128
             }, options)
             return crypto.subtle.decrypt(
                 {
                     name: "AES-GCM",
                     iv: opts.iv,                         // The iv (Initialization Vector)(ArrayBuffer) you used to encrypt
-                    additionalData: opts.additionalData, // The addtionalData you used to encrypt (ArrayBuffer)(default: null)
-                    length: opts.dataLength,             // The length (bits) you used to encrypt 32, 64, 96, 104, 112, 120, 128 or 256 (default: 256)
+                    additionalData: opts.additionalData, // The additionalData you used to encrypt (ArrayBuffer)(default: null)
+                    tagLength: opts.dataLength,          // The authentication tag length in bits
                 },
                 opts.key, // `CryptoKey` from generateKey or importKey above
                 opts.enc  // `ArrayBuffer` of the data
