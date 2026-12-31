@@ -319,7 +319,7 @@ const CryptoHandler = {
                     name: 'AES-GCM',
                     iv: iv,
                     additionalData: additionalData,
-                    length: length
+                    tagLength: length
                 }
             )
         },
@@ -368,7 +368,7 @@ const CryptoHandler = {
                     name: 'AES-GCM',
                     iv: iv,
                     additionalData: additionalData,
-                    length: length
+                    tagLength: length
                 },
                 algorithm,
                 extractable,
