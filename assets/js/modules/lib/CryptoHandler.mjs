@@ -25,7 +25,7 @@ const UTILS = {
      * @return {boolean}
      */
     isArrayBuffer(val) {
-        return val && val.buffer instanceof ArrayBuffer && val.byteLength !== undefined
+        return val instanceof ArrayBuffer || ArrayBuffer.isView(val)
     },
     /**
      * Encodes a string as UTF-8 bytes.
@@ -97,7 +97,10 @@ const CryptoHandler = {
      * -- see: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf (section: 5.2.1.1)
      */
     vector(bits = 96) {
-        return crypto.getRandomValues(new Uint8Array(bits))
+        if (!Number.isInteger(bits) || bits <= 0 || bits % 8 !== 0) {
+            throw new RangeError('IV length must be a positive multiple of 8 bits')
+        }
+        return crypto.getRandomValues(new Uint8Array(bits / 8))
     },
     /**
      * SHA family digest
@@ -206,9 +209,9 @@ const CryptoHandler = {
          * @return {Object}:Promise - `Promise.resolve()` return `ArrayBuffer`
          */
         aesgcm(options) {
-            opts = UTILS.Extend({}, {
+            const opts = UTILS.Extend({}, {
                 additionalData: null,
-                dataLength: 256
+                dataLength: 128
             }, options)
             return crypto.subtle.encrypt(
                 {
@@ -222,7 +225,7 @@ const CryptoHandler = {
                     // Additional authentication data (optional)(`ArrayBuffer`)
                     additionalData: opts.additionalData,
                     // Tag length (bits) can be 32, 64, 96, 104, 112, 120, 128 or 256 (default)
-                    length: opts.dataLength,
+                    tagLength: opts.dataLength,
                 },
                 opts.key, // `CryptoKey` from generateKey or importKey above
                 opts.data // `ArrayBuffer` of data you want to encrypt
@@ -244,7 +247,7 @@ const CryptoHandler = {
             }
             return crypto.subtle.encrypt(
                 algorithm,
-                publicKey,
+                publickey,
                 data
             )
         }
@@ -331,12 +334,9 @@ const CryptoHandler = {
             return crypto.subtle.wrapKey(
                 'raw',
                 key,
-                publicKey,
+                publickey,
                 {
-                    name: 'RSA-OAEP',
-                    hash: {
-                        name: hash
-                    }
+                    name: 'RSA-OAEP'
                 }
             )
         }
@@ -390,14 +390,9 @@ const CryptoHandler = {
             return crypto.subtle.unwrapKey(
                 'raw',
                 wrapped,
-                privateKey,
+                privatekey,
                 {
-                    name: 'RSA-OAEP',
-                    modulusLength: length,
-                    publicExponent: new Uint8Array([0x01, 0x00, 0x01]), // 65536
-                    hash: {
-                        name: hash
-                    },
+                    name: 'RSA-OAEP'
                 },
                 wrappedAlgorithm,
                 extractable,
